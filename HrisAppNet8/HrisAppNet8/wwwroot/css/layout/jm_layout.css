@@ -1,0 +1,85 @@
+﻿:root {
+    --body-font: 'Poppins', sans-serif !important;
+    --neutral-fill-layer-rest: #e9ecef !important;
+    --neutral-foreground-rest: #424242 !important;
+    --accent-fill-rest: #27374d !important;
+    --neutral-fill-secondary-rest: #e9ecef !important;
+    --datagrid-hover-color: rgba(0,0,0,0.058823529411764705) !important;
+    --neutral-fill-stealth-rest: #e9ecef !important; /* #fbfbfb - original */
+    --neutral-fill-stealth-hover: rgba(0,0,0,0.058823529411764705) !important; /*#efefef - original*/
+    --neutral-stroke-input-rest: none !important; /*linear-gradient(#efefef calc(100% - 1px), #929292 calc(100% - 1px), #929292)*/
+    --neutral-fill-input-rest: none !important; /*#ffffff*/
+    --neutral-fill-input-hover: none !important; /*#f7f7f7;*/
+    --neutral-fill-input-focus: transparent !important; /*#ffffff;*/
+    --neutral-fill-rest: #e9ecef !important; /*#ffffff*/
+    --neutral-fill-hover: rgba(0,0,0,0.058823529411764705) !important; /*#f7f7f7*/
+}
+
+body {
+    margin: 0;
+    padding: 0;
+    font-family: 'Poppins', sans-serif !important;
+    font-size: var(--type-ramp-base-font-size);
+    line-height: var(--type-ramp-base-line-height);
+    font-weight: var(--font-weight);
+    color: var(--neutral-foreground-rest);
+    background: var(--neutral-fill-layer-rest);
+}
+
+.fluent-typography {
+    font-family: 'Poppins', sans-serif !important;
+}
+
+.header {
+    background: transparent !important;
+}
+
+.sonic-logo-name {
+    width: 135px;
+}
+
+.sonic-logo-logo {
+    width: 30px;
+}
+
+.navmenu {
+    border-radius: 20px;
+    box-shadow: -5px -5px 10px #fff,5px 13px 20px #cacdcf;
+    border: none;
+    padding: 8px;
+    margin: 16px 0px 16px 8px;
+}
+
+/*#region NAV MENU */
+/*EXPANDER*/
+#main-menu #main-menu-expander .positioning-region {
+    background: transparent;
+}
+
+    #main-menu #main-menu-expander .positioning-region:hover {
+        background: rgba(0,0,0,0.058823529411764705);
+    }
+
+/*ACTIVE MENU*/
+#main-menu .fluent-nav-item .fluent-nav-link.active .positioning-region {
+    background: rgba(0,0,0,0.058823529411764705);
+    color: #0d47a1;
+    font-weight: 600;
+}
+    #main-menu .fluent-nav-item .fluent-nav-link.active .positioning-region .fluent-nav-icon {
+        fill: #0d47a1 !important;
+        font-weight: 500;
+    }
+
+#main-menu .fluent-nav-item a.active .positioning-region::before {
+    background: #0d47a1 !important;
+}
+/*DEFAULT MENU*/
+#main-menu .fluent-nav-item .fluent-nav-link .positioning-region {
+    background: transparent;
+}
+
+    #main-menu .fluent-nav-item .fluent-nav-link .positioning-region:hover {
+        background: rgba(0,0,0,0.058823529411764705);
+    }
+/*#endregion */

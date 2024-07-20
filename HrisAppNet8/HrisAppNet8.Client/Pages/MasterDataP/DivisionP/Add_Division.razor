@@ -1,0 +1,45 @@
+﻿@implements IDialogContentComponent
+<!-- Header -->
+<FluentDialogHeader ShowDismiss="true">
+    <div class="d-flex flex-column">
+        <FluentLabel Typo="Typography.PaneHeader">
+            New Division
+        </FluentLabel>
+        <FluentLabel Typo="Typography.Body" Style="color: #b2b4c6;">
+            Fill out the necessary information
+        </FluentLabel>
+    </div>
+</FluentDialogHeader>
+
+<!-- Body -->
+<EditForm Model="@Obj" FormName="add_form" OnValidSubmit="SaveButton">
+    <DataAnnotationsValidator />
+
+    <FluentDialogBody>
+        <div class="form-group mb-3">
+            <label class="form-label">Name</label>
+            <InputText @bind-Value="Obj.Name" class="form-control" style="font-weight:500;" />
+            <ValidationMessage For="()=>Obj.Name"></ValidationMessage>
+        </div>
+    </FluentDialogBody>
+
+    <!-- Footer -->
+    <FluentDialogFooter>
+        <button @onclick="CancelAsync" type="button" class="btn btn-dialog-cancel">Cancel</button>
+        <button type="submit" class="btn btn-dialog-save">Save</button>
+    </FluentDialogFooter>
+</EditForm>
+
+@code {
+    [CascadingParameter] public FluentDialog Dialog { get; set; } = default!;
+
+    private DivisionT Obj { get; set; } = new();
+
+    private async Task CancelAsync() => await Dialog.CancelAsync();
+
+    private async Task SaveButton()
+    {
+        await DivisionSvc.CreateObj(Obj);
+        await Dialog.CloseAsync(Obj);
+    }
+}

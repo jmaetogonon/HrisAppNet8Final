@@ -1,0 +1,13 @@
+﻿using ShareLibrary.Models.MasterDataM;
+
+namespace ShareLibrary.Interfaces.IMasterData
+{
+    public interface IDivision
+    {
+        Task CreateObj(DivisionT model);
+        Task<DivisionT> UpdateObj(DivisionT model);
+        Task<DivisionT> DeleteObj(int id);
+        Task<List<DivisionT>> GetAllObj();
+        Task<DivisionT> GetSingleObj(int id);
+    }
+}

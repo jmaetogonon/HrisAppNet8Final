@@ -1,0 +1,196 @@
+﻿
+@page "/"
+@using HrisAppNet8.Client.GlobalService
+@using Microsoft.AspNetCore.Authentication
+@using Microsoft.AspNetCore.Authentication.Cookies
+@using ShareLibrary.Models.UserM
+@using System.Security.Claims
+@using HrisAppNet8.Components.Layout
+
+@layout AuthLayout
+@inject DataContext dataContext
+@inject IArea AreaSvc
+@inject IDivision DivisionSvc
+@inject IDepartment DeptSvc
+@inject ISection SectionSvc
+@inject IPosition PositionSvc
+<style>
+    .card {
+        background: #e9ecef;
+        border: none;
+        box-shadow: -5px -5px 10px #ffffff, 5px 5px 10px #cacdcf;
+        border-radius: 20px;
+    }
+</style>
+<div class="divbodybg"></div>
+<div class="divbodybottomright"></div>
+<div class="divbodybottomright1"></div>
+<div class="divbodycircle"></div>
+<div>
+    <div class="logincard">
+        <div class="container-fluid testbox">
+            <div class="row">
+                <div class="col-sm-12 col-md-6 ">
+                    <div class='boxcss'>
+                        <div class='wave -one'></div>
+                        <div class='wave -two'></div>
+                        <div class='wave -three'></div>
+                    </div>
+                    <div><img class="bdgimage" src="./images/login/bdgs.png" /></div>
+                    <div class="contactdiv">
+                        <div class="d-flex gap-2 justify-content-center">
+                            <a href="https://www.facebook.com/profile.php?id=100012973324912"><button class="btn btniconlink" type="button" @onclick="@(() => NavManager.NavigateTo("https://www.facebook.com/profile.php?id=100012973324912"))">F</button></a>
+                            <a href="https://www.instagram.com/ssdisales/"><button class="btn btniconlink" type="button" @onclick="@(() => NavManager.NavigateTo("https://www.instagram.com/ssdisales/"))"> I </button></a>
+                            <a href="https://www.linkedin.com/company/sonic-sales-and-distribution-inc"><button class="btn btniconlink" type="button" @onclick="@(() => NavManager.NavigateTo("https://www.linkedin.com/company/sonic-sales-and-distribution-inc"))"> L</button></a>
+                        </div>
+                        <div class="d-flex flex-column align-items-center" style="margin-top: 21px;">
+                            <div style="font-size: 11px;color: #2c4256;font-weight: 600;">
+                                Need Help?
+                            </div>
+                            <div style="font-size: 12px;margin-top: 4px;color: #2c4256;">
+                                0917 803 0153
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-sm-12 col-md-6">
+                    <div class="row">
+                        <div class="col-12">
+                            <div class="d-flex flex-column align-items-center m-auto">
+                                @if (_showAlert)
+                                {
+                                    <img src="./images/logo/SonicSales.png" width="130" alt="" style="margin-top: 20px;">
+                                    <div class="loginaccounttext" style="margin-bottom: 7px;">Login Account</div>
+                                }
+                                else
+                                {
+                                    <img src="./images/logo/SonicSales.png" width="130" alt="" style="margin-top: 50px;">
+                                    <div class="loginaccounttext" style="margin-bottom: 17px;">Login Account</div>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-12">
+                            <EditForm Model="@LogVM" OnValidSubmit="@OnAuthenticate" FormName="LoginForm" style="padding: 0px 25px;">
+                                <DataAnnotationsValidator />
+                                @if (_showAlert)
+                                {
+                                    @* <AlertJM alert_class="danger" alert_message="@_message" /> *@
+                                    <FluentMessageBar Intent="@MessageIntent.Error">
+                                        @_message
+                                    </FluentMessageBar>
+                                }
+                                <div class="row">
+                                    <div class="col-12">
+                                        <label class="labelunpw">Username</label>
+                                        <InputText class="form-control" @bind-Value="LogVM.Username" />
+                                    </div>
+                                </div>
+
+                                <div class="row" style="margin-top: 5px;">
+                                    <div class="col-12">
+                                        <label class="labelunpw">Password</label>
+                                        <InputText @bind-Value="LogVM.Password" class="form-control" type="password" />
+                                    </div>
+                                </div>
+                                <div class="row" style="margin-top: 5px;">
+                                    <div class="col-12 text-end">
+                                        <a href="/" class="w-auto" style="color: #757A90;"><small>Forgot your password?</small></a>
+                                    </div>
+                                </div>
+                                <div class="row" style="margin-top: 20px;">
+                                    <div class="col-12">
+                                        <div class="d-grid">
+                                            <button type="submit" disabled="@_processing" class="btn btnloginbs">
+                                                @if (_processing)
+                                                {
+                                                    <div class="d-flex justify-content-center align-items-center">
+                                                        @* <MudProgressCircular Class="ms-n1" Size="Size.Small" Indeterminate="true" /> *@
+                                                        <FluentProgressRing></FluentProgressRing>
+                                                        <div class="ms-2">Signing In</div>
+                                                    </div>
+                                                }
+                                                else
+                                                {
+                                                    <div>Sign In</div>
+                                                }
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </EditForm>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@code {
+    [CascadingParameter]
+    public HttpContext? _httpContext { get; set; }
+
+    [SupplyParameterFromForm]
+    private LoginDTO LogVM { get; set; } = new();
+
+    private string _message = string.Empty;
+    private bool _showAlert = false;
+
+    private string _returnUrl = string.Empty;
+    private string test = string.Empty;
+
+    //SUPER ADMIN
+    // private const string Adminusername = "Administrator";
+    private const string Adminusername = "11";
+    // private const string Adminpassword = "1t@dm1n2022";
+    private const string Adminpassword = "11";
+    private const string Adminuserrole = "SuperAdmin";
+
+
+    public void CloseMe()
+    {
+        _showAlert = false;
+    }
+
+    private bool _processing = false;
+
+    private async Task OnAuthenticate()
+    {
+        _processing = true;
+        var _useraccount = dataContext.UserMasterT.Where(a => a.Username == LogVM.Username).FirstOrDefault();
+        if (_useraccount is null || _useraccount.Password != LogVM.Password)
+        {
+            _showAlert = true;
+            _message = "Invalid Username or Password";
+            _processing = false;
+            return;
+        }
+
+        var _claims = new List<Claim>
+        {
+            new Claim(ClaimTypes.PrimarySid, _useraccount.Id.ToString()), //USER ID
+            new Claim(ClaimTypes.Name, LogVM.Username!),
+            new Claim(ClaimTypes.Role, _useraccount.Role),
+            new Claim(ClaimTypes.Sid, _useraccount.EmployeeId.ToString()), //EMPLOYEE ID
+        };
+
+        TblCons.AREAS = await AreaSvc.GetAllObj();
+        TblCons.DIVISIONS = await DivisionSvc.GetAllObj();
+        TblCons.DEPARTMENTS = await DeptSvc.GetAllObj();
+        TblCons.SECTIONS = await SectionSvc.GetAllObj();
+        TblCons.POSITIONS = await PositionSvc.GetAllObj();
+        TblCons.POSEXTERNALS = await PositionSvc.GetAllMPExternal();
+
+
+        var _identity = new ClaimsIdentity(_claims, CookieAuthenticationDefaults.AuthenticationScheme);
+        var _principal = new ClaimsPrincipal(_identity);
+        await _httpContext!.SignInAsync(_principal);
+
+
+        // await AuditlogSvc.CreateObj(_useraccount.EmployeeId, TokenCons.LOGIN_AUDIT, "Master Data WebSite", _useraccount.Role, roles!.Role_Desc);
+        NavManager.NavigateTo("/home");
+        _processing = false;
+    }
+}

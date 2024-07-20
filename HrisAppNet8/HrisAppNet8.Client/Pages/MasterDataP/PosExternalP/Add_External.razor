@@ -1,0 +1,79 @@
+﻿@implements IDialogContentComponent
+<!-- Header -->
+<FluentDialogHeader ShowDismiss="true">
+    <div class="d-flex flex-column">
+        <FluentLabel Typo="Typography.PaneHeader">
+            New External Manpower
+        </FluentLabel>
+        <FluentLabel Typo="Typography.Body" Style="color: #b2b4c6;">
+            Fill out the necessary information
+        </FluentLabel>
+    </div>
+</FluentDialogHeader>
+
+<!-- Body -->
+<EditForm Model="@Obj" FormName="add_form" OnValidSubmit="SaveButton">
+    <DataAnnotationsValidator />
+
+    <FluentDialogBody>
+        <div class="form-group mb-3">
+            <label class="form-label">Name</label>
+            <InputText @bind-Value="Obj.External_Name" class="form-control" style="font-weight:500;" />
+            <ValidationMessage For="()=>Obj.External_Name" />
+        </div>
+    </FluentDialogBody>
+
+    <!-- Footer -->
+    <FluentDialogFooter>
+        <button @onclick="CancelAsync" type="button" class="btn btn-dialog-cancel">Cancel</button>
+        <button type="submit" class="btn btn-dialog-save">Save</button>
+    </FluentDialogFooter>
+</EditForm>
+
+@code {
+    [CascadingParameter] public FluentDialog Dialog { get; set; } = default!;
+
+    private PosMPExternalT Obj { get; set; } = new();
+    // bool? canceled;
+
+
+    private async Task SaveButton()
+    {
+        var verifyCode = DateTime.Now.ToString("yyyyMMddhhmmssfff");
+        Obj.External_VerifyId = verifyCode;
+        await PositionSvc.CreateMPExternal(Obj);
+        await Dialog.CloseAsync(Obj);
+        // await ShowMessageBoxAsync();
+
+        // if (canceled == false)
+        // {
+        //     await AreaSvc.CreateObj(Obj);
+        //     await Dialog.CloseAsync(Obj);
+        // }
+    }
+
+    /*private async Task ShowMessageBoxAsync()
+    {
+        var dialog = await DialogSvc.ShowMessageBoxAsync(new DialogParameters<MessageBoxContent>()
+            {
+                Content = new()
+                {
+                    Title = "Confirmation",
+                    MarkupMessage = new MarkupString($"<div style='font-weight: 600;'>Are you sure you want to add {Obj.Name}?</div><div style='color: #de322e;font-size: 12px;'>You can't undo this action.</div>"),
+                    Icon = new Icons.Regular.Size24.QuestionCircle(),
+                    IconColor = Color.Warning
+                },
+                PrimaryAction = "Confirm",
+                SecondaryAction = "Cancel",
+                Width = "400px",
+                PreventDismissOnOverlayClick = true,
+                TrapFocus = false,
+                Modal = true
+            });
+        var result = await dialog.Result;
+        canceled = result.Cancelled;
+    }*/
+
+    private async Task CancelAsync() => await Dialog.CancelAsync();
+
+}

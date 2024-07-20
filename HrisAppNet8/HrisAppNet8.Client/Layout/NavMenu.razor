@@ -1,0 +1,55 @@
+﻿@rendermode InteractiveAuto
+
+
+<FluentToastProvider Position="ToastPosition.BottomRight" Timeout="5000" />
+<FluentDialogProvider />
+<FluentTooltipProvider />
+<FluentMessageBarProvider />
+<div class="navmenu">
+    @if (expanded)
+    {
+        <div style="display: flex;justify-content: center;margin: 8px 0px 16px 0px;">
+            <img class="sonic-logo-name" src="./images/logo/SonicSales.png" alt="sonicsales" />
+        </div>
+    }
+    else
+    {
+        <div style="display: flex;justify-content: center;margin: 8px 0px 12px 0px;">
+            <img class="sonic-logo-logo" src="./images/logo/logo.png" alt="sonicsales" />
+        </div>
+    }
+
+    <input type="checkbox" title="Menu expand/collapse toggle" id="navmenu-toggle" class="navmenu-icon" />
+    <label for="navmenu-toggle" class="navmenu-icon"><FluentIcon Value="@(new Icons.Regular.Size20.Navigation())" Color="Color.Fill" /></label>
+    <nav class="sitenav" aria-labelledby="main-menu">
+        <FluentNavMenu Id="main-menu" Width="250" Collapsible="true" Title="Navigation menu" @bind-Expanded="expanded" CustomToggle="true">
+            @if (expanded)
+            {
+                <div style="font-weight: 500;margin-left: 12px;">Menu</div>
+            }
+            <FluentNavLink Href="/" Match="NavLinkMatch.All" Icon="@(new Icons.Regular.Size20.Home())" IconColor="Color.Accent">Home</FluentNavLink>
+            <FluentNavLink Href="/announcements" Match="NavLinkMatch.All" Icon="@(new Icons.Regular.Size20.MegaphoneLoud())" IconColor="Color.Accent">Announcement</FluentNavLink>
+            <FluentNavGroup Id="Employee" Title="Employee" Icon="@(new Icons.Regular.Size20.DatabasePerson())">
+                <FluentNavLink Href="/employees" Icon="@(new Icons.Regular.Size20.PeopleList())">Employees</FluentNavLink>
+                <FluentNavLink Href="/evaluations" Icon="@(new Icons.Regular.Size20.ChartPerson())">Evaluation</FluentNavLink>
+                <FluentNavLink Href="/vacancies" Icon="@(new Icons.Regular.Size20.TextBulletListSquareWarning())">Vacancy</FluentNavLink>
+            </FluentNavGroup>
+            <FluentNavGroup Id="MasterData" Title="Master Data" Icon="@(new Icons.Regular.Size20.DatabaseMultiple())">
+                <FluentNavLink Href="/areas" Icon="@(new Icons.Regular.Size20.LocationRipple())">Area</FluentNavLink>
+                <FluentNavLink Href="/divisions" Icon="@(new Icons.Regular.Size20.BuildingPeople())">Division</FluentNavLink>
+                <FluentNavLink Href="/departments" Icon="@(new Icons.Regular.Size20.PeopleAudience())">Department</FluentNavLink>
+                <FluentNavLink Href="/sections" Icon="@(new Icons.Regular.Size20.PeopleCommunity())">Section</FluentNavLink>
+                <FluentNavLink Href="/job-informations" Icon="@(new Icons.Regular.Size20.AppGeneric())">Job Information</FluentNavLink>
+                <FluentNavLink Href="/job-positions" Icon="@(new Icons.Regular.Size20.BookContacts())">Job Position</FluentNavLink>
+                <FluentNavLink Href="/external-manpowers" Icon="@(new Icons.Regular.Size20.BuildingBankLink())">External Manpower</FluentNavLink>
+            </FluentNavGroup>
+        </FluentNavMenu>
+    </nav>
+</div>
+
+
+
+@code {
+    private bool expanded = true;
+
+}

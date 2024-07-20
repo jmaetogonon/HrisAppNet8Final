@@ -1,0 +1,66 @@
+﻿@implements IDialogContentComponent<DepartmentT>
+
+<!-- Header -->
+<FluentDialogHeader ShowDismiss="true">
+    <div class="d-flex flex-column">
+        <FluentLabel Typo="Typography.PaneHeader">
+            Update
+        </FluentLabel>
+        <FluentLabel Typo="Typography.Body" Style="color: #b2b4c6;">
+            Change the necessary information
+        </FluentLabel>
+    </div>
+</FluentDialogHeader>
+
+<!-- Body -->
+<EditForm Model="@Content" FormName="edit_form" OnValidSubmit="SaveButton">
+    <FluentDialogBody>
+        <DataAnnotationsValidator />
+
+        <FluentDialogBody>
+            <div class="form-group mb-3">
+                <label class="form-label">Division</label>
+                <InputSelect @bind-Value="Content.DivisionId" class="form-select">
+                    @foreach (var item in TblCons.DIVISIONS)
+                    {
+                        <option value="@item.Id">@item.Name</option>
+                    }
+                </InputSelect>
+                <ValidationMessage For="()=>Content.DivisionId"/>
+            </div>
+
+            @if (Content.DivisionId != 0)
+            {
+                <div class="form-group mb-3">
+                    <label class="form-label">Name</label>
+                    <InputText @bind-Value="Content.Name" class="form-control" style="font-weight:500;" />
+                    <ValidationMessage For="()=>Content.Name"/>
+                </div>
+            }
+        </FluentDialogBody>
+
+    </FluentDialogBody>
+
+    <!-- Footer -->
+    <FluentDialogFooter>
+        <button @onclick="CancelAsync" type="button" class="btn btn-dialog-cancel">Cancel</button>
+        <button type="submit" class="btn btn-dialog-save">Save</button>
+    </FluentDialogFooter>
+</EditForm>
+
+@code {
+    [Parameter] public DepartmentT Content { get; set; } = default!;
+
+    [CascadingParameter] public FluentDialog Dialog { get; set; } = default!;
+
+    private async Task CancelAsync()
+    {
+        await Dialog.CancelAsync();
+    }
+
+    private async Task SaveButton()
+    {
+        await DeptSvc.UpdateObj(Content);
+        await Dialog.CloseAsync(Content);
+    }
+}

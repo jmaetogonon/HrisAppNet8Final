@@ -1,0 +1,76 @@
+﻿@implements IDialogContentComponent
+<!-- Header -->
+<FluentDialogHeader ShowDismiss="true">
+    <div class="d-flex flex-column">
+        <FluentLabel Typo="Typography.PaneHeader">
+            New Section
+        </FluentLabel>
+        <FluentLabel Typo="Typography.Body" Style="color: #b2b4c6;">
+            Fill out the necessary information
+        </FluentLabel>
+    </div>
+</FluentDialogHeader>
+
+<!-- Body -->
+<EditForm Model="@Obj" FormName="add_form" OnValidSubmit="SaveButton">
+    <DataAnnotationsValidator />
+
+    <FluentDialogBody>
+        <div class="form-group mb-3">
+            <label class="form-label">Division</label>
+            <InputSelect @bind-Value="Obj.DivisionId" class="form-select">
+                <option style="color: #c4c4c4" value="">-- Select</option>
+                @foreach (var item in TblCons.DIVISIONS)
+                {
+                    <option value="@item.Id">@item.Name</option>
+                }
+            </InputSelect>
+            <ValidationMessage For="()=>Obj.DivisionId" />
+        </div>
+
+        @if (Obj.DivisionId != 0)
+        {
+            <div class="form-group mb-3">
+                <label class="form-label">Division</label>
+                <InputSelect @bind-Value="Obj.DepartmentId" class="form-select">
+                    <option style="color: #c4c4c4" value="">-- Select</option>
+                    @foreach (var item in TblCons.DEPARTMENTS.Where(x => x.DivisionId == Obj.DivisionId))
+                    {
+                        <option value="@item.Id">@item.Name</option>
+                    }
+                </InputSelect>
+                <ValidationMessage For="()=>Obj.DepartmentId" />
+            </div>
+        }
+
+        @if (Obj.DepartmentId != 0)
+        {
+            <div class="form-group mb-3">
+                <label class="form-label">Name</label>
+                <InputText @bind-Value="Obj.Name" class="form-control" style="font-weight:500;" />
+                <ValidationMessage For="()=>Obj.Name" />
+            </div>
+        }
+    </FluentDialogBody>
+
+    <!-- Footer -->
+    <FluentDialogFooter>
+        <button @onclick="CancelAsync" type="button" class="btn btn-dialog-cancel">Cancel</button>
+        <button type="submit" class="btn btn-dialog-save">Save</button>
+    </FluentDialogFooter>
+</EditForm>
+
+@code {
+    [CascadingParameter] public FluentDialog Dialog { get; set; } = default!;
+
+    private SectionT Obj { get; set; } = new();
+
+    private async Task CancelAsync() => await Dialog.CancelAsync();
+
+    private async Task SaveButton()
+    {
+            await SectionSvc.CreateObj(Obj);
+            await Dialog.CloseAsync(Obj);
+        
+    }
+}

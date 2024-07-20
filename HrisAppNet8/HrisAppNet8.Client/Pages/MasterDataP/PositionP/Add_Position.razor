@@ -1,0 +1,625 @@
+﻿@using System.Text.RegularExpressions
+@implements IDialogContentComponent
+<!-- Header -->
+<FluentDialogHeader ShowDismiss="true">
+    <div class="d-flex flex-column">
+        <FluentLabel Typo="Typography.PaneHeader">
+            New Job Information
+        </FluentLabel>
+        <FluentLabel Typo="Typography.Body" Style="color: #b2b4c6;">
+            Fill out the necessary information
+        </FluentLabel>
+    </div>
+</FluentDialogHeader>
+
+<!-- Body -->
+<EditForm Model="@Obj" FormName="add_form" OnValidSubmit="SaveButton">
+    <DataAnnotationsValidator />
+
+    <FluentDialogBody Style="max-height: 600px;overflow: auto;padding: 4px;">
+        <div class="form-group mb-2">
+            <label class="form-label">Division</label>
+            <InputSelect @bind-Value="Obj.DivisionId" class="form-select">
+                <option style="color: #c4c4c4" value="0">-- Select</option>
+                @foreach (var item in TblCons.DIVISIONS)
+                {
+                    <option value="@item.Id">@item.Name</option>
+                }
+            </InputSelect>
+            <ValidationMessage For="()=>Obj.DivisionId" />
+        </div>
+
+        @if (Obj.DivisionId != 0)
+        {
+            <div class="form-group mb-2">
+                <label class="form-label">Department</label>
+                <InputSelect @bind-Value="Obj.DepartmentId" class="form-select">
+                    <option style="color: #c4c4c4" value="0">-- Select</option>
+                    @foreach (var item in TblCons.DEPARTMENTS.Where(x => x.DivisionId == Obj.DivisionId))
+                    {
+                        <option value="@item.Id">@item.Name</option>
+                    }
+                </InputSelect>
+                <ValidationMessage For="()=>Obj.DepartmentId" />
+            </div>
+        }
+
+        @if (Obj.DepartmentId != 0)
+        {
+            var depthasSections = TblCons.SECTIONS.Any(x => x.DepartmentId == Obj.DepartmentId);
+            @* IF NAAY SECTION AND DEPT MAMILI SYA SECTION*@
+            if (depthasSections)
+            {
+                <div class="form-group mb-2">
+                    <label class="form-label">Sections</label>
+                    <InputSelect @bind-Value="Obj.SectionId" class="form-select" required>
+                        <option style="color: #c4c4c4" value="">-- Select</option>
+                        @foreach (var item in TblCons.SECTIONS.Where(x => x.DepartmentId == Obj.DepartmentId))
+                        {
+                            <option value="@item.Id">@item.Name</option>
+                        }
+                    </InputSelect>
+                    <ValidationMessage For="()=>Obj.SectionId" />
+                </div>
+            }
+
+
+            <FluentDivider Style="width: 100%;margin: 24px 0px;" Role="DividerRole.Presentation" />
+
+
+            <div class="form-group mb-2">
+                <label class="form-label">Area</label>
+                <InputSelect @bind-Value="Obj.AreaId" class="form-select">
+                    <option style="color: #c4c4c4" value="0">-- Select</option>
+                    @foreach (var item in TblCons.AREAS)
+                    {
+                        <option value="@item.Id">@item.Name</option>
+                    }
+                </InputSelect>
+                <ValidationMessage For="()=>Obj.AreaId" />
+            </div>
+
+            <div class="form-group mb-2">
+                <label class="form-label">Name</label>
+                <InputText @bind-Value="Obj.Name" class="form-control" style="font-weight:500;" />
+                <ValidationMessage For="()=>Obj.Name" />
+            </div>
+
+
+            <div class="form-group mb-2">
+                <label class="form-label">Job Summary</label>
+                <InputTextArea @bind-Value="Obj.JobSummary" class="form-control" />
+                <ValidationMessage For="()=>Obj.JobSummary" />
+            </div>
+
+            <div class="form-group mb-2">
+                <label class="form-label">Supervisory</label>
+                <FluentRadioGroup Name="Supervisory" @bind-Value=Obj.Supervisory>
+                    <FluentRadio Value="@("Yes")">Yes</FluentRadio>
+                    <FluentRadio Value="@("No")">No</FluentRadio>
+                </FluentRadioGroup>
+                <ValidationMessage For="()=>Obj.Supervisory" />
+            </div>
+
+            <div class="form-group mb-2">
+                <label class="form-label">Position Type</label>
+                <InputSelect @bind-Value="Obj.PositionType" class="form-select">
+                    <option style="color: #c4c4c4" value="">-- Select</option>
+                    <option value="@("Temporary")">Temporary</option>
+                    <option value="@("Permanent")">Permanent</option>
+                </InputSelect>
+                <ValidationMessage For="()=>Obj.PositionType" />
+            </div>
+
+            @if (Obj.PositionType == "Temporary")
+            {
+                <div class="row">
+                    <div class="col-8">
+                        <div class="form-group mb-2">
+                            <label class="form-label">Temporary Duration</label>
+                            <div style="display: flex;align-items: center;gap: 8px;"><InputText @bind-Value="Obj.TemporaryDuration" class="form-control" style="font-weight:500;" /><div style="font-weight: 500;">Month/s</div></div>
+                            <ValidationMessage For="()=>Obj.TemporaryDuration" />
+                        </div>
+                    </div>
+                </div>
+            }
+
+
+            <FluentDivider Style="width: 100%;margin: 24px 0px;" Role="DividerRole.Presentation" Class="my-6" />
+
+            <div style="font-size: 16px;color: #E38D0F;font-weight: 500;margin-bottom: 8px;">Manpower Sourcing</div>
+            <div class="form-group mb-2">
+                <FluentRadioGroup Name="Manpower" @bind-Value=Obj.Manpower>
+                    <FluentRadio Value="@("Internal")">Internal</FluentRadio>
+                    <FluentRadio Value="@("External")">External</FluentRadio>
+                </FluentRadioGroup>
+                <ValidationMessage For="()=>Obj.Manpower" />
+            </div>
+
+            @if (Obj.Manpower == "External")
+            {
+                <div class="form-group mb-2">
+                    <label class="form-label">External Source</label>
+                    <InputSelect @bind-Value="Obj.PosMPExternalId" class="form-select">
+                        <option style="color: #c4c4c4" value="0">-- Select</option>
+                        @foreach (var item in TblCons.POSEXTERNALS)
+                        {
+                            <option value="@item.Id">@item.External_Name</option>
+                        }
+                    </InputSelect>
+                    <ValidationMessage For="()=>Obj.PosMPExternalId" />
+                </div>
+            }
+
+
+            <FluentDivider Style="width: 100%;margin: 24px 0px;" Role="DividerRole.Presentation" Class="my-6" />
+
+            <div style="font-size: 16px;color: #E38D0F;font-weight: 500;margin-bottom: 8px;">Qualication Requirements</div>
+
+            <div class="form-group mb-2">
+                <label class="form-label">Education</label>
+                <div style="display: flex;align-items: center;gap: 8px;">
+                    <InputText @bind-Value="@newEduc" class="form-control" style="font-weight:500;" />
+                    <div>
+                        <button id="chip-add" type="button" class="btn btn-add-icon-only" onclick="@(() => AddNewSkills(1, newPosCode, newEduc))"><FluentIcon Value="@(new Icons.Regular.Size16.Add())" /></button>
+                        <FluentTooltip Anchor="chip-add" Position="TooltipPosition.Bottom" Delay="0">Add</FluentTooltip>
+                    </div>
+                </div>
+
+                <FluentStack HorizontalGap="6" Style="margin-top: 6px;" Wrap="true">
+                    @foreach (var item in listOfEduc)
+                    {
+                        <div class="btn-chip-skills">
+                            @item.EducName
+                            <i class="bi bi-x-circle-fill" @onclick="@(() => RemoveNewSkills(1, item.EducName))"></i>
+                        </div>
+                    }
+                </FluentStack>
+            </div>
+
+            <div class="form-group mb-2">
+                <label class="form-label">Work Experience (please specify required years of experience)</label>
+                <div style="display: flex;align-items: center;gap: 8px;">
+                    <InputText @bind-Value="@newWorkExp" class="form-control" style="font-weight:500;" />
+                    <div>
+                        <button id="chip-add2" type="button" class="btn btn-add-icon-only" onclick="@(() => AddNewSkills(2, newPosCode, newWorkExp))"><FluentIcon Value="@(new Icons.Regular.Size16.Add())" /></button>
+                        <FluentTooltip Anchor="chip-add2" Position="TooltipPosition.Bottom" Delay="0">Add</FluentTooltip>
+                    </div>
+                </div>
+
+                <FluentStack HorizontalGap="6" Style="margin-top: 6px;" Wrap="true">
+                    @foreach (var item in listOfWorkExp)
+                    {
+                        <div class="btn-chip-skills">
+                            @item.ExpName
+                            <i class="bi bi-x-circle-fill" @onclick="@(() => RemoveNewSkills(2, item.ExpName))"></i>
+                        </div>
+                    }
+                </FluentStack>
+            </div>
+
+            <div class="form-group mb-2">
+                <label class="form-label">Technical Skills:</label>
+                <div style="display: flex;align-items: center;gap: 8px;">
+                    <InputText @bind-Value="@newTech" class="form-control" style="font-weight:500;" />
+                    <div>
+                        <button id="chip-add3" type="button" class="btn btn-add-icon-only" onclick="@(() => AddNewSkills(3, newPosCode, newTech))"><FluentIcon Value="@(new Icons.Regular.Size16.Add())" /></button>
+                        <FluentTooltip Anchor="chip-add3" Position="TooltipPosition.Bottom" Delay="0">Add</FluentTooltip>
+                    </div>
+                </div>
+
+                <FluentStack HorizontalGap="6" Style="margin-top: 6px;" Wrap="true">
+                    @foreach (var item in listOfTech)
+                    {
+                        <div class="btn-chip-skills">
+                            @item.SkillName
+                            <i class="bi bi-x-circle-fill" @onclick="@(() => RemoveNewSkills(3, item.SkillName))"></i>
+                        </div>
+                    }
+                </FluentStack>
+            </div>
+
+            <div class="form-group mb-2">
+                <label class="form-label">Knowledge Of:</label>
+                <div style="display: flex;align-items: center;gap: 8px;">
+                    <InputText @bind-Value="@newKnow" class="form-control" style="font-weight:500;" />
+                    <div>
+                        <button id="chip-add4" type="button" class="btn btn-add-icon-only" onclick="@(() => AddNewSkills(4, newPosCode, newKnow))"><FluentIcon Value="@(new Icons.Regular.Size16.Add())" /></button>
+                        <FluentTooltip Anchor="chip-add4" Position="TooltipPosition.Bottom" Delay="0">Add</FluentTooltip>
+                    </div>
+                </div>
+
+                <FluentStack HorizontalGap="6" Style="margin-top: 6px;" Wrap="true">
+                    @foreach (var item in listOfKnow)
+                    {
+                        <div class="btn-chip-skills">
+                            @item.KnowName
+                            <i class="bi bi-x-circle-fill" @onclick="@(() => RemoveNewSkills(4, item.KnowName))"></i>
+                        </div>
+                    }
+                </FluentStack>
+            </div>
+
+            <div class="form-group mb-2">
+                <label class="form-label">Computer Application:</label>
+                <div style="display: flex;align-items: center;gap: 8px;">
+                    <InputText @bind-Value="@newApp" class="form-control" style="font-weight:500;" />
+                    <div>
+                        <button id="chip-add5" type="button" class="btn btn-add-icon-only" onclick="@(() => AddNewSkills(5, newPosCode, newApp))"><FluentIcon Value="@(new Icons.Regular.Size16.Add())" /></button>
+                        <FluentTooltip Anchor="chip-add5" Position="TooltipPosition.Bottom" Delay="0">Add</FluentTooltip>
+                    </div>
+                </div>
+
+                <FluentStack HorizontalGap="6" Style="margin-top: 6px;" Wrap="true">
+                    @foreach (var item in listOfApp)
+                    {
+                        <div class="btn-chip-skills">
+                            @item.ComName
+                            <i class="bi bi-x-circle-fill" @onclick="@(() => RemoveNewSkills(5, item.ComName))"></i>
+                        </div>
+                    }
+                </FluentStack>
+            </div>
+
+
+            <div class="form-group mb-2">
+                <label class="form-label">Other Competencies:</label>
+                <InputText @bind-Value="Obj.OtherCompetencies" class="form-control" />
+            </div>
+
+            <div class="form-group mb-2">
+                <label class="form-label">Restrictions (if there is any)</label>
+                <InputText @bind-Value="Obj.Restrictions" class="form-control" />
+            </div>
+        }
+    </FluentDialogBody>
+
+    <!-- Footer -->
+    <FluentDialogFooter>
+        <button @onclick="CancelAsync" type="button" class="btn btn-dialog-cancel">Cancel</button>
+        <button type="submit" class="btn btn-dialog-save">Save</button>
+    </FluentDialogFooter>
+</EditForm>
+
+@code {
+    [CascadingParameter] public FluentDialog Dialog { get; set; } = default!;
+
+    private PositionT Obj { get; set; } = new();
+
+    public List<PositionEducT> listOfEduc = new();
+    public List<PositionWorkExpT> listOfWorkExp = new();
+    public List<PositionTechSkillT> listOfTech = new();
+    public List<PositionKnowledgeT> listOfKnow = new();
+    public List<PositionComAppT> listOfApp = new();
+
+    private string newPosCode = "";
+    private string newEduc = "", newWorkExp = "", newTech = "", newKnow = "", newApp = "";
+    protected override async Task OnInitializedAsync()
+    {
+        TblCons.DIVISIONS = await DivisionSvc.GetAllObj();
+        TblCons.DEPARTMENTS = await DeptSvc.GetAllObj();
+        TblCons.SECTIONS = await SectionSvc.GetAllObj();
+        TblCons.AREAS = await AreaSvc.GetAllObj();
+        TblCons.POSEXTERNALS = await PositionSvc.GetAllMPExternal();
+        TblCons.POSITIONS = await PositionSvc.GetAllObj();
+    }
+
+    private async Task CancelAsync() => await Dialog.CancelAsync();
+
+    private async Task SaveButton()
+    {
+        var verifyCode = DateTime.Now.ToString("yyyyMMddhhmmssfff");
+        newPosCode = Generateposcode(Obj.DivisionId, Obj.DepartmentId, Obj.SectionId);
+        Obj.VerifyId = verifyCode;
+        Obj.PosCode = newPosCode;
+
+        if (Obj.PositionType != "Permanent")
+        {
+            Obj.TemporaryDuration += " Month/s";
+        }
+
+        await PositionSvc.CreateObj(Obj);
+
+        await SaveNewEduc(newPosCode);
+        await SaveNewWorkExp(newPosCode);
+        await SaveNewTech(newPosCode);
+        await SaveNewKnow(newPosCode);
+        await SaveNewApp(newPosCode);
+
+        await Dialog.CloseAsync(Obj);
+    }
+
+    public async Task SaveNewEduc(string posCode)
+    {
+        var validtechSkill = listOfEduc
+           .Where(obj => !string.IsNullOrEmpty(obj.EducName))
+           .ToList();
+
+        if (validtechSkill.Count == 0)
+        {
+            return;
+        }
+
+        foreach (var item in validtechSkill)
+        {
+            item.PosCode = posCode;
+
+            int isExistTech = await PositionSvc.GetExistEduc(item.VerifyId);
+            if (isExistTech == 0)
+            {
+                await PositionSvc.CreateEduc(item);
+            }
+            else
+            {
+                await PositionSvc.UpdateEduc(item);
+            }
+        }
+
+        listOfEduc.Clear();
+    }
+
+    public async Task SaveNewWorkExp(string posCode)
+    {
+        var validtechSkill = listOfWorkExp
+           .Where(obj => !string.IsNullOrEmpty(obj.ExpName))
+           .ToList();
+
+        if (validtechSkill.Count == 0)
+        {
+            return;
+        }
+
+        foreach (var item in validtechSkill)
+        {
+            item.PosCode = posCode;
+
+            int isExistTech = await PositionSvc.GetExistWorkExp(item.VerifyId);
+            if (isExistTech == 0)
+            {
+                await PositionSvc.CreateWorkExp(item);
+            }
+            else
+            {
+                await PositionSvc.UpdateWorkExp(item);
+            }
+        }
+
+        listOfWorkExp.Clear();
+    }
+
+    public async Task SaveNewTech(string posCode)
+    {
+        var validtechSkill = listOfTech
+           .Where(obj => !string.IsNullOrEmpty(obj.SkillName))
+           .ToList();
+
+        if (validtechSkill.Count == 0)
+        {
+            return;
+        }
+
+        foreach (var item in validtechSkill)
+        {
+            item.PosCode = posCode;
+
+            int isExistTech = await PositionSvc.GetExistTech(item.VerifyId);
+            if (isExistTech == 0)
+            {
+                await PositionSvc.CreateTech(item);
+            }
+            else
+            {
+                await PositionSvc.UpdateTech(item);
+            }
+        }
+
+        listOfTech.Clear();
+    }
+
+    public async Task SaveNewKnow(string posCode)
+    {
+        var validtechSkill = listOfKnow
+           .Where(obj => !string.IsNullOrEmpty(obj.KnowName))
+           .ToList();
+
+        if (validtechSkill.Count == 0)
+        {
+            return;
+        }
+
+        foreach (var item in validtechSkill)
+        {
+            item.PosCode = posCode;
+
+            int isExistTech = await PositionSvc.GetExistTech(item.VerifyId);
+            if (isExistTech == 0)
+            {
+                await PositionSvc.CreateKnow(item);
+            }
+            else
+            {
+                await PositionSvc.UpdateKnow(item);
+            }
+        }
+
+        listOfKnow.Clear();
+    }
+
+    public async Task SaveNewApp(string posCode)
+    {
+        var validtechSkill = listOfApp
+           .Where(obj => !string.IsNullOrEmpty(obj.ComName))
+           .ToList();
+
+        if (validtechSkill.Count == 0)
+        {
+            return;
+        }
+
+        foreach (var item in validtechSkill)
+        {
+            item.PosCode = posCode;
+
+            int isExistTech = await PositionSvc.GetExistTech(item.VerifyId);
+            if (isExistTech == 0)
+            {
+                await PositionSvc.CreateApp(item);
+            }
+            else
+            {
+                await PositionSvc.UpdateApp(item);
+            }
+        }
+
+        listOfApp.Clear();
+    }
+
+    private string Generateposcode(int divisionId, int departmentId, int sectionId)
+    {
+        var lastPosCode = TblCons.POSITIONS
+        .Where(s => s.DivisionId == divisionId && s.DepartmentId == departmentId && s.SectionId == sectionId)
+        .OrderByDescending(s => s.Id)
+        .Select(s => s.PosCode)
+        .FirstOrDefault();
+
+        if (lastPosCode != null)
+        {
+            string numericPart = Regex.Match(lastPosCode, @"\d+").Value;
+            string codename = lastPosCode.Substring(0, lastPosCode.Length - 2);
+
+            int incrementedNumber = int.Parse(numericPart) + 1;
+
+            string newPosCode = $"{codename}{incrementedNumber:D2}";
+
+            return newPosCode;
+        }
+        else
+        {
+            return GenerateNewPosCode(departmentId, sectionId);
+        }
+    }
+
+    private string GenerateNewPosCode(int departmentId, int sectionId)
+    {
+        string departmentName = "";
+        string sectionName = "";
+        string posCode = "";
+
+        foreach (var item in TblCons.DEPARTMENTS)
+        {
+            if (item.Id == departmentId)
+                departmentName = item.Name;
+        }
+
+        foreach (var item in TblCons.SECTIONS)
+        {
+            if (item.Id == sectionId)
+                sectionName = sectionId != 0 ? item.Name : string.Empty;
+        }
+
+        // Extract the first letter of each word in department name
+        string departmentCode = "";
+
+        // If a section exists, add the first two letters of section name
+        string sectionCode = sectionId != 0 ? sectionName[..Math.Min(3, sectionName.Length)] : string.Empty;
+
+        // If the departmentName has only one word, use the whole word
+        if (departmentName.Split(' ').Length == 1)
+        {
+            departmentCode = departmentName;
+            posCode = $"{departmentCode}{sectionCode}{01:D2}".ToUpper();
+        }
+        else
+        {
+            departmentCode = string.Concat(departmentName.Split(' ').Select(word => word[0]));
+
+            if (char.IsDigit(departmentName[^1]))
+            {
+                departmentCode += "A";
+            }
+
+            posCode = $"{departmentCode}{sectionCode}{01:D2}".ToUpper();
+
+
+            bool departmentCodeExists = TblCons.POSITIONS.Any(item => item.PosCode.Equals(posCode));
+            // If the department code already exists, keep appending 'A' until it becomes unique
+            while (departmentCodeExists)
+            {
+                departmentCode += 'A';
+                posCode = $"{departmentCode}{sectionCode}{01:D2}".ToUpper();
+                departmentCodeExists = TblCons.POSITIONS.Any(item => item.PosCode.Equals(posCode));
+            }
+        }
+
+        // Generate the new PosCode with a two-digit number
+        //string posCode = $"{departmentCode}{sectionCode}{01:D2}".ToUpper();
+
+        return posCode;
+    }
+
+    public void AddNewSkills(int type, string code, string newObj)
+    {
+        var verifyCode = DateTime.Now.ToString("yyyyMMddhhmmssfff");
+
+        switch (type)
+        {
+            case 1: //EDUC
+                if (!string.IsNullOrEmpty(newEduc))
+                    listOfEduc.Add(new PositionEducT { PosCode = code, EducName = newObj, VerifyId = verifyCode });
+                newEduc = "";
+                break;
+            case 2: //WORK EXP
+                if (!string.IsNullOrEmpty(newWorkExp))
+                    listOfWorkExp.Add(new PositionWorkExpT { PosCode = code, ExpName = newObj, VerifyId = verifyCode });
+                newWorkExp = "";
+                break;
+            case 3: //TECH
+                if (!string.IsNullOrEmpty(newTech))
+                    listOfTech.Add(new PositionTechSkillT { PosCode = code, SkillName = newObj, VerifyId = verifyCode });
+                newTech = "";
+                break;
+            case 4: //KNOWLEDGE
+                if (!string.IsNullOrEmpty(newKnow))
+                    listOfKnow.Add(new PositionKnowledgeT { PosCode = code, KnowName = newObj, VerifyId = verifyCode });
+                newKnow = "";
+                break;
+            case 5: //APP
+                if (!string.IsNullOrEmpty(newApp))
+                    listOfApp.Add(new PositionComAppT { PosCode = code, ComName = newObj, VerifyId = verifyCode });
+                newApp = "";
+                break;
+        }
+    }
+
+    public void RemoveNewSkills(int type, string name)
+    {
+        switch (type)
+        {
+            case 1: //EDUC
+                var skillToRemove1 = listOfEduc.FirstOrDefault(item => item.EducName == name);
+                if (skillToRemove1 != null)
+                    listOfEduc.Remove(skillToRemove1);
+                break;
+            case 2: //WORK EXP
+                var skillToRemove2 = listOfWorkExp.FirstOrDefault(item => item.ExpName == name);
+                if (skillToRemove2 != null)
+                    listOfWorkExp.Remove(skillToRemove2);
+                break;
+            case 3: //TECH
+                var skillToRemove3 = listOfTech.FirstOrDefault(item => item.SkillName == name);
+                if (skillToRemove3 != null)
+                    listOfTech.Remove(skillToRemove3);
+                break;
+            case 4: //TECH
+                var skillToRemove4 = listOfKnow.FirstOrDefault(item => item.KnowName == name);
+                if (skillToRemove4 != null)
+                    listOfKnow.Remove(skillToRemove4);
+                break;
+            case 5: //APP
+                var skillToRemove5 = listOfApp.FirstOrDefault(item => item.ComName == name);
+                if (skillToRemove5 != null)
+                    listOfApp.Remove(skillToRemove5);
+                break;
+        }
+    }
+}

@@ -1,0 +1,52 @@
+﻿@page "/employees"
+<PageTitle>Employees</PageTitle>
+
+<FluentStack Orientation="Orientation.Vertical">
+    <div style="width: 100%;">
+        <FluentGrid Justify="JustifyContent.SpaceBetween">
+            <FluentGridItem>
+                <FluentLabel Typo="Typography.H3"> Employee List </FluentLabel>
+            </FluentGridItem>
+            <FluentGridItem>
+                <FluentStack VerticalAlignment="VerticalAlignment.Center">
+                    <button class="btn btn-secondary-expanding">
+                        <div class="sign"><FluentIcon Value="@(new Icons.Filled.Size20.ArrowDownload())" /></div>
+                        <div class="text">Export</div>
+                    </button>
+                    <button class="btn btn-secondary-expanding">
+                        <div class="sign"><FluentIcon Value="@(new Icons.Filled.Size20.ArrowUpload())" /></div>
+                        <div class="text">Upload File</div>
+                    </button>
+                    <button type="button" class="btn btn-primary-page"> <FluentIcon Value="@(new Icons.Filled.Size20.Add())" /> Add</button>
+                </FluentStack>
+            </FluentGridItem>
+        </FluentGrid>
+    </div>
+    <div class="main-page-box" style="width: 100%;">
+        <FluentStack Orientation="Orientation.Vertical">
+            <div style="width: 100%;">
+                <FluentGrid Justify="JustifyContent.SpaceBetween">
+                    <FluentGridItem>
+                        <FluentLabel Typo="Typography.H3"> Employee List </FluentLabel>
+                    </FluentGridItem>
+                    <FluentGridItem>
+                        <FluentStack VerticalAlignment="VerticalAlignment.Center">
+                            <button class="btn btn-secondary-expanding">
+                                <div class="sign"><FluentIcon Value="@(new Icons.Filled.Size20.ArrowDownload())" /></div>
+                                <div class="text">Export</div>
+                            </button>
+                            <button class="btn btn-secondary-expanding">
+                                <div class="sign"><FluentIcon Value="@(new Icons.Filled.Size20.ArrowUpload())" /></div>
+                                <div class="text">Upload File</div>
+                            </button>
+                            <button type="button" class="btn btn-primary-page"> <FluentIcon Value="@(new Icons.Filled.Size20.Add())" /> Add</button>
+                        </FluentStack>
+                    </FluentGridItem>
+                </FluentGrid>
+            </div>
+        </FluentStack>
+    </div>
+</FluentStack>
+@code {
+
+}

@@ -1,0 +1,92 @@
+global using ShareLibrary.Interfaces.IMasterData;
+global using ShareLibrary.Models.MasterDataM;
+global using Microsoft.EntityFrameworkCore;
+global using HrisAppNet8.Data;
+using HrisAppNet8.Components;
+using HrisAppNet8.Implementations.MasterDataR;
+using Microsoft.FluentUI.AspNetCore.Components;
+using Microsoft.FluentUI.AspNetCore.Components.Components.Tooltip;
+using Microsoft.AspNetCore.Authentication.Cookies;
+using HrisAppNet8.Client.GlobalService;
+
+var builder = WebApplication.CreateBuilder(args);
+
+// Add services to the container.
+builder.Services.AddRazorComponents()
+    .AddInteractiveServerComponents()
+    .AddInteractiveWebAssemblyComponents();
+builder.Services.AddFluentUIComponents();
+builder.Services.AddDataGridEntityFrameworkAdapter();
+
+builder.Services.AddScoped(http => new HttpClient
+{
+    BaseAddress = new Uri(builder.Configuration.GetSection("BaseAddress").Value!)
+});
+
+builder.Services.AddDbContext<DataContext>(options =>
+{
+    options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection"));
+});
+
+builder.Services.AddCascadingAuthenticationState();
+builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
+    .AddCookie(option =>
+    {
+        option.Cookie.Name = "hris_authorize";
+        option.LoginPath = "/";
+        //option.Cookie.MaxAge = TimeSpan.FromMinutes(10);
+        option.AccessDeniedPath = "/access-error";
+    });
+
+builder.Services.AddAuthorization();
+
+
+builder.Services.AddServerSideBlazor().AddCircuitOptions(option => { option.DetailedErrors = true; }); //DETAILED ERRORS NA YAWA!
+
+builder.Services.AddControllers();
+
+
+builder.Services.AddSingleton<TableCons>();
+
+builder.Services.AddScoped<IDialogService, DialogService>();
+builder.Services.AddScoped<IToastService, ToastService>();
+builder.Services.AddScoped<ITooltipService, TooltipService>();
+builder.Services.AddScoped<IMessageService, MessageService>();
+builder.Services.AddScoped<IKeyCodeService, KeyCodeService>();
+builder.Services.AddScoped<LibraryConfiguration>();
+
+builder.Services.AddScoped<IArea, AreaRepo>();
+builder.Services.AddScoped<IDivision, DivisionRepo>();
+builder.Services.AddScoped<IDepartment, DepartmentRepo>();
+builder.Services.AddScoped<ISection, SectionRepo>();
+builder.Services.AddScoped<IPosition, PositionRepo>();
+
+var app = builder.Build();
+
+// Configure the HTTP request pipeline.
+if (app.Environment.IsDevelopment())
+{
+    app.UseWebAssemblyDebugging();
+}
+else
+{
+    app.UseExceptionHandler("/Error", createScopeForErrors: true);
+    // The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
+    app.UseHsts();
+}
+
+app.UseHttpsRedirection();
+app.MapControllers();
+
+app.UseStaticFiles();
+app.UseAntiforgery();
+
+app.UseAuthentication();
+app.UseAuthorization();
+
+app.MapRazorComponents<App>()
+    .AddInteractiveServerRenderMode()
+    .AddInteractiveWebAssemblyRenderMode()
+    .AddAdditionalAssemblies(typeof(HrisAppNet8.Client._Imports).Assembly);
+
+app.Run();
