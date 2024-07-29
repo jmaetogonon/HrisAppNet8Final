@@ -1,0 +1,46 @@
+﻿using Microsoft.AspNetCore.Mvc;
+
+namespace HrisAppNet8.Controllers.StaticDataC
+{
+    [Route("api/[controller]")]
+    [ApiController]
+    public class StaticDataController(IStaticData irepo) : ControllerBase
+    {
+        private readonly IStaticData irepo = irepo;
+
+
+        [HttpGet("GetAllEmpStatus")]
+        public async Task<ActionResult<List<StatusT>>> GetAllEmpStatus()
+        {
+            var obj = await irepo.GetAllEmpStatus();
+            return Ok(obj);
+        }
+
+        [HttpGet("GetAllGender")]
+        public async Task<ActionResult<List<GenderT>>> GetAllGender()
+        {
+            var obj = await irepo.GetAllGender();
+            return Ok(obj);
+        }
+
+        [HttpGet("GetAllCivilStatus")]
+        public async Task<ActionResult<List<CivilStatusT>>> GetAllCivilStatus()
+        {
+            var obj = await irepo.GetAllCivilStatus();
+            return Ok(obj);
+        }
+
+        [HttpGet("GetAllEmerRelationship")]
+        public async Task<ActionResult<List<EmerRelationshipT>>> GetAllEmerRelationship()
+        {
+            var obj = await irepo.GetAllEmerRelationship();
+            return Ok(obj);
+        }
+        [HttpGet("GetAllEmploymentStatus")]
+        public async Task<ActionResult<List<EmploymentStatusT>>> GetAllEmploymentStatus()
+        {
+            var obj = await irepo.GetAllEmploymentStatus();
+            return Ok(obj);
+        }
+    }
+}

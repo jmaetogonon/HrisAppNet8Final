@@ -51,7 +51,7 @@
             if (depthasSections)
             {
                 <div class="form-group mb-2">
-                    <label class="form-label">Sections</label>
+                    <label class="form-label">Section</label>
                     <InputSelect @bind-Value="Obj.SectionId" class="form-select" required>
                         <option style="color: #c4c4c4" value="">-- Select</option>
                         @foreach (var item in TblCons.SECTIONS.Where(x => x.DepartmentId == Obj.DepartmentId))

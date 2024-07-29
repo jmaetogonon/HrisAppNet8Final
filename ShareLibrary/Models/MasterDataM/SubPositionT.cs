@@ -1,4 +1,5 @@
-﻿using System.ComponentModel.DataAnnotations;
+﻿using ShareLibrary.Models.ValidationsJm;
+using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 
 namespace ShareLibrary.Models.MasterDataM
@@ -16,7 +17,9 @@ namespace ShareLibrary.Models.MasterDataM
         public string Status { get; set; } = string.Empty;
         public DateTime? ActiveDate { get; set; } //kanus a nagamit
         public DateTime? VacantDate { get; set; } //kanus a na vacant
+        [IsZeroValidation]
         public int DivisionId { get; set; }
+        [IsZeroValidation]
         public int DepartmentId { get; set; }
         public int SectionId { get; set; }
         public int AreaId { get; set; }

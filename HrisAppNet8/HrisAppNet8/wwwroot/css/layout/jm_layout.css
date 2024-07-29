@@ -3,16 +3,16 @@
     --neutral-fill-layer-rest: #e9ecef !important;
     --neutral-foreground-rest: #424242 !important;
     --accent-fill-rest: #27374d !important;
-    --neutral-fill-secondary-rest: #e9ecef !important;
-    --datagrid-hover-color: rgba(0,0,0,0.058823529411764705) !important;
-    --neutral-fill-stealth-rest: #e9ecef !important; /* #fbfbfb - original */
-    --neutral-fill-stealth-hover: rgba(0,0,0,0.058823529411764705) !important; /*#efefef - original*/
-    --neutral-stroke-input-rest: none !important; /*linear-gradient(#efefef calc(100% - 1px), #929292 calc(100% - 1px), #929292)*/
-    --neutral-fill-input-rest: none !important; /*#ffffff*/
-    --neutral-fill-input-hover: none !important; /*#f7f7f7;*/
-    --neutral-fill-input-focus: transparent !important; /*#ffffff;*/
-    --neutral-fill-rest: #e9ecef !important; /*#ffffff*/
-    --neutral-fill-hover: rgba(0,0,0,0.058823529411764705) !important; /*#f7f7f7*/
+    /*--neutral-fill-secondary-rest: #e9ecef !important;*/
+    /*--datagrid-hover-color: rgba(0,0,0,0.058823529411764705) !important;*/
+    /*--neutral-fill-stealth-rest: #e9ecef !important;*/ /* #fbfbfb - original */
+    /*--neutral-fill-stealth-hover: rgba(0,0,0,0.058823529411764705) !important;*/ /*#efefef - original*/
+    /*--neutral-stroke-input-rest: none !important;*/ /*linear-gradient(#efefef calc(100% - 1px), #929292 calc(100% - 1px), #929292)*/
+    /*--neutral-fill-input-rest: none !important;*/ /*#ffffff*/
+    /*--neutral-fill-input-hover: none !important;*/ /*#f7f7f7;*/
+    /*--neutral-fill-input-focus: transparent !important;*/ /*#ffffff;*/
+    /*--neutral-fill-rest: #e9ecef !important;*/ /*#ffffff*/
+    /*--neutral-fill-hover: rgba(0,0,0,0.058823529411764705) !important;*/ /*#f7f7f7*/
 }
 
 body {
@@ -82,4 +82,58 @@ body {
     #main-menu .fluent-nav-item .fluent-nav-link .positioning-region:hover {
         background: rgba(0,0,0,0.058823529411764705);
     }
+/*#endregion */
+
+/*#region JOB INFORMATION ADDITIONAL INFO TAB */
+
+fluent-tabs.PosHisTab::part(activeIndicator) {
+    width: 100%;
+    background-color: #0d47a1;
+}
+.PosHisTab fluent-tab[aria-selected="true"] {
+    color: #0d47a1;
+}
+
+.PosHisTab fluent-tab{
+    font-size: 16px;
+}
+    .PosHisTab fluent-tab:hover {
+        color: #27374d;
+    }
+
+
+
+/*#endregion */
+
+
+/*#region USER MENU */
+.UserDropDown .dropdown-menu {
+    border-radius: 10px;
+    padding: 8px;
+    background: #faf9f9;
+    border: 1px solid rgba(0,0,0,.10);
+    -webkit-box-shadow: 0px 7px 18px -6px rgba(0,0,0,0.15);
+    box-shadow: 0px 7px 18px -6px rgba(0,0,0,0.15);
+}
+
+    .UserDropDown .dropdown-menu.show li {
+        border-radius: 10px !important;
+    }
+
+.dropdown-item.userdropbtn {
+    border-radius: 8px;
+    padding: 12px;
+}
+
+    .dropdown-item.userdropbtn.profile {
+        cursor: default;
+    }
+
+        .dropdown-item.userdropbtn.profile:hover {
+            background: none;
+        }
+
+.fluent-persona .initials {
+    background: #e9ecef !important;
+}
 /*#endregion */

@@ -1,0 +1,13 @@
+﻿using ShareLibrary.Models.StaticDataM;
+
+namespace ShareLibrary.Interfaces.IStaticData
+{
+    public interface IStaticData
+    {
+        Task<List<StatusT>> GetAllEmpStatus();
+        Task<List<GenderT>> GetAllGender();
+        Task<List<CivilStatusT>> GetAllCivilStatus();
+        Task<List<EmerRelationshipT>> GetAllEmerRelationship();
+        Task<List<EmploymentStatusT>> GetAllEmploymentStatus();
+    }
+}

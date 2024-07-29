@@ -1,0 +1,24 @@
+﻿.statusActiveChip, .statusAwolChip, .statusInactiveChip, .statusResignedChip, .statusTerminatedChip, .statusRetiredChip {
+    font-size: 12px;
+    padding: 4px 16px;
+    border-radius: 16px;
+}
+
+.statusActiveChip {
+    background-color: #AAC8A7;
+}
+.statusAwolChip {
+    background-color: #888C4D;
+}
+.statusInactiveChip {
+    background-color: #B7B7B7;
+}
+.statusResignedChip {
+    background-color: #ebc878;
+}
+.statusTerminatedChip {
+    background-color: #E97777;
+}
+.statusRetiredChip {
+    background-color: #e0dfdc;
+}

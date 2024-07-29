@@ -70,7 +70,7 @@
                         <PropertyColumn Property="@(p => p.Name)" Title="Position" Sortable="true" Style="color: #264487;font-weight:600;" Width="400px" />
                         <TemplateColumn Title="Area" Sortable="true" SortBy="sortArea" Width="200px">
                             @TblCons.AREAS.FirstOrDefault(x => x.Id == context.AreaId)!.Name
-                        </TemplateColumn>                       
+                        </TemplateColumn>
                         <TemplateColumn Title="Addition Info" Align="@Align.Center">
                             <button type="button" class="btn btn-grid-update" @onclick="@(() => OpenAddDetails(context))"><div style="color: #faf9f9;font-size: 12px;font-family: 'Sugoe';">i</div></button>
                         </TemplateColumn>
@@ -109,6 +109,17 @@
 
     protected override async Task OnInitializedAsync()
     {
+        #region CURRENT USER
+        if (TblCons.EMPLOYEES.Count == 0)
+        {
+            ToastSvc.ShowError("test");
+            TblCons.EMPLOYEES = await EmpSvc.GetAllObj();
+            TblCons.CURRENTUSER = TblCons.EMPLOYEES.FirstOrDefault(x => x.Id == ClaimCons.Emp_Id);
+            var imgbyte = await EmpSvc.GetImageByte(TblCons.CURRENTUSER!.Verify_Id, TblCons.CURRENTUSER.GenderId);
+            TblCons.CURRENTUSERPICTURE = $"data:image/*;base64,{Convert.ToBase64String(imgbyte)}";
+            await InvokeAsync(StateHasChanged);
+        }
+        #endregion
         await LoadList();
     }
 
@@ -119,11 +130,22 @@
         TblCons.SECTIONS = await SectionSvc.GetAllObj();
         TblCons.AREAS = await AreaSvc.GetAllObj();
         TblCons.POSITIONS = await PositionSvc.GetAllObj();
+        TblCons.EMPLOYEES = await EmpSvc.GetAllObj();
         FilteredList = TblCons.POSITIONS.AsQueryable();
     }
 
     private async Task OpenEditDialog(PositionT obj)
     {
+        TblCons.POSAPP.Clear();
+        TblCons.POSTKNOW.Clear();
+        TblCons.POSTECH.Clear();
+        TblCons.POSWORK.Clear();
+        TblCons.POSEDUCS.Clear();
+        TblCons.POSAPP = await PositionSvc.GetAllApp(obj.PosCode);
+        TblCons.POSTKNOW = await PositionSvc.GetAllKnow(obj.PosCode);
+        TblCons.POSTECH = await PositionSvc.GetAllTech(obj.PosCode);
+        TblCons.POSWORK = await PositionSvc.GetAllWorkExp(obj.PosCode);
+        TblCons.POSEDUCS = await PositionSvc.GetAllEduc(obj.PosCode);
         var dialog = await DialogSvc.ShowDialogAsync<Edit_Position>(obj, new DialogParameters()
             {
                 TrapFocus = true,
@@ -148,7 +170,31 @@
 
     private async Task OpenAddDetails(PositionT obj)
     {
-        
+        TblCons.ALLSELECTEDSUBPOS.Clear();
+        TblCons.ALLSELECTEDSUBPOS = await PositionSvc.GetAllSubPosByPos(obj.PosCode);
+
+        TblCons.POSAPP.Clear();
+        TblCons.POSTKNOW.Clear();
+        TblCons.POSTECH.Clear();
+        TblCons.POSWORK.Clear();
+        TblCons.POSEDUCS.Clear();
+        TblCons.POSAPP = await PositionSvc.GetAllApp(obj.PosCode);
+        TblCons.POSTKNOW = await PositionSvc.GetAllKnow(obj.PosCode);
+        TblCons.POSTECH = await PositionSvc.GetAllTech(obj.PosCode);
+        TblCons.POSWORK = await PositionSvc.GetAllWorkExp(obj.PosCode);
+        TblCons.POSEDUCS = await PositionSvc.GetAllEduc(obj.PosCode);
+
+        TblCons.POSITIONHISTORY.Clear();
+        TblCons.POSITIONHISTORY = await EmpSvc.GetEmpPosHistoryDateEndedIsNotNullByPosCode(obj.PosCode);
+
+        var dialog = await DialogSvc.ShowDialogAsync<AddInfo_Position>(obj, new DialogParameters()
+            {
+                TrapFocus = true,
+                Modal = true,
+                Width = "960px",
+                Height = "auto",
+                PreventDismissOnOverlayClick = true,
+            });
     }
 
     private async Task OpenAddDialog()

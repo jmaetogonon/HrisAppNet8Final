@@ -1,0 +1,73 @@
+﻿<style>
+    /*EMPLOYMENT AVATAR CLASS*/
+    .statusRegular {
+        border: 2px solid #9BB67C;
+    }
+
+    .statusProbationary {
+        border: 2px solid #ebc878;
+    }
+
+    .statusCasual {
+        border: 2px solid #6096B4;
+    }
+
+    .statusFixedTerm {
+        border: 2px solid #7F669D;
+    }
+
+    .statusProjectBased {
+        border: 2px solid #6B240C;
+    }
+</style>
+
+<FluentStack HorizontalAlignment="HorizontalAlignment.Center" VerticalAlignment="VerticalAlignment.Center">
+    <FluentPersona Class="@statusclass" Image="@image" ImageSize="40px"></FluentPersona>
+    <FluentStack Orientation="Orientation.Vertical" VerticalGap="0" Wrap="true">
+        <label style="font-weight: 600;font-size:13px;">@Employee?.FirstName @Employee?.LastName</label>
+        <label style="font-size:12px;">@Employee?.Email</label>
+    </FluentStack>
+</FluentStack>
+
+@code {
+
+    [Parameter] public string VERIFYID { get; set; } = "";
+
+    private byte[]? ImgBuffer { get; set; }
+    private string image = "./images/icons/avatarorimage.jpg";
+
+    private string statusclass = "";
+    private EmployeeT? Employee;
+    protected override async Task OnParametersSetAsync()
+    {
+        Employee = TblCons.EMPLOYEES.FirstOrDefault(x => x.Verify_Id == VERIFYID);
+
+        switch (Employee?.EmploymentStatus?.Name)
+        {
+            case "Regular":
+                statusclass = "statusRegular";
+                break;
+            case "Probationary":
+                statusclass = "statusProbationary";
+                break;
+            case "Casual":
+                statusclass = "statusCasual";
+                break;
+            case "Fixed Term":
+                statusclass = "statusFixedTerm";
+                break;
+            case "Project Based":
+                statusclass = "statusProjectBased";
+                break;
+        }
+
+        ImgBuffer = await EmpSvc.GetImageByte(VERIFYID, Employee!.GenderId);
+        image = $"data:image/*;base64,{Convert.ToBase64String(ImgBuffer)}";
+        try
+        {
+        }
+        catch (Exception)
+        {
+        }
+    }
+}

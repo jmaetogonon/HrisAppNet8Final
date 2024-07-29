@@ -1,0 +1,129 @@
+﻿@implements IDialogContentComponent<AnnouncementT>
+
+
+<!-- Header -->
+<FluentDialogHeader ShowDismiss="false">
+    @if (!isShowUpdate)
+    {
+        <div class="d-flex justify-content-between align-items-center">
+            @if (TblCons.AnnouncementType == "Announcement")
+            {
+                <FluentLabel Typo="Typography.PaneHeader">Announcement</FluentLabel>
+                <AuthorizeView Roles="CadAdmin, SysAdmin, HR">
+                    <Authorized>
+                        <button type="button" id="updatebtndialogheadr" @onclick="@(() => isShowUpdate = true)" class="btn"><i class="bi bi-pencil-fill"></i></button>
+                        <FluentTooltip Anchor="updatebtndialogheadr" Position="TooltipPosition.Bottom" Delay="0">Update</FluentTooltip>
+                    </Authorized>
+                </AuthorizeView>
+            }
+            else
+            {
+                <FluentLabel Typo="Typography.PaneHeader">Announcement</FluentLabel>
+            }
+        </div>
+    }
+    else
+    {
+        <div class="d-flex flex-column">
+            <FluentLabel Typo="Typography.PaneHeader">
+                Update
+            </FluentLabel>
+            <FluentLabel Typo="Typography.Body" Style="color: #b2b4c6;">
+                Change the necessary information
+            </FluentLabel>
+        </div>
+    }
+
+</FluentDialogHeader>
+
+<EditForm Model="@Content" FormName="edit_form" OnValidSubmit="SaveButton">
+    <FluentDialogBody Style="max-height: 600px;overflow: auto;padding: 4px;">
+        <DataAnnotationsValidator />
+        @if (!isShowUpdate) // IF DI SYA UPDATE
+        {
+            <div class="col-12  mb-2  d-flex flex-column">
+                <span style="color: #757A90;">Duration</span>
+                @if (Content.DateStart != null)
+                {
+                    @if ((Content.DateStart.Value.Date == DateTime.Now.Date && Content.DateEnd!.Value.Date >= DateTime.Now.Date)
+                   || (Content.DateStart.Value.Date <= DateTime.Now.Date && Content.DateEnd!.Value.Date >= DateTime.Now.Date))
+                    {
+                        <span style="color: #397763;font-weight: 600;">@Content.DateStart?.ToString("MMM dd") - @Content.DateEnd?.ToString("MMM dd")</span>
+                    }
+                    else if (Content.DateStart.Value.Date > DateTime.Now.Date)
+                    {
+                        <span style="color: #7567B8;font-weight: 600;">@Content.DateStart?.ToString("MMM dd") - @Content.DateEnd?.ToString("MMM dd")</span>
+                    }
+                    else
+                    {
+                        <span style="color: #BE1313;font-weight: 600;">@Content.DateStart?.ToString("MMM dd") - @Content.DateEnd?.ToString("MMM dd")</span>
+                    }
+                }
+            </div>
+            <div class="col-12 mb-2 d-flex flex-column">
+                <span style="color: #757A90;">Title</span>
+                <span style="font-size: 17px;font-weight: 600;">@Content.Ann_Title</span>
+            </div>
+            <div class="col-12  mb-2  d-flex flex-column" style="text-align: justify; text-justify: inter-word; white-space: pre-line;">
+                <span style="color: #757A90;">Description</span>
+                <span class="desc">@Content.Ann_Desc</span>
+            </div>
+        }
+        else
+        {
+
+            <div class="form-group mb-3">
+                <label class="form-label">Title</label>
+                <InputText @bind-Value="Content.Ann_Title" class="form-control" style="font-weight:500;" />
+                <ValidationMessage For="()=>Content.Ann_Title" />
+            </div>
+            <div class="form-group mb-3">
+                <label class="form-label">Description</label>
+                <InputTextArea @bind-Value="Content.Ann_Desc" class="form-control" rows="10" />
+                <ValidationMessage For="()=>Content.Ann_Desc" />
+            </div>
+            <div class="form-group mb-2">
+                <label class="form-label">Start Date</label>
+                <InputDate class="form-control" @bind-Value="Content.DateStart" />
+                <ValidationMessage For="()=>Content.Ann_Desc" />
+            </div>
+            <div class="form-group mb-2">
+                <label class="form-label">End Date</label>
+                <InputDate class="form-control" @bind-Value="Content.DateEnd" />
+                <ValidationMessage For="()=>Content.Ann_Desc" />
+            </div>
+        }
+
+    </FluentDialogBody>
+
+    <!-- Footer -->
+    <FluentDialogFooter>
+        @if (!isShowUpdate) // IF DI SYA UPDATE
+        {
+            <button @onclick="CancelAsync" type="button" class="btn btn-dialog-cancel">Cancel</button>
+        }
+        else
+        {
+            <button @onclick="CancelAsync" type="button" class="btn btn-dialog-cancel">Cancel</button>
+            <button type="submit" class="btn btn-dialog-save">Save</button>
+        }
+    </FluentDialogFooter>
+</EditForm>
+@code {
+    [Parameter] public AnnouncementT Content { get; set; } = default!;
+
+    [CascadingParameter] public FluentDialog Dialog { get; set; } = default!;
+
+    private bool isShowUpdate;
+
+    private async Task CancelAsync()
+    {
+        await Dialog.CancelAsync();
+    }
+
+    private async Task SaveButton()
+    {
+        await AnnounceSvc.UpdateObj(Content);
+        await Dialog.CloseAsync(Content);
+    }
+}

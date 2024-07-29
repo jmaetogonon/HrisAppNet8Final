@@ -1,0 +1,341 @@
+﻿@page "/announcements"
+@rendermode InteractiveAuto
+@attribute [Authorize(Roles = "CadAdmin, SysAdmin")]
+<PageTitle>Announcements</PageTitle>
+
+<FluentStack Orientation="Orientation.Vertical" VerticalGap="16">
+    <div style="width: 100%;">
+        <FluentGrid Justify="JustifyContent.SpaceBetween">
+            <FluentGridItem>
+                <FluentLabel Typo="Typography.H3"> Announcement Management </FluentLabel>
+            </FluentGridItem>
+            <FluentGridItem>
+                <FluentStack VerticalAlignment="VerticalAlignment.Center">
+                    <button @onclick="OpenAddDialog" type="button" class="btn btn-primary-page"> <FluentIcon Value="@(new Icons.Filled.Size20.Add())" /> Add</button>
+                </FluentStack>
+            </FluentGridItem>
+        </FluentGrid>
+    </div>
+    <div class="main-page-box" style="width: 100%;">
+        <FluentStack Orientation="Orientation.Vertical" VerticalGap="10">
+            <div class="d-flex gap-4 align-items-center mb-2">
+                <div class="d-flex gap-2 align-items-center @clsCurrent" @onclick="@(() => FilterAnnouncement(1))"><span class="@dotCurr"></span> Current</div>
+                <div class="d-flex gap-2 align-items-center @clsUpcoming" @onclick="@(() => FilterAnnouncement(2))"><span class="@dotSoon"></span> Upcoming</div>
+                <div class="d-flex gap-2 align-items-center @clsPast" @onclick="@(() => FilterAnnouncement(3))"><span class="@dotDone"></span> Past</div>
+            </div>
+            <div style="width: 100%;border-radius: 12px;">
+                <FluentDataGrid Items="@FilteredList" Pagination="@pagination" Class="announce-datagrid" GenerateHeader="GenerateHeaderOption.None">
+                    <ChildContent>
+                        <TemplateColumn>
+                            @if ((context.DateStart!.Value.Date == DateTime.Now.Date && context.DateEnd!.Value.Date >= DateTime.Now.Date) || (context.DateStart.Value.Date <= DateTime.Now.Date && context.DateEnd!.Value.Date >= DateTime.Now.Date))
+                            {
+                                <div class="divannounceShow" @onclick="(() => OpenEditDialog(context))">
+                                    <div class="col-sm-12 col-md-1" style="cursor: pointer;">
+                                        @if (context.DateStart?.ToString("MM/dd/yyyy") == (DateTime.Now.ToString("MM/dd/yyyy")))
+                                        {
+                                            <div class="d-flex flex-column">
+                                                <span class="announceDate">Today</span>
+                                                <span class="announceDate">@context.DateStart?.ToString("HH:mm")</span>
+                                            </div>
+                                        }
+                                        else
+                                        {
+                                            <div class="d-flex flex-column">
+                                                <span class="announceDate">@context.DateStart?.ToString("MMM dd")</span>
+                                                <span class="announceDate">@context.DateStart?.ToString("yyyy")</span>
+                                            </div>
+                                        }
+                                    </div>
+
+
+                                    <div class="col-sm-12 col-md-9" style="cursor: pointer">
+                                        <div class="d-flex flex-column" style="text-align: justify;text-wrap: pretty;">
+                                            <span class="announceTitle">@context.Ann_Title</span>
+                                            <span class="announceDesc">@(context.Ann_Desc.Length > 200 ? @context.Ann_Desc.Substring(0, 200) + "..." : @context.Ann_Desc)</span>
+                                        </div>
+                                    </div>
+
+
+
+                                    <div class="col-sm-12 col-md-2 text-center" style="cursor: pointer">
+                                        @if ((context.DateStart!.Value.Date == DateTime.Now.Date && context.DateEnd!.Value.Date >= DateTime.Now.Date)
+                                       || (context.DateStart.Value.Date <= DateTime.Now.Date && context.DateEnd!.Value.Date >= DateTime.Now.Date))
+                                        {
+                                            <span class="announceShow">@context.DateStart?.ToString("MMM dd") - @context.DateEnd?.ToString("MMM dd")</span>
+                                        }
+                                        else if (context.DateStart.Value.Date > DateTime.Now.Date)
+                                        {
+                                            <span class="announcePending">@context.DateStart?.ToString("MMM dd") - @context.DateEnd?.ToString("MMM dd")</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="announceNotShow">@context.DateStart?.ToString("MMM dd") - @context.DateEnd?.ToString("MMM dd")</span>
+                                        }
+                                    </div>
+                                </div>
+                            }
+                            else if (context.DateStart.Value.Date > DateTime.Now.Date)
+                            {
+                                <div class="divannouncePending" @onclick="(() => OpenEditDialog(context))">
+                                    <div class="col-sm-12 col-md-1" style="cursor: pointer;">
+                                        @if (context.DateStart?.ToString("MM/dd/yyyy") == (DateTime.Now.ToString("MM/dd/yyyy")))
+                                        {
+                                            <div class="d-flex flex-column">
+                                                <span class="announceDate">Today</span>
+                                                <span class="announceDate">@context.DateStart?.ToString("HH:mm")</span>
+                                            </div>
+                                        }
+                                        else
+                                        {
+                                            <div class="d-flex flex-column">
+                                                <span class="announceDate">@context.DateStart?.ToString("MMM dd")</span>
+                                                <span class="announceDate">@context.DateStart?.ToString("yyyy")</span>
+                                            </div>
+                                        }
+                                    </div>
+
+
+                                    <div class="col-sm-12 col-md-9" style="cursor: pointer">
+                                        <div class="d-flex flex-column" style="text-align: justify;text-wrap: pretty;">
+                                            <span class="announceTitle">@context.Ann_Title</span>
+                                            <span class="announceDesc">@(context.Ann_Desc.Length > 200 ? @context.Ann_Desc.Substring(0, 200) + "..." : @context.Ann_Desc)</span>
+                                        </div>
+                                    </div>
+
+
+
+                                    <div class="col-sm-12 col-md-2 text-center" style="cursor: pointer">
+                                        @if ((context.DateStart!.Value.Date == DateTime.Now.Date && context.DateEnd!.Value.Date >= DateTime.Now.Date)
+                                       || (context.DateStart.Value.Date <= DateTime.Now.Date && context.DateEnd!.Value.Date >= DateTime.Now.Date))
+                                        {
+                                            <span class="announceShow">@context.DateStart?.ToString("MMM dd") - @context.DateEnd?.ToString("MMM dd")</span>
+                                        }
+                                        else if (context.DateStart.Value.Date > DateTime.Now.Date)
+                                        {
+                                            <span class="announcePending">@context.DateStart?.ToString("MMM dd") - @context.DateEnd?.ToString("MMM dd")</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="announceNotShow">@context.DateStart?.ToString("MMM dd") - @context.DateEnd?.ToString("MMM dd")</span>
+                                        }
+                                    </div>
+                                </div>
+                            }
+                            else
+                            {
+                                <div class="divannounceNotShow" @onclick="(() => OpenEditDialog(context))">
+                                    <div class="col-sm-12 col-md-1" style="cursor: pointer;">
+                                        @if (context.DateStart?.ToString("MM/dd/yyyy") == (DateTime.Now.ToString("MM/dd/yyyy")))
+                                        {
+                                            <div class="d-flex flex-column">
+                                                <span class="announceDate">Today</span>
+                                                <span class="announceDate">@context.DateStart?.ToString("HH:mm")</span>
+                                            </div>
+                                        }
+                                        else
+                                        {
+                                            <div class="d-flex flex-column">
+                                                <span class="announceDate">@context.DateStart?.ToString("MMM dd")</span>
+                                                <span class="announceDate">@context.DateStart?.ToString("yyyy")</span>
+                                            </div>
+                                        }
+                                    </div>
+
+
+                                    <div class="col-sm-12 col-md-9" style="cursor: pointer">
+                                        <div class="d-flex flex-column" style="text-align: justify;text-wrap: pretty;">
+                                            <span class="announceTitle">@context.Ann_Title</span>
+                                            <span class="announceDesc">@(context.Ann_Desc.Length > 200 ? @context.Ann_Desc.Substring(0, 200) + "..." : @context.Ann_Desc)</span>
+                                        </div>
+                                    </div>
+
+
+
+                                    <div class="col-sm-12 col-md-2 text-center" style="cursor: pointer">
+                                        @if ((context.DateStart!.Value.Date == DateTime.Now.Date && context.DateEnd!.Value.Date >= DateTime.Now.Date)
+                                       || (context.DateStart.Value.Date <= DateTime.Now.Date && context.DateEnd!.Value.Date >= DateTime.Now.Date))
+                                        {
+                                            <span class="announceShow">@context.DateStart?.ToString("MMM dd") - @context.DateEnd?.ToString("MMM dd")</span>
+                                        }
+                                        else if (context.DateStart.Value.Date > DateTime.Now.Date)
+                                        {
+                                            <span class="announcePending">@context.DateStart?.ToString("MMM dd") - @context.DateEnd?.ToString("MMM dd")</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="announceNotShow">@context.DateStart?.ToString("MMM dd") - @context.DateEnd?.ToString("MMM dd")</span>
+                                        }
+                                    </div>
+                                </div>
+                            }
+                        </TemplateColumn>
+                    </ChildContent>
+                    <EmptyContent>
+                        <FluentStack Orientation="Orientation.Vertical" HorizontalAlignment="HorizontalAlignment.Center">
+                            <img src="./images/displays/nodata.png" alt="no data image" style="width: 220px;" />
+                            <div> No Data Found.</div>
+                        </FluentStack>
+                    </EmptyContent>
+                </FluentDataGrid>
+
+                <FluentPaginator State="@pagination" />
+            </div>
+        </FluentStack>
+    </div>
+</FluentStack>
+
+@code {
+    IQueryable<AnnouncementT>? FilteredList;
+    PaginationState pagination = new PaginationState { ItemsPerPage = 15 };
+    FluentSearch? searchTest;
+    string? searchValue = string.Empty;
+    protected override async Task OnInitializedAsync()
+    {
+        #region CURRENT USER
+        if (TblCons.EMPLOYEES.Count == 0)
+        {
+            ToastSvc.ShowError("test");
+            TblCons.EMPLOYEES = await EmpSvc.GetAllObj();
+            TblCons.CURRENTUSER = TblCons.EMPLOYEES.FirstOrDefault(x => x.Id == ClaimCons.Emp_Id);
+            var imgbyte = await EmpSvc.GetImageByte(TblCons.CURRENTUSER!.Verify_Id, TblCons.CURRENTUSER.GenderId);
+            TblCons.CURRENTUSERPICTURE = $"data:image/*;base64,{Convert.ToBase64String(imgbyte)}";
+            await InvokeAsync(StateHasChanged);
+        }
+        #endregion
+        TblCons.ANNOUNCEMENTS = await AnnounceSvc.GetAllObj();
+        FilteredList = TblCons.ANNOUNCEMENTS.AsQueryable();
+    }
+
+    private async Task OpenEditDialog(AnnouncementT context)
+    {
+        TblCons.AnnouncementType = "Announcement";
+        var dialog = await DialogSvc.ShowDialogAsync<Edit_Announce>(context, new DialogParameters()
+            {
+                
+                TrapFocus = true,
+                Modal = true,
+                Width = "590px",
+                Height = "auto",
+                PreventDismissOnOverlayClick = true,
+            });
+
+
+        DialogResult? result = await dialog.Result;
+        if (result.Cancelled)
+        {
+            TblCons.ANNOUNCEMENTS = await AnnounceSvc.GetAllObj();
+            FilteredList = TblCons.ANNOUNCEMENTS.AsQueryable();
+            return;
+        }
+        if (result.Data is not null)
+        {
+            TblCons.ANNOUNCEMENTS = await AnnounceSvc.GetAllObj();
+            FilteredList = TblCons.ANNOUNCEMENTS.AsQueryable();
+            ToastSvc.ShowSuccess("Updated Successfully");
+        }
+    }
+
+    private async Task OpenAddDialog()
+    {
+        var dialog = await DialogSvc.ShowDialogAsync<Add_Announce>(null!, new DialogParameters()
+            {
+                Modal = true,
+                Width = "590px",
+                Height = "auto",
+                PreventDismissOnOverlayClick = true,
+                TrapFocus = false,
+            });
+
+        DialogResult? result = await dialog.Result;
+        if (result.Data is not null)
+        {
+            TblCons.ANNOUNCEMENTS = await AnnounceSvc.GetAllObj();
+            FilteredList = TblCons.ANNOUNCEMENTS.AsQueryable();
+            ToastSvc.ShowSuccess("Added Successfully");
+        }
+    }
+
+    #region BUTTONS LINGIN FILTER
+
+    bool isCurrentClick = false, isUpcomingClick = false, isPastClick = false;
+    string clsCurrent = "clsMainCurrent", clsUpcoming = "clsMainUpcoming", clsPast = "clsMainPast";
+    string dotCurr = "dotCurr", dotSoon = "dotSoon", dotDone = "dotDone";
+
+    private void FilterAnnouncement(int type)
+    {
+        if (type == 1)
+        {
+            isCurrentClick = !isCurrentClick;
+            clsCurrent = isCurrentClick ? "clsCurrent" : "clsMainCurrent";
+            dotCurr = isCurrentClick ? "dotCurrClick" : "dotCurr";
+        }
+        if (type == 2)
+        {
+            isUpcomingClick = !isUpcomingClick;
+            clsUpcoming = isUpcomingClick ? "clsUpcoming" : "clsMainUpcoming";
+            dotSoon = isUpcomingClick ? "dotSoonClick" : "dotSoon";
+        }
+        if (type == 3)
+        {
+            isPastClick = !isPastClick;
+            clsPast = isPastClick ? "clsPast" : "clsMainPast";
+            dotDone = isPastClick ? "dotDoneClick" : "dotDone";
+        }
+
+        FilteredList = TblCons.ANNOUNCEMENTS.OrderBy(a => a.DateStart).AsQueryable();
+        var currentTime = DateTime.Now;
+
+        if (!isCurrentClick && !isUpcomingClick && !isPastClick)
+        {
+            //if all buttons are not pressed
+            var currentAnnouncements = TblCons.ANNOUNCEMENTS.Where(a => a.DateStart <= currentTime && a.DateEnd >= currentTime).AsQueryable();
+            var upcomingAnnouncements = TblCons.ANNOUNCEMENTS.Where(a => a.DateStart > currentTime).AsQueryable();
+            var pastAnnouncements = TblCons.ANNOUNCEMENTS.Where(a => a.DateEnd < currentTime).AsQueryable();
+            FilteredList = currentAnnouncements.Concat(upcomingAnnouncements).Concat(pastAnnouncements).AsQueryable();
+        }
+        else if (isCurrentClick && !isUpcomingClick && !isPastClick)
+        {
+            //if current
+            var upcomingAnnouncements = TblCons.ANNOUNCEMENTS.Where(a => a.DateStart > currentTime).AsQueryable();
+            var pastAnnouncements = TblCons.ANNOUNCEMENTS.Where(a => a.DateEnd < currentTime).AsQueryable();
+            FilteredList = (upcomingAnnouncements).Concat(pastAnnouncements).AsQueryable();
+        }
+        else if (!isCurrentClick && isUpcomingClick && !isPastClick)
+        {
+            //ifupcoming
+            var currentAnnouncements = TblCons.ANNOUNCEMENTS.Where(a => a.DateStart <= currentTime && a.DateEnd >= currentTime).AsQueryable();
+            var pastAnnouncements = TblCons.ANNOUNCEMENTS.Where(a => a.DateEnd < currentTime).AsQueryable();
+            FilteredList = currentAnnouncements.Concat(pastAnnouncements).AsQueryable();
+        }
+        else if (!isCurrentClick && !isUpcomingClick && isPastClick)
+        {
+            //if past
+            var currentAnnouncements = TblCons.ANNOUNCEMENTS.Where(a => a.DateStart <= currentTime && a.DateEnd >= currentTime).AsQueryable();
+            var upcomingAnnouncements = TblCons.ANNOUNCEMENTS.Where(a => a.DateStart > currentTime).AsQueryable();
+            FilteredList = currentAnnouncements.Concat(upcomingAnnouncements).AsQueryable();
+        }
+        else if (isCurrentClick && isUpcomingClick && !isPastClick)
+        {
+            //if current upcoming
+            var pastAnnouncements = TblCons.ANNOUNCEMENTS.Where(a => a.DateEnd < currentTime).AsQueryable();
+            FilteredList = (pastAnnouncements);
+        }
+        else if (!isCurrentClick && isUpcomingClick && isPastClick)
+        {
+            //if all buttons are not pressed
+            var currentAnnouncements = TblCons.ANNOUNCEMENTS.Where(a => a.DateStart <= currentTime && a.DateEnd >= currentTime).AsQueryable();
+            FilteredList = currentAnnouncements;
+        }
+        else if (isCurrentClick && !isUpcomingClick && isPastClick)
+        {
+            //if all buttons are not pressed
+            var upcomingAnnouncements = TblCons.ANNOUNCEMENTS.Where(a => a.DateStart > currentTime).AsQueryable();
+            FilteredList = upcomingAnnouncements;
+        }
+        else
+        {
+            FilteredList = null;
+        }
+    }
+    #endregion
+}

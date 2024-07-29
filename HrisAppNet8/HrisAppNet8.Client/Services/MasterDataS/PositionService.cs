@@ -259,5 +259,56 @@ namespace HrisAppNet8.Client.Services.MasterDataS
             return response!;
         }
         #endregion
+
+
+
+        #region POSITION
+        public async Task CreateSubPos(SubPositionT model)
+        {
+            await http.PostAsJsonAsync("api/Position/Create-SubPos", model);
+        }
+
+        public async Task<SubPositionT> DeleteSubPos(int id)
+        {
+            var obj = await http.DeleteAsync($"api/Position/Delete-SubPos?id={id}");
+            var response = await obj.Content.ReadFromJsonAsync<SubPositionT>();
+            return response!;
+        }
+
+        public async Task<List<SubPositionT>> GetAllSubPos()
+        {
+            var obj = await http.GetAsync("api/Position/All-SubPos");
+            var response = await obj.Content.ReadFromJsonAsync<List<SubPositionT>>();
+            return response!;
+        }
+
+        public async Task<List<SubPositionT>> GetAllSubPosByPos(string code)
+        {
+            var obj = await http.GetAsync($"api/Position/All-SubPos-ByPos?code={code}");
+            var response = await obj.Content.ReadFromJsonAsync<List<SubPositionT>>();
+            return response!;
+        }
+
+        public async Task<int> GetExistingSubPosCount(string poscode)
+        {
+            var obj = await http.GetAsync($"api/Position/GetExistingSubPosCount?poscode={poscode}");
+            var response = await obj.Content.ReadFromJsonAsync<int>();
+            return response!;
+        }
+
+        public async Task<SubPositionT> GetSingleSubPos(int id)
+        {
+            var obj = await http.GetAsync($"api/Position/Single-SubPos?id={id}");
+            var response = await obj.Content.ReadFromJsonAsync<SubPositionT>();
+            return response!;
+        }
+
+        public async Task<SubPositionT> UpdateSubPos(SubPositionT model)
+        {
+            var obj = await http.PutAsJsonAsync($"api/Position/Update-SubPos", model);
+            var response = await obj.Content.ReadFromJsonAsync<SubPositionT>();
+            return response!;
+        }
+        #endregion
     }
 }

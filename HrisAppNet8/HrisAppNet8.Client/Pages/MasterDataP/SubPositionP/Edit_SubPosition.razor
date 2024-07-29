@@ -1,0 +1,126 @@
+﻿@implements IDialogContentComponent<SubPositionT>
+<!-- Header -->
+<FluentDialogHeader ShowDismiss="true">
+    <div class="d-flex flex-column">
+        <FluentLabel Typo="Typography.PaneHeader">
+            New Job Position
+        </FluentLabel>
+        <FluentLabel Typo="Typography.Body" Style="color: #b2b4c6;">
+            Fill out the necessary information
+        </FluentLabel>
+    </div>
+</FluentDialogHeader>
+<!-- Body -->
+<EditForm Model="@Content" FormName="add_form" OnValidSubmit="SaveButton">
+    <DataAnnotationsValidator />
+    <FluentDialogBody Style="max-height: 600px;overflow: auto;padding: 4px;">
+
+        <div class="form-group mb-2">
+            <label class="form-label">Code</label>
+            <InputText @bind-Value="Content.SubPosCode" class="form-control" style="font-weight:500;" readonly />
+        </div>
+
+        <div class="form-group mb-2">
+            <label class="form-label">Description</label>
+            <InputText @bind-Value="Content.Description" class="form-control" readonly />
+        </div>
+
+        @if (Content.Status.Equals("Vacant"))
+        {
+            <div class="form-group mb-2">
+                <label class="form-label">Status</label>
+                <InputSelect @bind-Value="Content.Status" class="form-select">
+                    <option value="@Content.Status">@Content.Status</option>
+                    <option value="Inactive">Inactive</option>
+                </InputSelect>
+            </div>
+        }
+        else if (Content.Status.Equals("Inactive"))
+        {
+            <div class="form-group mb-2">
+                <label class="form-label">Status</label>
+                <InputSelect @bind-Value="Content.Status" class="form-select">
+                    <option value="@Content.Status">@Content.Status</option>
+                    <option value="Vacant">Vacant</option>
+                </InputSelect>
+            </div>
+        }
+        else //ACTIVE
+        {
+            <div class="form-group mb-2">
+                <label class="form-label">Status</label>
+                <div class="form-control" style="background-color: #C1D4CD;">@Content.Status</div>
+            </div>
+        }
+
+        <div class="form-group mb-2">
+            <label class="form-label">Date Created</label>
+            <InputDate class="form-control" @bind-Value="Content.DateCreated" />
+        </div>
+
+        <FluentDivider Style="width: 100%;margin: 24px 0px;" Role="DividerRole.Presentation" />
+
+        <div class="form-group mb-2">
+            <label class="form-label">Division</label>
+            <InputText @bind-Value="div" class="form-control" readonly />
+        </div>
+
+        <div class="form-group mb-2">
+            <label class="form-label">Department</label>
+            <InputText @bind-Value="dep" class="form-control" readonly />
+        </div>
+
+        @if (Content.SectionId != 0)
+        {
+            <div class="form-group mb-2">
+                <label class="form-label">Section</label>
+                <InputText @bind-Value="sec" class="form-control" readonly />
+            </div>
+        }
+
+
+        <div class="form-group mb-2">
+            <label class="form-label">Reporting To</label>
+            <InputSelect @bind-Value="Content.ReportingTo" class="form-select">
+                <option style="color: #c4c4c4" value="">-- Select</option>
+                @foreach (var item in TblCons.SUBPOSITIONS.Where(subPos =>
+                {
+                   var correspondingPosition = TblCons.POSITIONS.FirstOrDefault(pos => pos.PosCode == subPos.PosCode);
+                   return correspondingPosition != null && correspondingPosition.Supervisory == "Yes";
+                }).Where(x => x.DivisionId == Content.DivisionId))
+                {
+                    <option value="@item.SubPosCode">@item.SubPosCode / @item.Description</option>
+                }
+            </InputSelect>
+        </div>
+    </FluentDialogBody>
+
+    <!-- Footer -->
+    <FluentDialogFooter>
+        <button @onclick="CancelAsync" type="button" class="btn btn-dialog-cancel">Cancel</button>
+        <button type="submit" class="btn btn-dialog-save">Save</button>
+    </FluentDialogFooter>
+</EditForm>
+@code {
+
+    [Parameter] public SubPositionT Content { get; set; } = default!;
+
+    [CascadingParameter] public FluentDialog Dialog { get; set; } = default!;
+
+    private string div = "", dep = "", sec = "";
+    private async Task CancelAsync() => await Dialog.CancelAsync();
+
+    protected override void OnParametersSet()
+    {
+        div = TblCons.DIVISIONS.FirstOrDefault(x=>x.Id == Content.DivisionId)!.Name;
+        dep = TblCons.DEPARTMENTS.FirstOrDefault(x=>x.Id == Content.DepartmentId)!.Name;
+        sec = Content.SectionId != 0 ? TblCons.SECTIONS.FirstOrDefault(x => x.Id == Content.SectionId)!.Name : "";
+    }
+
+    private async Task SaveButton()
+    {
+        await PositionSvc.UpdateSubPos(Content);
+
+        await Dialog.CloseAsync(Content);
+    }
+}

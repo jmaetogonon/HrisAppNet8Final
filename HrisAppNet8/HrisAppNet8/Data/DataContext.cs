@@ -1,4 +1,5 @@
-﻿using ShareLibrary.Models.EmployeeM;
+﻿using ShareLibrary.Models.AnnouncementM;
+using ShareLibrary.Models.EmployeeM;
 using ShareLibrary.Models.StaticDataM;
 using ShareLibrary.Models.UserM;
 
@@ -6,9 +7,9 @@ namespace HrisAppNet8.Data
 {
     public class DataContext(DbContextOptions<DataContext> options) : DbContext(options)
     {
-
         //MASTER DATA
         public DbSet<AreaT> AreaT { get; set; }
+
         public DbSet<DepartmentT> DepartmentT { get; set; }
         public DbSet<DivisionT> DivisionT { get; set; }
         public DbSet<SectionT> SectionT { get; set; }
@@ -20,13 +21,26 @@ namespace HrisAppNet8.Data
         public DbSet<PositionTechSkillT> PositionTechSkillT { get; set; }
         public DbSet<PositionKnowledgeT> PositionKnowledgeT { get; set; }
         public DbSet<PositionComAppT> PositionComAppT { get; set; }
+        public DbSet<UOMT> UOMT { get; set; }
+        public DbSet<VendorT> VendorT { get; set; }
+
+        //ANNOUNCEMENT
+        public DbSet<AnnouncementT> AnnouncementT { get; set; }
 
         //EMPLOYEE
         public DbSet<EmployeeT> EmployeeT { get; set; }
+        public DbSet<Emp_PayrollT> Emp_PayrollT { get; set; }
+        public DbSet<Emp_AddressT> Emp_AddressT { get; set; }
 
+        public DbSet<EmpPictureT> EmpPictureT { get; set; }
+        public DbSet<Emp_PosHistoryT> Emp_PosHistoryT { get; set; }
 
         //STATIC DATA
         public DbSet<CivilStatusT> CivilStatusT { get; set; }
+        public DbSet<InactiveStatusT> InactiveStatusT { get; set; }
+        public DbSet<CashBondT> CashBondT{ get; set; }
+        public DbSet<RateTypeT> RateTypeT { get; set; }
+        public DbSet<RestDayT> RestDayT { get; set; }
         public DbSet<EmerRelationshipT> EmerRelationshipT { get; set; }
         public DbSet<EmploymentStatusT> EmploymentStatusT { get; set; }
         public DbSet<GenderT> GenderT { get; set; }

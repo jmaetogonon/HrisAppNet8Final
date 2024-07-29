@@ -237,19 +237,17 @@
     public List<PositionComAppT> listOfApp = new();
 
     private string newEduc = "", newWorkExp = "", newTech = "", newKnow = "", newApp = "";
-    protected override async Task OnParametersSetAsync()
+    protected override void OnParametersSet()
     {
-        listOfEduc = await PositionSvc.GetAllEduc(Content.PosCode);
-        listOfWorkExp = await PositionSvc.GetAllWorkExp(Content.PosCode);
-        listOfTech = await PositionSvc.GetAllTech(Content.PosCode);
-        listOfKnow = await PositionSvc.GetAllKnow(Content.PosCode);
-        listOfApp = await PositionSvc.GetAllApp(Content.PosCode);
+        listOfEduc = TblCons.POSEDUCS;
+        listOfWorkExp = TblCons.POSWORK;
+        listOfTech = TblCons.POSTECH;
+        listOfKnow = TblCons.POSTKNOW;
+        listOfApp = TblCons.POSAPP;
     }
 
-    private async Task CancelAsync()
-    {
-        await Dialog.CancelAsync();
-    }
+    private async Task CancelAsync()=>await Dialog.CancelAsync();
+    
 
     private async Task SaveButton()
     {

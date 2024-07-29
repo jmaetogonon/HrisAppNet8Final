@@ -1,5 +1,6 @@
 ﻿@using System.Net.Http
 @using System.Net.Http.Json
+@using HrisAppNet8.Client.Services.ExportExcelS
 @using Microsoft.AspNetCore.Components.Forms
 @using Microsoft.AspNetCore.Components.Routing
 @using Microsoft.AspNetCore.Components.Web
@@ -8,20 +9,41 @@
 @using Microsoft.FluentUI.AspNetCore.Components
 @using Microsoft.JSInterop
 @using HrisAppNet8.Client
+@using ShareLibrary.Interfaces.IAnnouncement
+@using ShareLibrary.Interfaces.IEmployee
 @using ShareLibrary.Interfaces.IMasterData
+@using ShareLibrary.Interfaces.IStaticData
 @using ShareLibrary.Models.MasterDataM
+@using ShareLibrary.Models.EmployeeM
+@using ShareLibrary.Models.AnnouncementM
 
+@using Microsoft.AspNetCore.Components.Authorization
 @using Microsoft.AspNetCore.Authorization
+
 @using HrisAppNet8.Client.GlobalService
+@using HrisAppNet8.Client.Pages.EmployeeP.EmpImgComponents
 
 @inject IDialogService DialogSvc
 @inject IToastService ToastSvc
+@inject IJSRuntime jsRuntime
+@inject NavigationManager NavManager
 
 @inject IArea AreaSvc
 @inject IDivision DivisionSvc
 @inject IDepartment DeptSvc
 @inject ISection SectionSvc
 @inject IPosition PositionSvc
+@inject IUom UomSvc
+@inject IVendor VendorSvc
+
+@inject IAnnouncementM AnnounceSvc
+
+@inject IStaticData StaticDataSvc
 
 
 @inject TableCons TblCons
+@inject GClaimService ClaimCons
+
+@inject IEmployeeM EmpSvc
+
+@inject ExportExcelPackage ExportExSvc

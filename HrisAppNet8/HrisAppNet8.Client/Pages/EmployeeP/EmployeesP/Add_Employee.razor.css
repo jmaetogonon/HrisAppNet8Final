@@ -1,0 +1,107 @@
+﻿.main-page-box {
+    height: 90vh;
+    margin-top: 0px;
+    padding: 25px 20px 25px 20px;
+}
+
+
+.hr-rounded {
+    border-top: 4px solid #78909C;
+    border-radius: 10px;
+    width: 30%;
+}
+
+.add-employee-step .span-title {
+    font-weight: bold;
+    color: #26446e;
+    font-size: 14px;
+    margin-bottom: 12px;
+}
+
+.btn-upload-img {
+    background: padding-box linear-gradient(#0d47a1,#0d47a1),border-box var(--neutral-stroke-control-rest) !important;
+    color: #faf9f9;
+    border-radius: 24px;
+    font-size: 12px;
+    transition: all .5s ease;
+}
+    .btn-upload-img:hover {
+        background: padding-box linear-gradient(#27374d,#27374d),border-box var(--neutral-stroke-control-rest) !important;
+        color: #faf9f9;
+        border-radius: 24px;
+        font-size: 12px;
+        transform: scale(1.1);
+    }
+
+
+.btn-next-step {
+    box-shadow: -5px -5px 10px #ffffff, 5px 5px 10px #cacdcf;
+    border-radius: 10px;
+    background-color: #F1BC3A;
+    color: #424242;
+    padding-bottom: 10px;
+    padding-top: 10px;
+    font-weight: 500;
+    width: 200px;
+    transition: all .5s ease;
+}
+    .btn-next-step .bi {
+        margin-left: 8px;
+        margin-top: 3px;
+        font-size: small;
+    }
+    .btn-next-step .bi::before {
+        vertical-align: -2px;
+    }
+    .btn-next-step:hover {
+        transform: scale(1.1);
+        background-color: #e38d0f;
+        color: #faf9f9;
+        margin: 0px 8px;
+    }
+    .btn-next-step:hover svg {
+        fill: #faf9f9 !important;
+    }
+
+.btn-back-step {
+    box-shadow: -5px -5px 10px #ffffff, 5px 5px 10px #cacdcf;
+    border-radius: 10px;
+    background-color: #C5CFD2;
+    color: #424242;
+    padding-bottom: 10px;
+    padding-top: 10px;
+    font-weight: 500;
+    width: 200px;
+    transition: all .5s ease;
+}
+    .btn-back-step .bi {
+        margin-right: 8px;
+        margin-top: 3px;
+        font-size: small;
+    }
+        .btn-back-step .bi::before {
+            vertical-align: -2px;
+        }
+    .btn-back-step:hover {
+        transform: scale(1.1);
+        background-color: #959c9f;
+        color: #faf9f9;
+        margin: 0px 8px;
+    }
+        .btn-back-step:hover svg {
+            fill: #faf9f9 !important;
+        }
+
+.add-new-link {
+    color: #0d47a1;
+    font-weight: 600;
+    font-size: 12px;
+    cursor: pointer;
+    transition: all .5s ease;
+}
+    .add-new-link:hover {
+        color: #e3890c;
+        margin: 0px, 8px;
+        transform: scale(1.1);
+        font-weight: 700;
+    }

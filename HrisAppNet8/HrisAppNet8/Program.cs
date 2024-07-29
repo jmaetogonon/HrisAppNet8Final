@@ -1,13 +1,22 @@
-global using ShareLibrary.Interfaces.IMasterData;
-global using ShareLibrary.Models.MasterDataM;
-global using Microsoft.EntityFrameworkCore;
 global using HrisAppNet8.Data;
+global using Microsoft.EntityFrameworkCore;
+global using ShareLibrary.Interfaces.IAnnouncement;
+global using ShareLibrary.Interfaces.IMasterData;
+global using ShareLibrary.Interfaces.IStaticData;
+global using ShareLibrary.Interfaces.IEmployee;
+global using ShareLibrary.Models.AnnouncementM;
+global using ShareLibrary.Models.MasterDataM;
+global using ShareLibrary.Models.StaticDataM;
+using HrisAppNet8.Client.GlobalService;
 using HrisAppNet8.Components;
+using HrisAppNet8.Implementations.AnnouncementR;
+using HrisAppNet8.Implementations.EmployeeR;
 using HrisAppNet8.Implementations.MasterDataR;
+using HrisAppNet8.Implementations.StaticDataR;
+using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.FluentUI.AspNetCore.Components;
 using Microsoft.FluentUI.AspNetCore.Components.Components.Tooltip;
-using Microsoft.AspNetCore.Authentication.Cookies;
-using HrisAppNet8.Client.GlobalService;
+using HrisAppNet8.Client.Services.ExportExcelS;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -15,8 +24,6 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents()
     .AddInteractiveWebAssemblyComponents();
-builder.Services.AddFluentUIComponents();
-builder.Services.AddDataGridEntityFrameworkAdapter();
 
 builder.Services.AddScoped(http => new HttpClient
 {
@@ -40,11 +47,12 @@ builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationSc
 
 builder.Services.AddAuthorization();
 
+builder.Services.AddFluentUIComponents();
+builder.Services.AddDataGridEntityFrameworkAdapter();
 
 builder.Services.AddServerSideBlazor().AddCircuitOptions(option => { option.DetailedErrors = true; }); //DETAILED ERRORS NA YAWA!
 
 builder.Services.AddControllers();
-
 
 builder.Services.AddSingleton<TableCons>();
 
@@ -53,6 +61,7 @@ builder.Services.AddScoped<IToastService, ToastService>();
 builder.Services.AddScoped<ITooltipService, TooltipService>();
 builder.Services.AddScoped<IMessageService, MessageService>();
 builder.Services.AddScoped<IKeyCodeService, KeyCodeService>();
+builder.Services.AddScoped<GlobalState>();
 builder.Services.AddScoped<LibraryConfiguration>();
 
 builder.Services.AddScoped<IArea, AreaRepo>();
@@ -60,6 +69,19 @@ builder.Services.AddScoped<IDivision, DivisionRepo>();
 builder.Services.AddScoped<IDepartment, DepartmentRepo>();
 builder.Services.AddScoped<ISection, SectionRepo>();
 builder.Services.AddScoped<IPosition, PositionRepo>();
+builder.Services.AddScoped<IUom, UOMRepo>();
+builder.Services.AddScoped<IVendor, VendorRepo>();
+
+builder.Services.AddScoped<IAnnouncementM, AnnouncementRepo>();
+
+builder.Services.AddScoped<IEmployeeM, EmployeeRepo>();
+
+builder.Services.AddScoped<IStaticData, StaticDataRepo>();
+
+
+builder.Services.AddTransient<GClaimService>();
+
+builder.Services.AddTransient<ExportExcelPackage>();
 
 var app = builder.Build();
 

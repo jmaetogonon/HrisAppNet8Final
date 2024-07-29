@@ -45,5 +45,15 @@ namespace ShareLibrary.Interfaces.IMasterData
         Task<PositionComAppT> DeleteApp(int id);
         Task<List<PositionComAppT>> GetAllApp(string poscode);
         Task<int> GetExistApp(string vercode);
+
+
+
+        Task CreateSubPos(SubPositionT model);
+        Task<SubPositionT> UpdateSubPos(SubPositionT model);
+        Task<SubPositionT> DeleteSubPos(int id);
+        Task<List<SubPositionT>> GetAllSubPos();
+        Task<List<SubPositionT>> GetAllSubPosByPos(string code);
+        Task<int> GetExistingSubPosCount(string poscode);
+        Task<SubPositionT> GetSingleSubPos(int id);
     }
 }

@@ -285,5 +285,61 @@ namespace HrisAppNet8.Controllers.MasterDataC
         }
 
         #endregion POSITION
+
+
+
+
+        #region SUBPOSITION
+
+        [HttpPost("Create-SubPos")]
+        public async Task<ActionResult> CreateSubPos(SubPositionT model)
+        {
+            await irepo.CreateSubPos(model);
+            return Ok();
+        }
+
+        [HttpPut("Update-SubPos")]
+        public async Task<ActionResult<SubPositionT>> UpdateSubPos(SubPositionT model)
+        {
+            var obj = await irepo.UpdateSubPos(model);
+            return Ok(obj);
+        }
+
+        [HttpDelete("Delete-SubPos")]
+        public async Task<ActionResult<SubPositionT>> DeleteSubPos([FromQuery] int id)
+        {
+            var obj = await irepo.DeleteSubPos(id);
+            return Ok(obj);
+        }
+
+        [HttpGet("All-SubPos")]
+        public async Task<ActionResult<List<SubPositionT>>> GetAllSubPos()
+        {
+            var obj = await irepo.GetAllSubPos();
+            return Ok(obj);
+        }
+
+        [HttpGet("All-SubPos-ByPos")]
+        public async Task<ActionResult<List<SubPositionT>>> GetAllSubPosByPos([FromQuery]string code)
+        {
+            var obj = await irepo.GetAllSubPosByPos(code);
+            return Ok(obj);
+        }
+        
+        [HttpGet("GetExistingSubPosCount")]
+        public async Task<ActionResult<int>> GetExistingSubPosCount([FromQuery]string poscode)
+        {
+            var obj = await irepo.GetExistingSubPosCount(poscode);
+            return Ok(obj);
+        }
+
+        [HttpGet("Single-SubPos")]
+        public async Task<ActionResult<SubPositionT>> GetSingleSubPos([FromQuery] int id)
+        {
+            var obj = await irepo.GetSingleSubPos(id);
+            return Ok(obj);
+        }
+
+        #endregion POSITION
     }
 }

@@ -30,15 +30,22 @@
     <link href="./css/layout/jm_layout.css" rel="stylesheet" />
     <link href="./css/layout/loginlayout.css" rel="stylesheet" />
     <link href="./css/pages/main_page.css" rel="stylesheet" />
+    <link href="./css/pages/add_emp_page.css" rel="stylesheet" />
     <link href="./css/dialogs/forminputs.css" rel="stylesheet" />
-
     <HeadOutlet />
 </head>
 
 <body>
     <Routes />
     <script src="_framework/blazor.web.js"></script>
+    <script src="./js/exportExcel.js"></script>
+    <script src="./js/scrollToDiv.js"></script>
 
+    <script>
+        function refreshPage() {
+            location.reload();
+        }
+    </script>
 
     <!-- Bootstrap Bundle with Popper -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>

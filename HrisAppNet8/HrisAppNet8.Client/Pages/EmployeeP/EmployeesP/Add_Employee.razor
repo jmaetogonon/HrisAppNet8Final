@@ -1,0 +1,649 @@
+﻿@page "/employee/add"
+@rendermode InteractiveAuto
+
+
+<div class="main-page-box">
+    <div class="add-employee-wizard-box">
+        <FluentWizard Class="add-employee-step" @bind-Value="@WizardIndex" @ref="@MyWizard" StepperPosition="StepperPosition.Top" StepSequence="WizardStepSequence.Linear" DisplayStepNumber="@(WizardStepStatus.Current | WizardStepStatus.Next)">
+            <Steps>
+                <FluentWizardStep Label="Personal Data">
+                    <div class="row">
+                        @* IMAGE *@
+                        <div class="col-sm-12 col-md-2">
+                            <div class="span-title">Image</div>
+                            <div style="border: 2px solid #dee2e6;border-radius: 16px;display: flex;justify-content: center;margin-top: 12px;background-color: #fbfbfb;">
+                                <img src="@ImgBase64" alt="dp" style="width: 100%;object-fit: fill;" />
+                            </div>
+                            <div style="display: flex;justify-content: center;margin-top: 8px;border-radius: 16px;">
+                                <FluentInputFile @ref="@myImgUploader" OnInputFileChange="@uploadImage" AnchorId="MyUploadStream" DragDropZoneVisible="false" Mode="InputFileMode.Stream" Multiple="false" Accept=".png, .jpg, .jpg" />
+
+                                <button id="MyUploadStream" class="btn btn-upload-img">Upload Image</button>
+                            </div>
+                        </div>
+                        @*  PERSONAL DETAILS *@
+                        <div class="col" style="padding-left: 32px;">
+                            <div class="span-title">Personal Details</div>
+                            <EditForm Model="@_personalDetailsDTO" FormName="personal_details" OnValidSubmit="SubmitPersonalDetails">
+                                <DataAnnotationsValidator />
+                                <div class="row">
+                                    <div class="col-sm-12 col-md-4">
+                                        <div class="form-group mb-3">
+                                            <label class="form-label">First Name</label>
+                                            <InputText @bind-Value="_personalDetailsDTO.FirstName" class="form-control" />
+                                            <ValidationMessage For="()=>_personalDetailsDTO.FirstName" />
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-12 col-md-3">
+                                        <div class="form-group mb-3">
+                                            <label class="form-label">Middle Name</label>
+                                            <InputText @bind-Value="_personalDetailsDTO.MiddleName" class="form-control" />
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-12 col-md-3">
+                                        <div class="form-group mb-3">
+                                            <label class="form-label">Last Name</label>
+                                            <InputText @bind-Value="_personalDetailsDTO.LastName" class="form-control" />
+                                            <ValidationMessage For="()=>_personalDetailsDTO.LastName" />
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-12 col-md-2">
+                                        <div class="form-group mb-3">
+                                            <label class="form-label">Suffix</label>
+                                            <InputText @bind-Value="_personalDetailsDTO.Extension" class="form-control" />
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-sm-12 col-md-4">
+                                        <div class="form-group mb-3">
+                                            <label class="form-label">Birthdate (mm/dd/yyyy)</label>
+                                            <InputDate @bind-Value="_personalDetailsDTO.Birthdate" @bind-Value:after="CalculateAge" class="form-control" />
+                                            <ValidationMessage For="()=>_personalDetailsDTO.Birthdate" />
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-12 col-md-4">
+                                        <div class="form-group mb-3">
+                                            <label class="form-label">Age</label>
+                                            <InputNumber @bind-Value="_personalDetailsDTO.Age" class="form-control" />
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-12 col-md-4">
+                                        <div class="form-group mb-3">
+                                            <label class="form-label">Gender</label>
+                                            <InputSelect @bind-Value="_personalDetailsDTO.GenderId" class="form-select">
+                                                @foreach (var item in TblCons.GENDERS)
+                                                {
+                                                    <option value="@item.Id">@item.Name</option>
+                                                }
+                                            </InputSelect>
+                                            <ValidationMessage For="()=>_personalDetailsDTO.GenderId" />
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-sm-12 col-md-4">
+                                        <div class="form-group mb-3">
+                                            <label class="form-label">Civil Status</label>
+                                            <InputSelect @bind-Value="_personalDetailsDTO.CivilStatusId" class="form-select">
+                                                @foreach (var item in TblCons.CIVILSTATUS)
+                                                {
+                                                    <option value="@item.Id">@item.Name</option>
+                                                }
+                                            </InputSelect>
+                                            <ValidationMessage For="()=>_personalDetailsDTO.CivilStatusId" />
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-12 col-md-4">
+                                        <div class="form-group mb-3">
+                                            <label class="form-label">Nationality</label>
+                                            <InputText @bind-Value="_personalDetailsDTO.Nationality" class="form-control" />
+                                            <ValidationMessage For="()=>_personalDetailsDTO.Nationality" />
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-12 col-md-4">
+                                        <div class="form-group mb-3">
+                                            <label class="form-label">Religion</label>
+                                            <InputText @bind-Value="_personalDetailsDTO.Religion" class="form-control" />
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-sm-12 col-md-3">
+                                        <div class="form-group mb-3">
+                                            <label class="form-label">Mobile No.</label>
+                                            <div class="input-group">
+                                                <span class="input-group-text" id="basic-addon1">+63</span>
+                                                <InputText @bind-Value="_personalDetailsDTO.MobileNumber" class="form-control" />
+                                            </div>
+                                            <ValidationMessage For="()=>_personalDetailsDTO.MobileNumber" />
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-12 col-md-3">
+                                        <div class="form-group mb-3">
+                                            <label class="form-label">Email (Personal)</label>
+                                            <InputText @bind-Value="_personalDetailsDTO.Email" class="form-control" />
+                                            <ValidationMessage For="()=>_personalDetailsDTO.Email" />
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-12 col-md-3">
+                                        <div class="form-group mb-3">
+                                            <label class="form-label">Weight(kg)</label>
+                                            <InputNumber @bind-Value="_personalDetailsDTO.Weight" class="form-control" />
+                                            <ValidationMessage For="()=>_personalDetailsDTO.Weight" />
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-12 col-md-3">
+                                        <div class="form-group mb-3">
+                                            <label class="form-label">Height(cm)</label>
+                                            <InputNumber @bind-Value="_personalDetailsDTO.Height" class="form-control" />
+                                            <ValidationMessage For="()=>_personalDetailsDTO.Height" />
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-sm-12 col-md-6">
+                                        <div class="form-group mb-3">
+                                            <label class="form-label">PHIC No.</label>
+                                            <InputText @bind-Value="_personalDetailsDTO.PhilHealthNum" class="form-control" />
+                                            <ValidationMessage For="()=>_personalDetailsDTO.PhilHealthNum" />
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-12 col-md-6">
+                                        <div class="form-group mb-3">
+                                            <label class="form-label">HDMF No.</label>
+                                            <InputText @bind-Value="_personalDetailsDTO.HDMFNum" class="form-control" />
+                                            <ValidationMessage For="()=>_personalDetailsDTO.HDMFNum" />
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-sm-12 col-md-6">
+                                        <div class="form-group mb-3">
+                                            <label class="form-label">SSS No.</label>
+                                            <InputText @bind-Value="_personalDetailsDTO.SSSNum" class="form-control" />
+                                            <ValidationMessage For="()=>_personalDetailsDTO.SSSNum" />
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-12 col-md-6">
+                                        <div class="form-group mb-3">
+                                            <label class="form-label">TIN No.</label>
+                                            <InputText @bind-Value="_personalDetailsDTO.TINNum" class="form-control" />
+                                            <ValidationMessage For="()=>_personalDetailsDTO.TINNum" />
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="d-flex justify-content-center" style="margin: 16px;"><button type="submit" class="btn btn-next-step">Next<i class="bi bi-chevron-down"></i></button></div>
+                            </EditForm>
+
+                            @* ADDRESS *@
+                            <div class="@displayAddress">
+                                <div class="span-title">Address</div>
+                                <div class="span-title" style="color: #0d47a1;">Permanent Address</div>
+                                <EditForm Model="@_addressDTO" FormName="address_details" OnValidSubmit="SubmitAddress">
+                                    <DataAnnotationsValidator />
+                                    <div class="row">
+                                        <div class="col-sm-12">
+                                            <div class="form-group mb-3">
+                                                <label class="form-label">(Unit/House/Building/Street Number, Street Name, Barangay Name)</label>
+                                                <InputText @bind-Value="_addressDTO.PermanentAdd" class="form-control" />
+                                                <ValidationMessage For="()=>_addressDTO.PermanentAdd" />
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="row">
+                                        <div class="col-sm-12 col-md-3">
+                                            <div class="form-group mb-3">
+                                                <label class="form-label">City</label>
+                                                <InputText @bind-Value="_addressDTO.PermanentCity" class="form-control" />
+                                                <ValidationMessage For="()=>_addressDTO.PermanentCity" />
+                                            </div>
+                                        </div>
+                                        <div class="col-sm-12 col-md-3">
+                                            <div class="form-group mb-3">
+                                                <label class="form-label">Province</label>
+                                                <InputText @bind-Value="_addressDTO.PermanentProvince" class="form-control" />
+                                                <ValidationMessage For="()=>_addressDTO.PermanentProvince" />
+                                            </div>
+                                        </div>
+                                        <div class="col-sm-12 col-md-3">
+                                            <div class="form-group mb-3">
+                                                <label class="form-label">ZipCode</label>
+                                                <InputText @bind-Value="_addressDTO.PermanentZipCode" class="form-control" />
+                                                <ValidationMessage For="()=>_addressDTO.PermanentZipCode" />
+                                            </div>
+                                        </div>
+                                        <div class="col-sm-12 col-md-3">
+                                            <div class="form-group mb-3">
+                                                <label class="form-label">Country</label>
+                                                <InputText @bind-Value="_addressDTO.PermanentCountry" class="form-control" />
+                                                <ValidationMessage For="()=>_addressDTO.PermanentCountry" />
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <FluentCheckbox Label="Same as Permanent Address" CheckStateChanged="IsUsePermanentAddress" Style="margin-top: 4px;" />
+                                    <div class="span-title" style="color: #0d47a1;">Present Address</div>
+                                    <div class="row">
+                                        <div class="col-sm-12">
+                                            <div class="form-group mb-3">
+                                                <label class="form-label">(Unit/House/Building/Street Number, Street Name, Barangay Name)</label>
+                                                <InputText @bind-Value="_addressDTO.CurrentAdd" class="form-control" />
+                                                <ValidationMessage For="()=>_addressDTO.CurrentAdd" />
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="row">
+                                        <div class="col-sm-12 col-md-3">
+                                            <div class="form-group mb-3">
+                                                <label class="form-label">City</label>
+                                                <InputText @bind-Value="_addressDTO.CurrentCity" class="form-control" />
+                                                <ValidationMessage For="()=>_addressDTO.CurrentCity" />
+                                            </div>
+                                        </div>
+                                        <div class="col-sm-12 col-md-3">
+                                            <div class="form-group mb-3">
+                                                <label class="form-label">Province</label>
+                                                <InputText @bind-Value="_addressDTO.CurrentProvince" class="form-control" />
+                                                <ValidationMessage For="()=>_addressDTO.CurrentProvince" />
+                                            </div>
+                                        </div>
+                                        <div class="col-sm-12 col-md-3">
+                                            <div class="form-group mb-3">
+                                                <label class="form-label">ZipCode</label>
+                                                <InputText @bind-Value="_addressDTO.CurrentZipCode" class="form-control" />
+                                                <ValidationMessage For="()=>_addressDTO.CurrentZipCode" />
+                                            </div>
+                                        </div>
+                                        <div class="col-sm-12 col-md-3">
+                                            <div class="form-group mb-3">
+                                                <label class="form-label">Country</label>
+                                                <InputText id="bb" @bind-Value="_addressDTO.CurrentCountry" class="form-control" />
+                                                <ValidationMessage For="()=>_addressDTO.CurrentCountry" />
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="d-flex justify-content-center">
+                                        <hr class="hr-rounded">
+                                    </div>
+
+                                    <div class="span-title">Person to Notify in Case of Emergency</div>
+
+                                    <div class="row">
+                                        <div class="col-sm-12 col-md-3">
+                                            <div class="form-group mb-3">
+                                                <label class="form-label">Name</label>
+                                                <InputText @bind-Value="_addressDTO.EmerName" class="form-control" />
+                                                <ValidationMessage For="()=>_addressDTO.EmerName" />
+                                            </div>
+                                        </div>
+                                        <div class="col-sm-12 col-md-3">
+                                            <div class="form-group mb-3">
+                                                <label class="form-label">Relationship</label>
+                                                <InputSelect @bind-Value="_addressDTO.EmerRelationshipId" class="form-select">
+                                                    @foreach (var item in TblCons.EMERRELATIONSHIPS)
+                                                    {
+                                                        <option value="@item.Id">@item.Name</option>
+                                                    }
+                                                </InputSelect>
+                                                <ValidationMessage For="()=>_addressDTO.EmerRelationshipId" />
+                                            </div>
+                                        </div>
+                                        <div class="col-sm-12 col-md-3">
+                                            <div class="form-group mb-3">
+                                                <label class="form-label">Address</label>
+                                                <InputText @bind-Value="_addressDTO.EmerAddress" class="form-control" />
+                                                <ValidationMessage For="()=>_addressDTO.EmerAddress" />
+                                            </div>
+                                        </div>
+                                        <div class="col-sm-12 col-md-3">
+                                            <div class="form-group mb-3">
+                                                <label class="form-label">Mobile No.</label>
+                                                <div class="input-group">
+                                                    <span class="input-group-text" id="basic-addon1">+63</span>
+                                                    <InputText @bind-Value="_addressDTO.EmerMobNum" class="form-control" />
+                                                </div>
+                                                <ValidationMessage For="()=>_addressDTO.EmerMobNum" />
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="d-flex justify-content-end gap-3" style="margin-top: 16px;">
+                                        @* <button type="button" class="btn btn-back-step"  OnClick="@(() => MyWizard.GoToStepAsync(Value - 1))"><i class="bi bi-chevron-left"></i>Back</button> *@
+                                        <button type="submit" class="btn btn-next-step">Next<i class="bi bi-chevron-right"></i></button>
+                                    </div>
+                                </EditForm>
+                            </div>
+                        </div>
+                    </div>
+                </FluentWizardStep>
+                <FluentWizardStep Label="Work Data">
+                    <EditForm Model="@_personalDetailsDTO" FormName="personal_details" OnValidSubmit="SubmitPersonalDetails">
+                        <DataAnnotationsValidator />
+                        <div class="span-title">Work Information</div>
+                        <div style="padding-left: 8px;">
+                            <div class="row">
+                                <div class="col-sm-12 col-md-3">
+                                    <div class="form-group mb-3">
+                                        <label class="form-label">Company ID No.</label>
+                                        <InputText @bind-Value="_workInfoDTO.EmployeeNo" class="form-control" />
+                                        <ValidationMessage For="()=>_workInfoDTO.EmployeeNo" />
+                                    </div>
+                                </div>
+                                <div class="col-sm-12 col-md-3">
+                                    <div class="form-group mb-3">
+                                        <label class="form-label">Biometric Id No.</label>
+                                        <InputText @bind-Value="_workInfoDTO.BiometricID" class="form-control" />
+                                    </div>
+                                </div>
+                                <div class="col-sm-12 col-md-3">
+                                    <div class="form-group mb-3">
+                                        <label class="form-label">Area of Assignment</label>
+                                        <InputSelect @bind-Value="_workInfoDTO.AreaId" class="form-select">
+                                            @foreach (var item in TblCons.AREAS)
+                                            {
+                                                <option value="@item.Id">@item.Name</option>
+                                            }
+                                        </InputSelect>
+                                        <ValidationMessage For="()=>_workInfoDTO.AreaId" />
+                                    </div>
+                                </div>
+                                <div class="col-sm-12 col-md-3">
+                                    <div class="form-group mb-3">
+                                        <label class="form-label">Status</label>
+                                        <InputSelect @bind-Value="_workInfoDTO.StatusId" class="form-select">
+                                            <option value="1" selected>Active</option>
+                                        </InputSelect>
+                                        <ValidationMessage For="()=>_workInfoDTO.AreaId" />
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-sm-12 col-md-3">
+                                    <div class="form-group mb-3">
+                                        <label class="form-label">Employment Status</label>
+                                        <InputSelect @bind-Value="_workInfoDTO.EmploymentStatusId" @bind-Value:after="HandleDateHiredChanged" class="form-select">
+                                            @foreach (var item in TblCons.EMPLOYMENTSTATUS)
+                                            {
+                                                <option value="@item.Id">@item.Name</option>
+                                            }
+                                        </InputSelect>
+                                        <ValidationMessage For="()=>_workInfoDTO.EmploymentStatusId" />
+                                    </div>
+                                </div>
+
+                                @if (_workInfoDTO.EmploymentStatusId == 1)
+                                {
+                                    <div class="col-sm-12 col-md-4">
+                                        <div class="form-group mb-3">
+                                            <label class="form-label">Date Hired (mm/dd/yyyy)</label>
+                                            <InputDate @bind-Value="_workInfoDTO.DateHired" class="form-control" />
+                                            <ValidationMessage For="()=>_workInfoDTO.DateHired" />
+                                        </div>
+                                    </div>
+                                    <div class="col">
+                                        <div class="form-group mb-3">
+                                            <label class="form-label">Regularization Date (mm/dd/yyyy)</label>
+                                            <InputDate @bind-Value="_workInfoDTO.RegularizationDate" class="form-control" />
+                                            <ValidationMessage For="()=>_workInfoDTO.RegularizationDate" />
+                                        </div>
+                                    </div>
+                                }
+                                else if (_workInfoDTO.EmploymentStatusId == 2)
+                                {
+                                    <div class="col-sm-12 col-md-3">
+                                        <div class="form-group mb-3">
+                                            <label class="form-label">Date Hired (mm/dd/yyyy)</label>
+                                            <InputDate @bind-Value="_workInfoDTO.DateHired" class="form-control" @bind-Value:after="HandleDateHiredChanged" />
+                                            <ValidationMessage For="()=>_workInfoDTO.DateHired" />
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-12 col-md-3">
+                                        <div class="form-group mb-3">
+                                            <label class="form-label">Probation Start Date (mm/dd/yyyy)</label>
+                                            <InputDate @bind-Value="_workInfoDTO.ProbationStartDate" class="form-control" />
+                                            <ValidationMessage For="()=>_workInfoDTO.ProbationStartDate" />
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-12 col-md-3">
+                                        <div class="form-group mb-3">
+                                            <label class="form-label">Probation End Date (mm/dd/yyyy)</label>
+                                            <InputDate @bind-Value="_workInfoDTO.ProbationEndDate" class="form-control" />
+                                            <ValidationMessage For="()=>_workInfoDTO.ProbationEndDate" />
+                                        </div>
+                                    </div>
+                                }
+                                else if (_workInfoDTO.EmploymentStatusId == 3)
+                                {
+                                    <div class="col-sm-12 col-md-3">
+                                        <div class="form-group mb-3">
+                                            <label class="form-label">Date Hired (mm/dd/yyyy)</label>
+                                            <InputDate @bind-Value="_workInfoDTO.DateHired" class="form-control" />
+                                            <ValidationMessage For="()=>_workInfoDTO.DateHired" />
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-12 col-md-3">
+                                        <div class="form-group mb-3">
+                                            <label class="form-label">Casual Start Date (mm/dd/yyyy)</label>
+                                            <InputDate @bind-Value="_workInfoDTO.CasualStartDate" class="form-control" />
+                                            <ValidationMessage For="()=>_workInfoDTO.CasualStartDate" />
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-12 col-md-3">
+                                        <div class="form-group mb-3">
+                                            <label class="form-label">Casual End Date (mm/dd/yyyy)</label>
+                                            <InputDate @bind-Value="_workInfoDTO.CasualEndDate" class="form-control" />
+                                            <ValidationMessage For="()=>_workInfoDTO.CasualEndDate" />
+                                        </div>
+                                    </div>
+                                }
+                                else if (_workInfoDTO.EmploymentStatusId == 4)
+                                {
+                                    <div class="col-sm-12 col-md-3">
+                                        <div class="form-group mb-3">
+                                            <label class="form-label">Date Hired (mm/dd/yyyy)</label>
+                                            <InputDate @bind-Value="_workInfoDTO.DateHired" class="form-control" />
+                                            <ValidationMessage For="()=>_workInfoDTO.DateHired" />
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-12 col-md-3">
+                                        <div class="form-group mb-3">
+                                            <label class="form-label">Fixed Term Start Date (mm/dd/yyyy)</label>
+                                            <InputDate @bind-Value="_workInfoDTO.FixedStartDate" class="form-control" />
+                                            <ValidationMessage For="()=>_workInfoDTO.FixedStartDate" />
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-12 col-md-3">
+                                        <div class="form-group mb-3">
+                                            <label class="form-label">Fixed Term End Date (mm/dd/yyyy)</label>
+                                            <InputDate @bind-Value="_workInfoDTO.FixedEndDate" class="form-control" />
+                                            <ValidationMessage For="()=>_workInfoDTO.FixedEndDate" />
+                                        </div>
+                                    </div>
+                                }
+                                else if (_workInfoDTO.EmploymentStatusId == 5)
+                                {
+                                    <div class="col-sm-12 col-md-3">
+                                        <div class="form-group mb-3">
+                                            <label class="form-label">Date Hired (mm/dd/yyyy)</label>
+                                            <InputDate @bind-Value="_workInfoDTO.DateHired" class="form-control" />
+                                            <ValidationMessage For="()=>_workInfoDTO.DateHired" />
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-12 col-md-3">
+                                        <div class="form-group mb-3">
+                                            <label class="form-label">Project Based Start Date (mm/dd/yyyy)</label>
+                                            <InputDate @bind-Value="_workInfoDTO.ProjStartDate" class="form-control" />
+                                            <ValidationMessage For="()=>_workInfoDTO.ProjStartDate" />
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-12 col-md-3">
+                                        <div class="form-group mb-3">
+                                            <label class="form-label">Project Based End Date (mm/dd/yyyy)</label>
+                                            <InputDate @bind-Value="_workInfoDTO.ProjEndDate" class="form-control" />
+                                            <ValidationMessage For="()=>_workInfoDTO.ProjEndDate" />
+                                        </div>
+                                    </div>
+                                }
+                                else
+                                {
+
+                                    <div class="col-sm-12 col-md-4">
+                                        <div class="form-group mb-3">
+                                            <label class="form-label">Date Hired (mm/dd/yyyy)</label>
+                                            <InputDate disabled @bind-Value="_workInfoDTO.DateHired" class="form-control" />
+                                            <ValidationMessage For="()=>_workInfoDTO.DateHired" />
+                                        </div>
+                                    </div>
+                                    <div class="col">
+                                        <div class="form-group mb-3">
+                                            <label class="form-label">Regularization Date (mm/dd/yyyy)</label>
+                                            <InputDate disabled @bind-Value="_workInfoDTO.RegularizationDate" class="form-control" />
+                                            <ValidationMessage For="()=>_workInfoDTO.RegularizationDate" />
+                                        </div>
+                                    </div>
+                                }
+                            </div>
+                            <div class="row">
+                                @{
+                                    var isdepthassection = _workInfoDTO.DepartmentId != 0 && TblCons.SECTIONS.Any(e => e.DepartmentId == _workInfoDTO.DepartmentId);
+
+                                    //IF DEPARTMENT HAS SECTION
+
+                                    if (isdepthassection)
+                                    {
+                                        <div class="col-sm-12 col-md-3">
+                                            <div class="form-group mb-3">
+                                                <label class="form-label">Division</label>
+                                                <InputSelect @bind-Value="_workInfoDTO.DivisionId" @bind-Value:after="@(() => _workInfoDTO.DepartmentId=0)" class="form-select">
+                                                    @foreach (var item in TblCons.DIVISIONS)
+                                                    {
+                                                        <option value="@item.Id">@item.Name</option>
+                                                    }
+                                                </InputSelect>
+                                                <ValidationMessage For="()=>_workInfoDTO.DivisionId" />
+                                            </div>
+                                        </div>
+                                        <div class="col-sm-12 col-md-3">
+                                            <div class="form-group mb-3">
+                                                <label class="form-label">Department</label>
+                                                <InputSelect @bind-Value="_workInfoDTO.DepartmentId" @bind-Value:after="DepatmentSelectChanged" class="form-select">
+                                                    <option value="0"></option>
+                                                    @foreach (var item in TblCons.DEPARTMENTS.Where(e => e.DivisionId == _workInfoDTO.DivisionId))
+                                                    {
+                                                        <option value="@item.Id">@item.Name</option>
+                                                    }
+                                                </InputSelect>
+                                                <ValidationMessage For="()=>_workInfoDTO.DepartmentId" />
+                                            </div>
+                                        </div>
+                                        <div class="col-sm-12 col-md-3">
+                                            <div class="form-group mb-3">
+                                                <label class="form-label">Section</label>
+                                                <InputSelect @bind-Value="_workInfoDTO.SectionId" class="form-select">
+                                                    <option value="0"></option>
+                                                    @foreach (var item in TblCons.SECTIONS.Where(e => e.DivisionId == _workInfoDTO.DivisionId && e.DepartmentId == _workInfoDTO.DepartmentId))
+                                                    {
+                                                        <option value="@item.Id">@item.Name</option>
+                                                    }
+                                                </InputSelect>
+                                                <ValidationMessage For="()=>_workInfoDTO.SectionId" />
+                                            </div>
+                                        </div>
+                                        <div class="col-sm-12 col-md-3">
+                                            <div class="form-group mb-3">
+                                                <label class="form-label">Position</label>
+                                                @{
+                                                    var poscounts = _workInfoDTO.SectionId == 0 ? 1 : TblCons.SUBPOSITIONS.Where(e => e.Status == "Vacant" && e.DivisionId == _workInfoDTO.DivisionId && e.DepartmentId == _workInfoDTO.DepartmentId && e.SectionId == _workInfoDTO.SectionId).ToList().Count;
+                                                }
+                                                @if (poscounts == 0)
+                                                {
+                                                    <div class="form-control" style="display: flex;align-items: center;gap: 6px;">No Available Position. <a class="add-new-link" @onclick="OpenAddPositionDialog">ADD NEW</a></div>
+                                                }
+                                                else
+                                                {
+                                                    <InputSelect @bind-Value="_workInfoDTO.PositionId" class="form-select">
+                                                        <option value="0"></option>
+                                                        @foreach (var item in TblCons.SUBPOSITIONS.Where(e => e.Status == "Vacant" && e.DivisionId == _workInfoDTO.DivisionId && e.DepartmentId == _workInfoDTO.DepartmentId && e.SectionId == _workInfoDTO.SectionId))
+                                                        {
+                                                            <option value="@item.Id">@item.Description (@item.SubPosCode)</option>
+                                                        }
+                                                    </InputSelect>
+                                                    <ValidationMessage For="()=>_workInfoDTO.PositionId" />
+                                                }
+                                            </div>
+                                        </div>
+                                    }
+                                    else
+                                    {
+                                        //IF DEPARTMENT NO SECTION
+                                        <div class="col-sm-12 col-md-4">
+                                            <div class="form-group mb-3">
+                                                <label class="form-label">Division</label>
+                                                <InputSelect @bind-Value="_workInfoDTO.DivisionId" @bind-Value:after="@(() => _workInfoDTO.DepartmentId=0)" class="form-select">
+                                                    @foreach (var item in TblCons.DIVISIONS)
+                                                    {
+                                                        <option value="@item.Id">@item.Name</option>
+                                                    }
+                                                </InputSelect>
+                                                <ValidationMessage For="()=>_workInfoDTO.DivisionId" />
+                                            </div>
+                                        </div>
+                                        <div class="col-sm-12 col-md-4">
+                                            <div class="form-group mb-3">
+                                                <label class="form-label">Department</label>
+                                                <InputSelect @bind-Value="_workInfoDTO.DepartmentId" @bind-Value:after="DepatmentSelectChanged" class="form-select">
+                                                    <option value="0"></option>
+                                                    @foreach (var item in TblCons.DEPARTMENTS.Where(e => e.DivisionId == _workInfoDTO.DivisionId))
+                                                    {
+                                                        <option value="@item.Id">@item.Name</option>
+                                                    }
+                                                </InputSelect>
+                                                <ValidationMessage For="()=>_workInfoDTO.DepartmentId" />
+                                            </div>
+                                        </div>
+                                        <div class="col-sm-12 col-md-4">
+                                            <div class="form-group mb-3">
+                                                <label class="form-label">Position</label>
+                                                @{
+                                                    var poscounts = _workInfoDTO.DepartmentId == 0 ? 1 : TblCons.SUBPOSITIONS.Where(e => e.Status == "Vacant" && e.DivisionId == _workInfoDTO.DivisionId && e.DepartmentId == _workInfoDTO.DepartmentId).ToList().Count;
+                                                }
+                                                @if (poscounts == 0)
+                                                {
+                                                    <div class="form-control" style="display: flex;align-items: center;gap: 6px;">No Available Position. <a class="add-new-link" @onclick="OpenAddPositionDialog">ADD NEW</a></div>
+                                                }
+                                                else
+                                                {
+                                                    <InputSelect @bind-Value="_workInfoDTO.PositionId" class="form-select">
+                                                        <option value="0"></option>
+                                                        @foreach (var item in TblCons.SUBPOSITIONS.Where(e => e.Status == "Vacant" && e.DivisionId == _workInfoDTO.DivisionId && e.DepartmentId == _workInfoDTO.DepartmentId))
+                                                        {
+                                                            <option value="@item.Id">@item.Description (@item.SubPosCode)</option>
+                                                        }
+                                                    </InputSelect>
+                                                    <ValidationMessage For="()=>_workInfoDTO.PositionId" />
+                                                }
+                                            </div>
+                                        </div>
+                                    }
+                                }
+                            </div>
+                        </div>
+                    </EditForm>
+                </FluentWizardStep>
+                <FluentWizardStep Label="Education">
+
+                </FluentWizardStep>
+                <FluentWizardStep Label="Professional Background">
+
+                </FluentWizardStep>
+                <FluentWizardStep Label="Attachment">
+
+                </FluentWizardStep>
+            </Steps>
+            <ButtonTemplate></ButtonTemplate>
+        </FluentWizard>
+    </div>
+</div>
+
+@code {
+}

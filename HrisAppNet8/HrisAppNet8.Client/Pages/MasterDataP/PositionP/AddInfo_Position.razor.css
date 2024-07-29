@@ -1,0 +1,8 @@
+﻿.divsingledetails {
+    display: flex;
+    flex-direction: column;
+    background: #dbdee1;
+    padding: 8px 16px;
+    border-radius: 8px;
+    margin-bottom: 8px;
+}

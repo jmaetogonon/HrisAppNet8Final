@@ -1,0 +1,28 @@
+﻿<FluentStack>
+    <FluentPersona Image="@image" ImageSize="40px" />
+    <FluentStack Orientation="Orientation.Vertical" VerticalGap="1" Wrap="true">
+        <label style="font-weight: 600;font-size:13px;">@Employee?.FirstName @Employee?.LastName</label>
+        <label style="font-size:12px;">@Employee?.EmployeeNo</label>
+    </FluentStack>
+</FluentStack>
+
+@code {
+    [Parameter] public string VERIFYID { get; set; } = "";
+
+    private byte[]? ImgBuffer { get; set; }
+    private string image = "./images/icons/avatarorimage.jpg";
+
+    private EmployeeT? Employee;
+    protected override async Task OnParametersSetAsync()
+    {
+        Employee = TblCons.EMPLOYEES.FirstOrDefault(x => x.Verify_Id == VERIFYID);
+        try
+        {
+            ImgBuffer = await EmpSvc.GetImageByte(VERIFYID, Employee!.GenderId);
+            image = $"data:image/*;base64,{Convert.ToBase64String(ImgBuffer)}";
+        }
+        catch (Exception)
+        {
+        }
+    }
+}

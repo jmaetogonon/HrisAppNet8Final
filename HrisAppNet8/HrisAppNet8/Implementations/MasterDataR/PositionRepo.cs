@@ -306,5 +306,73 @@
             return obj.Count;
         }
         #endregion
+
+
+
+        #region SUB POSITION
+
+        public async Task CreateSubPos(SubPositionT model)
+        {
+            context.SubPositionT.Add(model);
+            await context.SaveChangesAsync();
+        }
+
+        public async Task<SubPositionT> DeleteSubPos(int id)
+        {
+            var obj = await context.SubPositionT.FirstOrDefaultAsync(x => x.Id == id);
+            if (obj is null) return null!;
+
+            context.SubPositionT.Remove(obj);
+            await context.SaveChangesAsync();
+            return obj;
+        }
+
+        public async Task<List<SubPositionT>> GetAllSubPos() => await context.SubPositionT
+            .ToListAsync();
+
+        public async Task<List<SubPositionT>> GetAllSubPosByPos(string code) => await context.SubPositionT.Where(x=> x.PosCode == code)
+            .ToListAsync();
+
+        public async Task<int> GetExistingSubPosCount(string poscode)
+        {
+            var list = await context.SubPositionT.Where(x => x.PosCode == poscode)
+            .ToListAsync();
+
+            return list.Count;
+        }
+
+        public async Task<SubPositionT> GetSingleSubPos(int id)
+        {
+            var obj = await context.SubPositionT
+            .FirstOrDefaultAsync(x => x.Id == id);
+            if (obj is null) return null!;
+
+            return obj;
+        }
+
+        public async Task<SubPositionT> UpdateSubPos(SubPositionT model)
+        {
+            var obj = await context.SubPositionT.FirstOrDefaultAsync(x => x.Id == model.Id);
+            if (obj is null) return null!;
+
+            obj.Description = model.Description;
+            obj.Emp_VerifyId = model.Emp_VerifyId;
+            obj.ReportingTo = model.ReportingTo;
+            obj.Status = model.Status;
+            obj.ActiveDate = model.ActiveDate;
+            obj.VacantDate = model.VacantDate;
+            obj.DivisionId = model.DivisionId;
+            obj.DepartmentId = model.DepartmentId;
+            obj.SectionId = model.SectionId;
+            obj.AreaId = model.AreaId;
+            obj.DateInactive = model.DateInactive;
+            obj.DateCreated = model.DateCreated;
+
+            await context.SaveChangesAsync();
+            var returnobj = await context.SubPositionT.FirstOrDefaultAsync(x => x.Id == model.Id);
+            return returnobj!;
+        }
+
+        #endregion POSITION/JOB INFO
     }
 }

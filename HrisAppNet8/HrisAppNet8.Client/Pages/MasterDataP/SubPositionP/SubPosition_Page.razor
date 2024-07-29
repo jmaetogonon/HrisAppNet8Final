@@ -1,0 +1,277 @@
+﻿@page "/job-positions"
+
+@attribute [Authorize(Roles = "CadAdmin, SysAdmin")]
+@rendermode InteractiveAuto
+
+<PageTitle>Job Positions</PageTitle>
+
+<FluentStack Orientation="Orientation.Vertical" VerticalGap="16">
+    <div style="width: 100%;">
+        <FluentGrid Justify="JustifyContent.SpaceBetween">
+            <FluentGridItem>
+                <FluentLabel Typo="Typography.H3"> Job Position Management </FluentLabel>
+            </FluentGridItem>
+            <FluentGridItem>
+                <FluentStack VerticalAlignment="VerticalAlignment.Center">
+                    <button @onclick="OpenAddDialog" type="button" class="btn btn-primary-page"> <FluentIcon Value="@(new Icons.Filled.Size20.Add())" /> Add</button>
+                </FluentStack>
+            </FluentGridItem>
+        </FluentGrid>
+    </div>
+    <div class="main-page-box" style="width: 100%;">
+        <FluentStack Orientation="Orientation.Vertical" VerticalGap="10">
+            <div class="d-flex justify-content-between" style="width: 100%;">
+                <div class="d-flex gap-2">
+                    <div class="dropdown table-filters">
+                        <button class="btn dropdown-toggle cmbFilters" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            @cmbStatusText
+                        </button>
+                        <ul class="dropdown-menu">
+                            <li><button class="dropdown-item" type="button" @onclick="@(() => SearchStatus("All Status"))">All Status</button></li>
+                            <li><button class="dropdown-item" type="button" @onclick="@(() => SearchStatus("Vacant"))">Vacant</button></li>
+                            <li><button class="dropdown-item" type="button" @onclick="@(() => SearchStatus("Active"))">Active</button></li>
+                            <li><button class="dropdown-item" type="button" @onclick="@(() => SearchStatus("Inactive"))">Inactive</button></li>
+                        </ul>
+                    </div>
+                    <div class="dropdown table-filters">
+                        <button class="btn dropdown-toggle cmbFilters" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            @cmbDivisionText
+                        </button>
+                        <ul class="dropdown-menu">
+                            <li><button class="dropdown-item" type="button" @onclick="@(() => SearchDivisions(0))">All Division</button></li>
+                            @foreach (var item in TblCons.DIVISIONS)
+                            {
+                                <li><button class="dropdown-item" type="button" @onclick="@(() => SearchDivisions(item.Id))">@item.Name</button></li>
+                            }
+                        </ul>
+                    </div>
+                    @if (selectedcmbIdDiv != 0)
+                    {
+                        <div class="dropdown table-filters">
+                            <button class="btn dropdown-toggle cmbFilters" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                @cmbDeptText
+                            </button>
+                            <ul class="dropdown-menu">
+                                <li><button class="dropdown-item" type="button" @onclick="@(() => SearchDept(0))">All Department</button></li>
+                                @foreach (var item in TblCons.DEPARTMENTS.Where(x => x.DivisionId == selectedcmbIdDiv))
+                                {
+                                    <li><button class="dropdown-item" type="button" @onclick="@(() => SearchDept(item.Id))">@item.Name</button></li>
+                                }
+                            </ul>
+                        </div>
+                    }
+                </div>
+                <div class="col-sm-12 col-md-3">
+                    <FluentSearch @ref=searchTest
+                                  @bind-Value="@searchValue"
+                                  @bind-Value:after=HandleSearchInput
+                                  Immediate="true"
+                                  Placeholder="Search"
+                                  Class="form-control main-page-search" Style="padding: 4px;" />
+                </div>
+
+            </div>
+            <div style="width: 100%;border-radius: 12px;">
+                <FluentDataGrid Items="@FilteredList" Pagination="@pagination" ShowHover="true" GenerateHeader="GenerateHeaderOption.Sticky">
+                    <ChildContent>
+                        <PropertyColumn Property="@(p => p.SubPosCode)" Title="Code" Sortable="true" />
+                        <PropertyColumn Property="@(p => p.PosCode)" Title="Job Information Code" Sortable="true" />
+                        <PropertyColumn Property="@(p => p.Description)" Title="Description" Sortable="true" />
+                        <PropertyColumn Property="@(p => string.IsNullOrEmpty(p.ReportingTo) ? "-" : p.ReportingTo)" Title="Reporting To" Sortable="true" />
+                        <TemplateColumn Title="Status" Align="@Align.Center">
+                            @if (context.Status.Equals("Active"))
+                            {
+                                <div style="background-color: #C1D4CD; color: #397763;padding: 4px 16px;border-radius: 30px;">@context.Status</div>
+                            }
+                            else if (context.Status.Equals("Inactive"))
+                            {
+                                <div style="background-color: rgba(234, 188, 187, .5); color: #BE1313;padding: 4px 16px;border-radius: 30px;">@context.Status</div>
+                            }
+                            else
+                            {
+                                <div style="background-color: #d1d0cf; color: #424140;padding: 4px 16px;border-radius: 30px;">@context.Status</div>
+                            }
+                        </TemplateColumn>
+                        <TemplateColumn Title="Actions" Align="@Align.Center">
+                        <button type="button" class="btn btn-grid-update" @onclick="@(() => OpenEditDialog(context))"><FluentIcon Value="@(new Icons.Filled.Size20.Edit())" /></button>
+                        </TemplateColumn>
+                    </ChildContent>
+                    <EmptyContent>
+                        <FluentStack Orientation="Orientation.Vertical" HorizontalAlignment="HorizontalAlignment.Center">
+                            <img src="./images/displays/nodata.png" alt="no data image" style="width: 220px;" />
+                            <div> No Data Found.</div>
+                        </FluentStack>
+                    </EmptyContent>
+                </FluentDataGrid>
+
+                <FluentPaginator State="@pagination" />
+            </div>
+        </FluentStack>
+    </div>
+</FluentStack>
+@code {
+    private IQueryable<SubPositionT>? FilteredList;
+
+    PaginationState pagination = new PaginationState { ItemsPerPage = 15 };
+
+    FluentSearch? searchTest;
+    string? searchValue = string.Empty;
+
+    protected override async Task OnInitializedAsync()
+    {
+        #region CURRENT USER
+        if (TblCons.EMPLOYEES.Count == 0)
+        {
+            ToastSvc.ShowError("test");
+            TblCons.EMPLOYEES = await EmpSvc.GetAllObj();
+            TblCons.CURRENTUSER = TblCons.EMPLOYEES.FirstOrDefault(x => x.Id == ClaimCons.Emp_Id);
+            var imgbyte = await EmpSvc.GetImageByte(TblCons.CURRENTUSER!.Verify_Id, TblCons.CURRENTUSER.GenderId);
+            TblCons.CURRENTUSERPICTURE = $"data:image/*;base64,{Convert.ToBase64String(imgbyte)}";
+            await InvokeAsync(StateHasChanged);
+        }
+        #endregion
+        await LoadList();
+    }
+
+    private async Task LoadList()
+    {
+        TblCons.DIVISIONS = await DivisionSvc.GetAllObj();
+        TblCons.DEPARTMENTS = await DeptSvc.GetAllObj();
+        TblCons.SECTIONS = await SectionSvc.GetAllObj();
+        TblCons.AREAS = await AreaSvc.GetAllObj();
+        TblCons.POSITIONS = await PositionSvc.GetAllObj();
+        TblCons.SUBPOSITIONS = await PositionSvc.GetAllSubPos();
+        FilteredList = TblCons.SUBPOSITIONS.AsQueryable();
+    }
+
+    private async Task OpenEditDialog(SubPositionT obj)
+    {
+        var dialog = await DialogSvc.ShowDialogAsync<Edit_SubPosition>(obj, new DialogParameters()
+            {
+                TrapFocus = true,
+                Modal = true,
+                Width = "550px",
+                Height = "auto",
+                PreventDismissOnOverlayClick = true,
+            });
+
+        DialogResult? result = await dialog.Result;
+        if (result.Cancelled)
+        {
+            await LoadList();
+            return;
+        }
+        if (result.Data is not null)
+        {
+            await LoadList();
+            ToastSvc.ShowSuccess("Updated Successfully");
+        }
+    }
+
+    private async Task OpenAddDialog()
+    {
+        var dialog = await DialogSvc.ShowDialogAsync<Add_SubPosition>(null!, new DialogParameters()
+            {
+                TrapFocus = true,
+                Modal = true,
+                Width = "550px",
+                Height = "auto",
+                PreventDismissOnOverlayClick = true,
+            });
+
+        DialogResult? result = await dialog.Result;
+        if (result.Data is not null)
+        {
+            await LoadList();
+            ToastSvc.ShowSuccess("Added Successfully");
+        }
+    }
+
+    private void HandleSearchInput()
+    {
+        if (string.IsNullOrWhiteSpace(searchValue))
+        {
+            FilteredList = TblCons.SUBPOSITIONS.AsQueryable();
+            searchValue = string.Empty;
+        }
+        else
+        {
+            string searchTerm = searchValue.ToLower();
+
+            if (searchTerm.Length > 0)
+            {
+                IQueryable<SubPositionT> temp = TblCons.SUBPOSITIONS!.Where(str => str.Description.ToLower().Contains(searchTerm)).AsQueryable();
+                if (temp.Count() > 0)
+                {
+                    FilteredList = temp;
+                }
+            }
+        }
+    }
+
+
+    private string cmbDivisionText { get; set; } = "All Division";
+    private string cmbDeptText { get; set; } = "All Department";
+    private string cmbStatusText { get; set; } = "All Status";
+    private int selectedcmbIdDiv, selectedcmbIdDept;
+
+    private void SearchDivisions(int id)
+    {
+        selectedcmbIdDiv = id;
+        if (id == 0)
+        {
+            selectedcmbIdDept = 0; cmbDeptText = "All Department";
+        }
+        cmbDivisionText = id == 0 ? "All Division" : TblCons.DIVISIONS.Where(_ => _.Id == id).FirstOrDefault()!.Name;
+        FilterCmbs();
+    }
+
+    private void SearchDept(int id)
+    {
+        selectedcmbIdDept = id;
+        cmbDeptText = id == 0 ? "All Department" : TblCons.DEPARTMENTS.Where(_ => _.Id == id).FirstOrDefault()!.Name;
+        FilterCmbs();
+    }
+    private void SearchStatus(string id)
+    {
+        cmbStatusText = id;
+        FilterCmbs();
+    }
+
+    private void FilterCmbs()
+    {
+        if (cmbDivisionText == "All Division" && cmbDeptText == "All Department" && cmbStatusText == "All Status")
+        {
+            FilteredList = TblCons.SUBPOSITIONS.AsQueryable();
+        }
+        else if (cmbDivisionText == "All Division" && cmbDeptText != "All Department" && cmbStatusText == "All Status")
+        {
+            FilteredList = TblCons.SUBPOSITIONS.Where(x => x.DepartmentId == selectedcmbIdDept).AsQueryable();
+        }
+        else if (cmbDivisionText != "All Division" && cmbDeptText == "All Department" && cmbStatusText == "All Status")
+        {
+            FilteredList = TblCons.SUBPOSITIONS.Where(x => x.DivisionId == selectedcmbIdDiv).AsQueryable();
+        }
+        else if (cmbDivisionText != "All Division" && cmbDeptText != "All Department" && cmbStatusText == "All Status")
+        {
+            FilteredList = TblCons.SUBPOSITIONS.Where(x => x.DivisionId == selectedcmbIdDiv && x.DepartmentId == selectedcmbIdDept).AsQueryable();
+        }
+        else if (cmbDivisionText == "All Division" && cmbDeptText != "All Department" && cmbStatusText != "All Status")
+        {
+            FilteredList = TblCons.SUBPOSITIONS.Where(x => x.DepartmentId == selectedcmbIdDept && x.Status == cmbStatusText).AsQueryable();
+        }
+        else if (cmbDivisionText != "All Division" && cmbDeptText == "All Department" && cmbStatusText != "All Status")
+        {
+            FilteredList = TblCons.SUBPOSITIONS.Where(x => x.DivisionId == selectedcmbIdDiv && x.Status == cmbStatusText).AsQueryable();
+        }
+        else if (cmbDivisionText == "All Division" && cmbDeptText == "All Department" && cmbStatusText != "All Status")
+        {
+            FilteredList = TblCons.SUBPOSITIONS.Where(x => x.Status == cmbStatusText).AsQueryable();
+        }
+        else if (cmbDivisionText != "All Division" && cmbDeptText != "All Department" && cmbStatusText != "All Status")
+        {
+            FilteredList = TblCons.SUBPOSITIONS.Where(x => x.DivisionId == selectedcmbIdDiv && x.DepartmentId == selectedcmbIdDept && x.Status == cmbStatusText).AsQueryable();
+        }
+
+    }
+}

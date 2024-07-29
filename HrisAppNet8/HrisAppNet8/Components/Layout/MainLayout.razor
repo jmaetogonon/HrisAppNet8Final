@@ -1,6 +1,6 @@
 ﻿@inherits LayoutComponentBase
 
-@* 
+@*
 <FluentLayout>
     <FluentHeader>
         <img class="sonic-logo-header" src="./images/logo/SonicSales.png" alt="sonicsales" style="width: 105px;" />
@@ -18,7 +18,7 @@
         <a href="https://www.fluentui-blazor.net" target="_blank">Documentation and demos</a>
         <FluentSpacer />
         <a href="https://learn.microsoft.com/en-us/aspnet/core/blazor" target="_blank">About Blazor</a>
-    </FluentFooter> 
+    </FluentFooter>
 </FluentLayout> *@
 
 
@@ -28,11 +28,14 @@
         <FluentStack Class="main" Orientation="Orientation.Vertical" Width="100%">
 
             <FluentHeader>
-
+                <FluentStack HorizontalAlignment="@HorizontalAlignment.End" VerticalAlignment="@VerticalAlignment.Center" Style="padding-top: 6px;">
+                    <UserProfile />
+                </FluentStack>
             </FluentHeader>
             <FluentBodyContent Class="body-content">
                 <div class="content">
                     @Body
+
                 </div>
 
             </FluentBodyContent>
@@ -50,3 +53,5 @@
     <a href="" class="reload">Reload</a>
     <a class="dismiss">🗙</a>
 </div>
+
+

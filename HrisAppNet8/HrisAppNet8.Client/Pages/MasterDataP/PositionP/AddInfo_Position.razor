@@ -1,0 +1,281 @@
+﻿@implements IDialogContentComponent<PositionT>
+
+<!-- Header -->
+<FluentDialogHeader Visible="false">
+</FluentDialogHeader>
+
+<FluentDialogBody>
+    <FluentTabs Class="PosHisTab">
+        <FluentTab Label="Additional Info" Id="tab-1" Style="padding: 16px;">
+            <div style="margin-bottom: 12px;font-size: 16px;color: #424242;">
+                <b> Additional Info </b>
+            </div>
+            <div class="divsingledetails">
+                <label class="form-label" style="font-size: .75rem;">Job Summary</label>
+                <label class="form-label" style="font-size: .875rem;font-weight: 600;">@(string.IsNullOrWhiteSpace(Content.JobSummary) ? "No Information." : Content.JobSummary)</label>
+            </div>
+            <div class="divsingledetails">
+                <label class="form-label" style="font-size: .75rem;">Supervisory</label>
+                <label class="form-label" style="font-size: .875rem;font-weight: 600;">@(string.IsNullOrWhiteSpace(Content.Supervisory) ? "No Information." : Content.Supervisory)</label>
+            </div>
+
+            @if (Content.PositionType == "Permanent")
+            {
+                <div class="divsingledetails">
+                    <label class="form-label" style="font-size: .75rem;">Position Type</label>
+                    <label class="form-label" style="font-size: .875rem;font-weight: 600;">@(string.IsNullOrWhiteSpace(Content.PositionType) ? "No Information." : Content.PositionType)</label>
+                </div>
+            }
+            else
+            {
+                <div class="row" style="padding: 0px 12px;">
+                    <div class="divsingledetails">
+                        <label class="form-label" style="font-size: .75rem;">Position Type</label>
+                        <label class="form-label" style="font-size: .875rem;font-weight: 600;">@(string.IsNullOrWhiteSpace(Content.PositionType) ? "No Information." : Content.PositionType)</label>
+                    </div>
+                    <div class="divsingledetails">
+                        <label class="form-label" style="font-size: .75rem;">Position Type</label>
+                        <label class="form-label" style="font-size: .875rem;font-weight: 600;">@(string.IsNullOrWhiteSpace(Content.TemporaryDuration) ? "No Information." : Content.TemporaryDuration)</label>
+                    </div>
+                </div>
+            }
+
+
+            <div style="margin-bottom: 12px;font-size: 16px;color: #424242;margin-top: 16px;">
+                <b> Manpower Sourcing </b>
+            </div>
+
+            @if (Content.Manpower == "Internal")
+            {
+                <div class="divsingledetails">
+                    <label class="form-label" style="font-size: .75rem;">Manpower Source</label>
+                    <label class="form-label" style="font-size: .875rem;font-weight: 600;">@(string.IsNullOrWhiteSpace(Content.Manpower) ? "No Information." : Content.Manpower)</label>
+                </div>
+            }
+            else
+            {
+                <div class="row" style="padding: 0px 12px;">
+                    <div class="divsingledetails">
+                        <label class="form-label" style="font-size: .75rem;">Manpower Source</label>
+                        <label class="form-label" style="font-size: .875rem;font-weight: 600;">@(string.IsNullOrWhiteSpace(Content.Manpower) ? "No Information." : Content.Manpower)</label>
+                    </div>
+                    <div class="divsingledetails">
+                        <label class="form-label" style="font-size: .75rem;">Agency</label>
+                        @if (Content.PosMPExternalId == 0)
+                        {
+                            <label class="form-label" style="font-size: .875rem;font-weight: 600;">No Information.</label>
+                        }
+                        else
+                        {
+                            <label class="form-label" style="font-size: .875rem;font-weight: 600;">@TblCons.POSEXTERNALS.FirstOrDefault(x => x.Id == Content.PosMPExternalId)!.External_Name;</label>
+                        }
+                        <label class="form-label" style="font-size: .875rem;font-weight: 600;">@(string.IsNullOrWhiteSpace(Content.TemporaryDuration) ? "No Information." : Content.TemporaryDuration)</label>
+                    </div>
+                </div>
+            }
+
+
+            <div style="margin-bottom: 12px;font-size: 16px;color: #424242;margin-top: 16px;">
+                <b> Positions </b>
+            </div>
+
+            @foreach (var item in TblCons.ALLSELECTEDSUBPOS)
+            {
+                <div class="divsingledetails gap-2" style="flex-direction:row;">
+                    <div class="col-3 border border-info border-start-0 border-top-0 border-bottom-0">
+                        <div class="d-flex flex-column">
+                            <label class="form-label" style="font-size: .75rem;">@item.Description</label>
+                            <label class="form-label" style="font-size: .875rem;font-weight: 600;">@item.SubPosCode</label>
+                        </div>
+                    </div>
+                    <div class="col-2 border border-info border-start-0 border-top-0 border-bottom-0">
+                        <div class="d-flex flex-column">
+                            <label class="form-label" style="font-size: .75rem;">Status</label>
+                            <label class="form-label" style="font-size: .875rem;font-weight: 600;">
+                                @if (item.Status == "Active")
+                                {
+                                    <span style="color: #00C853">@item.Status</span>
+                                }
+                                else
+                                {
+                                    <span style="color: #F44336">@item.Status</span>
+                                }
+                            </label>
+                        </div>
+                    </div>
+
+                    @if (item.Status == "Active" || (item.Status == "Inactive" && item.Emp_VerifyId != ""))
+                    {
+                        <div class="col-2 border border-info border-start-0 border-top-0 border-bottom-0">
+                            <div class="d-flex flex-column">
+                                <label class="form-label" style="font-size: .75rem;">Active Date</label>
+                                <label class="form-label" style="font-size: .875rem;font-weight: 600;">@item.ActiveDate?.ToString("MM/dd/yyyy")</label>
+                            </div>
+                        </div>
+                        <div class="col-3 clsemployee border border-info border-start-0 border-top-0 border-bottom-0">
+                            @* <EmployeeinPosition verify="@item.Emp_VerifyId" /> *@
+                            <AvatarNameID VERIFYID="@item.Emp_VerifyId" />
+                        </div>
+                    }
+
+                    @if (item.VacantDate != null && item.Status != "Active")
+                    {
+                        <div class="d-flex flex-column">
+                            <label class="form-label" style="font-size: .75rem;">Inactive Date</label>
+                            <label class="form-label" style="font-size: .875rem;font-weight: 600;">@item.VacantDate?.ToString("MM/dd/yyyy")</label>
+                        </div>
+                    }
+                </div>
+            }
+        </FluentTab>
+        <FluentTab Label="Qualification Requirements" Id="tab-2" Style="padding: 16px;">
+            <div style="margin-bottom: 12px;font-size: 16px;color: #424242;">
+                <b> Qualification Requirements </b>
+            </div>
+            <div class="divsingledetails">
+                <label class="form-label" style="font-size: .75rem;">Education</label>
+                @if (TblCons.POSEDUCS.Any())
+                {
+                    <FluentStack HorizontalGap="6" Wrap="true">
+                        @foreach (var item in TblCons.POSEDUCS)
+                        {
+                            <div class="btn-chip-skills">
+                                @item.EducName
+                            </div>
+                        }
+                    </FluentStack>
+                }
+                else
+                {
+                    <label class="form-label" style="font-size: .875rem;font-weight: 600;">No Information.</label>
+                }
+            </div>
+            <div class="divsingledetails">
+                <label class="form-label" style="font-size: .75rem;">Work Experience</label>
+                @if (TblCons.POSWORK.Any())
+                {
+                    <FluentStack HorizontalGap="6" Wrap="true">
+                        @foreach (var item in TblCons.POSWORK)
+                        {
+                            <div class="btn-chip-skills">
+                                @item.ExpName
+                            </div>
+                        }
+                    </FluentStack>
+                }
+                else
+                {
+                    <label class="form-label" style="font-size: .875rem;font-weight: 600;">No Information.</label>
+                }
+            </div>
+            <div class="divsingledetails">
+                <label class="form-label" style="font-size: .75rem;">Technical Skills</label>
+                @if (TblCons.POSTECH.Any())
+                {
+                    <FluentStack HorizontalGap="6" Wrap="true">
+                        @foreach (var item in TblCons.POSTECH)
+                        {
+                            <div class="btn-chip-skills">
+                                @item.SkillName
+                            </div>
+                        }
+                    </FluentStack>
+                }
+                else
+                {
+                    <label class="form-label" style="font-size: .875rem;font-weight: 600;">No Information.</label>
+                }
+            </div>
+            <div class="divsingledetails">
+                <label class="form-label" style="font-size: .75rem;">Knowledge Of</label>
+                @if (TblCons.POSTKNOW.Any())
+                {
+                    <FluentStack HorizontalGap="6" Wrap="true">
+                        @foreach (var item in TblCons.POSTKNOW)
+                        {
+                            <div class="btn-chip-skills">
+                                @item.KnowName
+                            </div>
+                        }
+                    </FluentStack>
+                }
+                else
+                {
+                    <label class="form-label" style="font-size: .875rem;font-weight: 600;">No Information.</label>
+                }
+            </div>
+            <div class="divsingledetails">
+                <label class="form-label" style="font-size: .75rem;">Computer Application</label>
+                @if (TblCons.POSAPP.Any())
+                {
+                    <FluentStack HorizontalGap="6" Wrap="true">
+                        @foreach (var item in TblCons.POSAPP)
+                        {
+                            <div class="btn-chip-skills">
+                                @item.ComName
+                            </div>
+                        }
+                    </FluentStack>
+                }
+                else
+                {
+                    <label class="form-label" style="font-size: .875rem;font-weight: 600;">No Information.</label>
+                }
+            </div>
+
+            <div class="divsingledetails">
+                <label class="form-label" style="font-size: .75rem;">Other Compotencies</label>
+                <label class="form-label" style="font-size: .875rem;font-weight: 600;">@(string.IsNullOrWhiteSpace(Content.OtherCompetencies) ? "No Information." : Content.OtherCompetencies)</label>
+            </div>
+            <div class="divsingledetails">
+                <label class="form-label" style="font-size: .75rem;">Restrictions</label>
+                <label class="form-label" style="font-size: .875rem;font-weight: 600;">@(string.IsNullOrWhiteSpace(Content.Restrictions) ? "No Information." : Content.Restrictions)</label>
+            </div>
+        </FluentTab>
+        <FluentTab Label="History" Id="tab-3" Style="padding: 16px;">
+            @if (TblCons.POSITIONHISTORY.Any())
+            {
+                <table class="table table-secondary">
+                    <thead>
+                        <tr>
+                            <th>Job Position</th>
+                            <th>Employee</th>
+                            <th>Started</th>
+                            <th>Ended</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        @foreach (var item in TblCons.POSITIONHISTORY)
+                        {
+                            <tr>
+                                <td>@item.newPositionCode</td>
+                                <td>
+                                    <AvatarNameID VERIFYID="@item.Verify_Id" />
+                                </td>
+                                <td>@item.DateStarted?.ToString("MM/dd/yyyy")</td>
+                                <td>@item.DateEnded?.ToString("MM/dd/yyyy")</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            }
+            else
+            {
+                <FluentMessageBar Intent="@MessageIntent.Info" AllowDismiss="false">
+                    No History.
+                </FluentMessageBar>
+            }
+        </FluentTab>
+    </FluentTabs>
+</FluentDialogBody>
+<!-- Footer -->
+<FluentDialogFooter>
+    <button @onclick="CancelAsync" type="button" class="btn btn-dialog-cancel">Cancel</button>
+</FluentDialogFooter>
+@code {
+
+    [Parameter] public PositionT Content { get; set; } = default!;
+    [CascadingParameter] public FluentDialog Dialog { get; set; } = default!;
+    private async Task CancelAsync() => await Dialog.CancelAsync();
+}

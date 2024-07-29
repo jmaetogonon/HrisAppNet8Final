@@ -1,0 +1,66 @@
+﻿@implements IDialogContentComponent
+<!-- Header -->
+<FluentDialogHeader ShowDismiss="true">
+    <div class="d-flex flex-column">
+        <FluentLabel Typo="Typography.PaneHeader">
+            New Vendor
+        </FluentLabel>
+        <FluentLabel Typo="Typography.Body" Style="color: #b2b4c6;">
+            Fill out the necessary information
+        </FluentLabel>
+    </div>
+</FluentDialogHeader>
+
+<!-- Body -->
+<EditForm Model="@Obj" FormName="add_form" OnValidSubmit="SaveButton">
+    <DataAnnotationsValidator />
+
+    <FluentDialogBody>
+        @if (isShowAlert)
+        {
+            <FluentMessageBar Intent="@MessageIntent.Error" Style="margin-bottom: 8px;">Code already exists.</FluentMessageBar>
+        }
+
+        <div class="form-group mb-3">
+            <label class="form-label">Code</label>
+            <InputText @bind-Value="Obj.Code" class="form-control" style="font-weight:500;" />
+            <ValidationMessage For="()=>Obj.Code" />
+        </div>
+        <div class="form-group mb-3">
+            <label class="form-label">Name</label>
+            <InputText @bind-Value="Obj.Name" class="form-control" />
+            <ValidationMessage For="()=>Obj.Name" />
+        </div>
+    </FluentDialogBody>
+
+    <!-- Footer -->
+    <FluentDialogFooter>
+        <button @onclick="CancelAsync" type="button" class="btn btn-dialog-cancel">Cancel</button>
+        <button type="submit" class="btn btn-dialog-save">Save</button>
+    </FluentDialogFooter>
+</EditForm>
+
+@code {
+    [CascadingParameter] public FluentDialog Dialog { get; set; } = default!;
+
+    private VendorT Obj { get; set; } = new();
+    // bool? canceled;
+
+    private bool isShowAlert;
+
+    private async Task SaveButton()
+    {
+        var res = await VendorSvc.CreateObj(Obj);
+        if (res == 1)
+        {
+            await Dialog.CloseAsync(Obj);
+        }
+        else
+        {
+            isShowAlert = true;
+
+        }
+    }
+    private async Task CancelAsync() => await Dialog.CancelAsync();
+
+}

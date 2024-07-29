@@ -1,4 +1,6 @@
-﻿using ShareLibrary.Models.MasterDataM;
+﻿using ShareLibrary.Models.AnnouncementM;
+using ShareLibrary.Models.EmployeeM;
+using ShareLibrary.Models.MasterDataM;
 using ShareLibrary.Models.StaticDataM;
 
 namespace HrisAppNet8.Client.GlobalService
@@ -6,7 +8,12 @@ namespace HrisAppNet8.Client.GlobalService
     public class TableCons
     {
         //STATIC DATA
-        public static List<StatusT> STATUS { get; set; } = [];
+        public List<StatusT> EMPSTATUS { get; set; } = [];
+        public List<GenderT> GENDERS { get; set; } = [];
+        public List<CivilStatusT> CIVILSTATUS { get; set; } = [];
+        public List<UOMT> UOM { get; set; } = [];
+        public List<EmerRelationshipT> EMERRELATIONSHIPS { get; set; } = [];
+        public List<EmploymentStatusT> EMPLOYMENTSTATUS { get; set; } = [];
 
         //MASTER DATA
         public List<AreaT> AREAS { get; set; } = [];
@@ -14,6 +21,34 @@ namespace HrisAppNet8.Client.GlobalService
         public List<DepartmentT> DEPARTMENTS { get; set; } = [];
         public List<SectionT> SECTIONS { get; set; } = [];
         public List<PositionT> POSITIONS { get; set; } = [];
+        public List<SubPositionT> SUBPOSITIONS { get; set; } = [];
         public List<PosMPExternalT> POSEXTERNALS { get; set; } = [];
+        public List<VendorT> VENDORS { get; set; } = [];
+
+        //MASTERDATA - Pos
+
+        public List<PositionEducT> POSEDUCS = [];
+        public List<PositionWorkExpT> POSWORK = [];
+        public List<PositionTechSkillT> POSTECH = [];
+        public List<PositionKnowledgeT> POSTKNOW = [];
+        public List<PositionComAppT> POSAPP = [];
+        public List<Emp_PosHistoryT> POSITIONHISTORY = [];
+
+        //ANNOUNCEMENT
+        public List<AnnouncementT> ANNOUNCEMENTS { get; set; } = [];
+
+        //EMPLOYEE
+        public List<EmployeeT> EMPLOYEES { get; set; } = [];
+
+
+        //PARAMETERS
+        public List<SubPositionT> ALLSELECTEDSUBPOS = [];
+        public string AnnouncementType = "Announcement";
+
+
+
+        //USER 
+        public EmployeeT? CURRENTUSER  { get; set; }
+        public string CURRENTUSERPICTURE { get; set; } = "./images/icons/avatarorimage.jpg";
     }
 }
