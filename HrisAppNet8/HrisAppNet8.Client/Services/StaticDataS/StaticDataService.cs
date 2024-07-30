@@ -38,5 +38,17 @@ namespace HrisAppNet8.Client.Services.StaticDataS
             var response = await obj.Content.ReadFromJsonAsync<List<EmploymentStatusT>>();
             return response!;
         }
+        public async Task<List<RateTypeT>> GetAllRateTypes()
+        {
+            var obj = await http.GetAsync("api/StaticData/GetAllRateTypes");
+            var response = await obj.Content.ReadFromJsonAsync<List<RateTypeT>>();
+            return response!;
+        }
+        public async Task<List<CashBondT>> GetAllCashbond()
+        {
+            var obj = await http.GetAsync("api/StaticData/GetAllCashbond");
+            var response = await obj.Content.ReadFromJsonAsync<List<CashBondT>>();
+            return response!;
+        }
     }
 }

@@ -100,8 +100,37 @@
     transition: all .5s ease;
 }
     .add-new-link:hover {
-        color: #e3890c;
+        color: #27374d;
         margin: 0px, 8px;
         transform: scale(1.1);
         font-weight: 700;
     }
+
+.btn-subtract-educ, .btn-add-educ {
+    background-color: #26446e;
+    transition: all .5s ease;
+    color: #faf9f9;
+    border-radius: 24px;
+    padding: 0px;
+    width: 25px;
+    height: 25px;
+}
+    .btn-subtract-educ:hover, .btn-add-educ:hover {
+        background-color: #0d47a1;
+        color: #faf9f9;
+        transform: scale(1.1);
+    }
+
+
+.divSchool {
+    padding: 16px;
+    border: 1px ridge #f5f5f5;
+    border-radius: 10px;
+    margin-bottom: 8px;
+}
+
+::deep fluent-checkbox.cbeduc span {
+    font-weight: bold;
+    color: #26446e;
+    font-size: 14px;
+}

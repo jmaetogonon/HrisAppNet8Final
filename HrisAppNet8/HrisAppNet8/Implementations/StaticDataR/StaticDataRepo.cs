@@ -8,6 +8,8 @@
         public async Task<List<CivilStatusT>> GetAllCivilStatus() => await context.CivilStatusT.ToListAsync();
         public async Task<List<EmerRelationshipT>> GetAllEmerRelationship() => await context.EmerRelationshipT.ToListAsync();
         public async Task<List<EmploymentStatusT>> GetAllEmploymentStatus() => await context.EmploymentStatusT.ToListAsync();
+        public async Task<List<RateTypeT>> GetAllRateTypes() => await context.RateTypeT.ToListAsync();
+        public async Task<List<CashBondT>> GetAllCashbond() => await context.CashBondT.ToListAsync();
 
     }
 }

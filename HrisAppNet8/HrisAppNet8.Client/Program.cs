@@ -48,6 +48,7 @@ builder.Services.AddScoped<IAnnouncementM, AnnouncementService>();
 builder.Services.AddScoped<IStaticData, StaticDataService>();
 
 builder.Services.AddScoped<IEmployeeM, EmployeeService>();
+builder.Services.AddScoped<IEmployeeEduc, EmployeeEducService>();
 
 
 builder.Services.AddTransient<ExportExcelPackage>();

@@ -6,6 +6,9 @@ namespace ShareLibrary.Models.EmployeeM.DTOs
 {
     public class Emp_PersonalDetailsDTO
     {
+
+        public string Verify_Id { get; set; } = string.Empty;
+
         [Required(ErrorMessage = "Please fill out this field.")]
         public string FirstName { get; set; } = string.Empty;
 
@@ -22,10 +25,10 @@ namespace ShareLibrary.Models.EmployeeM.DTOs
         [Required(ErrorMessage = "Please fill out this field.")]
         public string Email { get; set; } = string.Empty;
 
-        [RegularExpression("^[0-9]+$", ErrorMessage = "Value must be digits only")]
+        [RegularExpression(@"^\d+(\.\d+)?$", ErrorMessage = "Value must be a number with optional decimal points")]
         public int? Height { get; set; }
 
-        [RegularExpression("^[0-9]+$", ErrorMessage = "Value must be digits only")]
+        [RegularExpression(@"^\d+(\.\d+)?$", ErrorMessage = "Value must be a number with optional decimal points")]
         public int? Weight { get; set; }
 
         [Required(ErrorMessage = "Please fill out this field.")]

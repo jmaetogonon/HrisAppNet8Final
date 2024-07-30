@@ -7,6 +7,9 @@ global using ShareLibrary.Interfaces.IEmployee;
 global using ShareLibrary.Models.AnnouncementM;
 global using ShareLibrary.Models.MasterDataM;
 global using ShareLibrary.Models.StaticDataM;
+global using ShareLibrary.Models.EmployeeM;
+global using ShareLibrary.Models.EmployeeM.EducationM;
+global using ShareLibrary.Models.UserM;
 using HrisAppNet8.Client.GlobalService;
 using HrisAppNet8.Components;
 using HrisAppNet8.Implementations.AnnouncementR;
@@ -75,6 +78,7 @@ builder.Services.AddScoped<IVendor, VendorRepo>();
 builder.Services.AddScoped<IAnnouncementM, AnnouncementRepo>();
 
 builder.Services.AddScoped<IEmployeeM, EmployeeRepo>();
+builder.Services.AddScoped<IEmployeeEduc, EmployeeEducRepo>();
 
 builder.Services.AddScoped<IStaticData, StaticDataRepo>();
 

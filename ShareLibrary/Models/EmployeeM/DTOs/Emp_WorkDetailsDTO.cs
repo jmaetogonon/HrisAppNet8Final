@@ -9,6 +9,7 @@ namespace ShareLibrary.Models.EmployeeM.DTOs
     {
         [Required(ErrorMessage = "Please fill out this field.")]
         public string EmployeeNo { get; set; } = string.Empty;
+
         public string BiometricID { get; set; } = string.Empty;
 
         [Required(ErrorMessage = "Please fill out this field.")]
@@ -36,13 +37,11 @@ namespace ShareLibrary.Models.EmployeeM.DTOs
 
         public int SectionId { get; set; } //NOT FK
 
-        //public PositionT? Position { get; set; }
         [IsZeroValidation]
         public int PositionId { get; set; } //FK
 
         public StatusT? Status { get; set; }
 
-        [IsZeroValidation]
         public int StatusId { get; set; } = 1;//FK
 
         //prob
@@ -69,5 +68,25 @@ namespace ShareLibrary.Models.EmployeeM.DTOs
         public DateTime? ProjStartDate { get; set; }
 
         public DateTime? ProjEndDate { get; set; }
+
+        //COMPENSATION PACKAGE
+        [Required(ErrorMessage = "Please fill out this field.")]
+        public string Rate { get; set; } = string.Empty;
+
+        [Required(ErrorMessage = "Please fill out this field.")]
+        public DateTime RateEffectivityDate { get; set; } = DateTime.Now;
+
+        public RateTypeT? RateType { get; set; }
+
+        [IsZeroValidation]
+        public int RateTypeId { get; set; }
+
+        public CashBondT? CashBond { get; set; }
+
+        [IsZeroValidation]
+        public int CashBondId { get; set; }
+
+        public string MealAllowance { get; set; } = string.Empty;
+        public string BankAcc { get; set; } = string.Empty;
     }
 }

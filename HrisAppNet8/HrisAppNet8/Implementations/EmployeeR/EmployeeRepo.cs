@@ -1,6 +1,4 @@
 ﻿using Microsoft.AspNetCore.Components.Authorization;
-using ShareLibrary.Interfaces.IEmployee;
-using ShareLibrary.Models.EmployeeM;
 
 namespace HrisAppNet8.Implementations.EmployeeR
 {
@@ -12,10 +10,12 @@ namespace HrisAppNet8.Implementations.EmployeeR
 
         #region EMPLOYEE
 
-        public async Task CreateObj(EmployeeT model)
+        public async Task<string> CreateObj(EmployeeT model)
         {
             context.EmployeeT.Add(model);
             await context.SaveChangesAsync();
+
+            return model.Verify_Id;
         }
 
         public async Task<EmployeeT> DeleteObj(int id)
@@ -56,6 +56,23 @@ namespace HrisAppNet8.Implementations.EmployeeR
             return obj;
         }
 
+        public async Task<EmployeeT> GetSingleObjByVerify(string verid)
+        {
+            var obj = await context.EmployeeT
+                .Include(em => em.Status)
+                .Include(em => em.EmploymentStatus)
+                .Include(em => em.EmerRelationship)
+                .Include(em => em.Gender)
+                .Include(em => em.CivilStatus)
+                .Include(em => em.Division)
+                .Include(em => em.Department)
+                .Include(em => em.Area)
+                .FirstOrDefaultAsync(x => x.Verify_Id == verid);
+            if (obj is null) return null!;
+
+            return obj;
+        }
+
         public async Task<EmployeeT> UpdateObj(EmployeeT model)
         {
             var obj = await context.EmployeeT.FirstOrDefaultAsync(x => x.Id == model.Id);
@@ -67,10 +84,546 @@ namespace HrisAppNet8.Implementations.EmployeeR
             var returnobj = await context.EmployeeT.FirstOrDefaultAsync(x => x.Id == model.Id);
             return returnobj!;
         }
-        #endregion
 
+        #endregion EMPLOYEE
+
+        //====================================================================================================================================================================
+
+        #region ADDRESS
+
+        public async Task CreateAddress(Emp_AddressT model)
+        {
+            context.Emp_AddressT.Add(model);
+            await context.SaveChangesAsync();
+        }
+
+        public async Task<Emp_AddressT> DeleteAddress(int id)
+        {
+            var obj = await context.Emp_AddressT.FirstOrDefaultAsync(x => x.Id == id);
+            if (obj is null) return null!;
+
+            context.Emp_AddressT.Remove(obj);
+            await context.SaveChangesAsync();
+            return obj;
+        }
+
+        public async Task<Emp_AddressT> GetAllAddressByEmp(string verid)
+        {
+            var obj = await context.Emp_AddressT.FirstOrDefaultAsync(x => x.Verify_Id == verid);
+            if (obj is null) return null!;
+            return obj;
+        }
+
+        public async Task<Emp_AddressT> GetSingleAddress(int id)
+        {
+            var obj = await context.Emp_AddressT.FirstOrDefaultAsync(x => x.Id == id);
+            if (obj is null) return null!;
+
+            return obj;
+        }
+
+        public async Task<Emp_AddressT> UpdateAddress(Emp_AddressT model)
+        {
+            var obj = await context.Emp_AddressT.FirstOrDefaultAsync(x => x.Id == model.Id);
+            if (obj is null) return null!;
+
+            obj.CurrentAdd = model.CurrentAdd;
+            obj.CurrentCity = model.CurrentCity;
+            obj.CurrentProvince = model.CurrentProvince;
+            obj.CurrentZipCode = model.CurrentZipCode;
+            obj.PermanentCountry = model.PermanentCountry;
+            obj.PermanentAdd = model.PermanentAdd;
+            obj.PermanentCity = model.PermanentCity;
+            obj.PermanentProvince = model.PermanentProvince;
+            obj.PermanentZipCode = model.PermanentZipCode;
+            obj.CurrentCountry = model.CurrentCountry;
+
+            await context.SaveChangesAsync();
+            var returnobj = await context.Emp_AddressT.FirstOrDefaultAsync(x => x.Id == model.Id);
+            return returnobj!;
+        }
+
+        #endregion ADDRESS
+
+        //====================================================================================================================================================================
+
+        #region EMPLOYMENT DATE
+
+        public async Task CreateEmploymentDate(Emp_EmploymentDateT model)
+        {
+            context.Emp_EmploymentDateT.Add(model);
+            await context.SaveChangesAsync();
+        }
+
+        public async Task<Emp_EmploymentDateT> DeleteEmploymentDate(int id)
+        {
+            var obj = await context.Emp_EmploymentDateT.FirstOrDefaultAsync(x => x.Id == id);
+            if (obj is null) return null!;
+
+            context.Emp_EmploymentDateT.Remove(obj);
+            await context.SaveChangesAsync();
+            return obj;
+        }
+
+        public async Task<Emp_EmploymentDateT> GetAllEmploymentDateByEmp(string verid)
+        {
+            var obj = await context.Emp_EmploymentDateT.FirstOrDefaultAsync(x => x.Verify_Id == verid);
+            if (obj is null) return null!;
+            return obj;
+        }
+
+        public async Task<Emp_EmploymentDateT> GetSingleEmploymentDate(int id)
+        {
+            var obj = await context.Emp_EmploymentDateT.FirstOrDefaultAsync(x => x.Id == id);
+            if (obj is null) return null!;
+
+            return obj;
+        }
+
+        public async Task<Emp_EmploymentDateT> UpdateEmploymentDate(Emp_EmploymentDateT model)
+        {
+            var obj = await context.Emp_EmploymentDateT.FirstOrDefaultAsync(x => x.Id == model.Id);
+            if (obj is null) return null!;
+
+            obj.EmpmentStatusId = model.EmpmentStatusId;
+            obj.ProbationStartDate = model.ProbationStartDate;
+            obj.ProbationEndDate = model.ProbationEndDate;
+            obj.CasualStartDate = model.CasualStartDate;
+            obj.CasualEndDate = model.CasualEndDate;
+            obj.RegularizationDate = model.RegularizationDate;
+            obj.ResignationDate = model.ResignationDate;
+            obj.FixedStartDate = model.FixedStartDate;
+            obj.FixedEndDate = model.FixedEndDate;
+            obj.ProjStartDate = model.ProjStartDate;
+            obj.ProjEndDate = model.ProjEndDate;
+
+            await context.SaveChangesAsync();
+            var returnobj = await context.Emp_EmploymentDateT.FirstOrDefaultAsync(x => x.Id == model.Id);
+            return returnobj!;
+        }
+
+        #endregion EMPLOYMENT DATE
+
+        //====================================================================================================================================================================
+
+        #region PAYROLL
+
+        public async Task CreatePayroll(Emp_PayrollT model)
+        {
+            context.Emp_PayrollT.Add(model);
+            await context.SaveChangesAsync();
+        }
+
+        public async Task<Emp_PayrollT> DeletePayroll(int id)
+        {
+            var obj = await context.Emp_PayrollT.FirstOrDefaultAsync(x => x.Id == id);
+            if (obj is null) return null!;
+
+            context.Emp_PayrollT.Remove(obj);
+            await context.SaveChangesAsync();
+            return obj;
+        }
+
+        public async Task<Emp_PayrollT> GetAllPayrollByEmp(string verid)
+        {
+            var obj = await context.Emp_PayrollT.FirstOrDefaultAsync(x => x.Verify_Id == verid);
+            if (obj is null) return null!;
+            return obj;
+        }
+
+        public async Task<Emp_PayrollT> GetSinglePayroll(int id)
+        {
+            var obj = await context.Emp_PayrollT.FirstOrDefaultAsync(x => x.Id == id);
+            if (obj is null) return null!;
+
+            return obj;
+        }
+
+        public async Task<Emp_PayrollT> UpdatePayroll(Emp_PayrollT model)
+        {
+            var obj = await context.Emp_PayrollT.FirstOrDefaultAsync(x => x.Id == model.Id);
+            if (obj is null) return null!;
+
+            obj.Rate = model.Rate;
+            obj.RateTypeId = model.RateTypeId;
+            obj.CashbondId = model.CashbondId;
+            obj.MealAllowance = model.MealAllowance;
+            obj.BiometricID = model.BiometricID;
+            obj.BankAcc = model.BankAcc;
+            obj.TINNum = model.TINNum;
+            obj.SSSNum = model.SSSNum;
+            obj.PhilHealthNum = model.PhilHealthNum;
+            obj.HDMFNum = model.HDMFNum;
+
+            await context.SaveChangesAsync();
+            var returnobj = await context.Emp_PayrollT.FirstOrDefaultAsync(x => x.Id == model.Id);
+            return returnobj!;
+        }
+
+        #endregion PAYROLL
+
+        //====================================================================================================================================================================
+
+        #region RATE HISTORY
+
+        public async Task CreateRateHistory(Emp_RateHistoryT model)
+        {
+            context.Emp_RateHistoryT.Add(model);
+            await context.SaveChangesAsync();
+        }
+
+        public async Task<Emp_RateHistoryT> DeleteRateHistory(int id)
+        {
+            var obj = await context.Emp_RateHistoryT.FirstOrDefaultAsync(x => x.Id == id);
+            if (obj is null) return null!;
+
+            context.Emp_RateHistoryT.Remove(obj);
+            await context.SaveChangesAsync();
+            return obj;
+        }
+
+        public async Task<Emp_RateHistoryT> GetAllRateHistoryByEmp(int id)
+        {
+            var obj = await context.Emp_RateHistoryT.FirstOrDefaultAsync(x => x.EmployeeId == id);
+            if (obj is null) return null!;
+            return obj;
+        }
+
+        public async Task<Emp_RateHistoryT> GetSingleRateHistory(int id)
+        {
+            var obj = await context.Emp_RateHistoryT.FirstOrDefaultAsync(x => x.Id == id);
+            if (obj is null) return null!;
+
+            return obj;
+        }
+
+        public async Task<Emp_RateHistoryT> UpdateRateHistory(Emp_RateHistoryT model)
+        {
+            var obj = await context.Emp_RateHistoryT.FirstOrDefaultAsync(x => x.Id == model.Id);
+            if (obj is null) return null!;
+
+            obj.DateModified = model.DateModified;
+            obj.DateEnded = model.DateEnded;
+
+            await context.SaveChangesAsync();
+            var returnobj = await context.Emp_RateHistoryT.FirstOrDefaultAsync(x => x.Id == model.Id);
+            return returnobj!;
+        }
+
+        #endregion RATE HISTORY
+
+        //====================================================================================================================================================================
+
+        #region POS HISTORY
+
+        public async Task CreatePosHistory(Emp_PosHistoryT model)
+        {
+            context.Emp_PosHistoryT.Add(model);
+            await context.SaveChangesAsync();
+        }
+
+        public async Task<Emp_PosHistoryT> DeletePosHistory(int id)
+        {
+            var obj = await context.Emp_PosHistoryT.FirstOrDefaultAsync(x => x.Id == id);
+            if (obj is null) return null!;
+
+            context.Emp_PosHistoryT.Remove(obj);
+            await context.SaveChangesAsync();
+            return obj;
+        }
+
+        public async Task<Emp_PosHistoryT> GetAllPosHistoryByEmp(string verid)
+        {
+            var obj = await context.Emp_PosHistoryT.FirstOrDefaultAsync(x => x.Verify_Id == verid);
+            if (obj is null) return null!;
+            return obj;
+        }
+
+        public async Task<Emp_PosHistoryT> GetSinglePosHistory(int id)
+        {
+            var obj = await context.Emp_PosHistoryT.FirstOrDefaultAsync(x => x.Id == id);
+            if (obj is null) return null!;
+
+            return obj;
+        }
+
+        public async Task<Emp_PosHistoryT> UpdatePosHistory(Emp_PosHistoryT model)
+        {
+            var obj = await context.Emp_PosHistoryT.FirstOrDefaultAsync(x => x.Id == model.Id);
+            if (obj is null) return null!;
+
+            obj.DateModified = model.DateModified;
+            obj.DateEnded = model.DateEnded;
+
+            await context.SaveChangesAsync();
+            var returnobj = await context.Emp_PosHistoryT.FirstOrDefaultAsync(x => x.Id == model.Id);
+            return returnobj!;
+        }
+
+        #endregion POS HISTORY
+
+        //====================================================================================================================================================================
+
+        #region FOR EVAL
+
+        public async Task CreateForEval(Emp_EvaluationT model)
+        {
+            context.Emp_EvaluationT.Add(model);
+            await context.SaveChangesAsync();
+        }
+
+        public async Task<Emp_EvaluationT> DeleteForEval(int id)
+        {
+            var obj = await context.Emp_EvaluationT.FirstOrDefaultAsync(x => x.Id == id);
+            if (obj is null) return null!;
+
+            context.Emp_EvaluationT.Remove(obj);
+            await context.SaveChangesAsync();
+            return obj;
+        }
+
+        public async Task<List<Emp_EvaluationT>> GetAllForEval() => await context.Emp_EvaluationT.ToListAsync();
+
+        public async Task<Emp_EvaluationT> GetSingleForEval(int id)
+        {
+            var obj = await context.Emp_EvaluationT.FirstOrDefaultAsync(x => x.Id == id);
+            if (obj is null) return null!;
+
+            return obj;
+        }
+
+        public async Task<Emp_EvaluationT> UpdateForEval(Emp_EvaluationT model)
+        {
+            var obj = await context.Emp_EvaluationT.FirstOrDefaultAsync(x => x.Id == model.Id);
+            if (obj is null) return null!;
+
+            obj.Eval1Status = model.Eval1Status;
+            obj.Eval2Status = model.Eval2Status;
+            obj.Eval3Status = model.Eval3Status;
+            obj.Eval5Status = model.Eval5Status;
+
+            if (obj.Eval5Status == "Done")
+            {
+                obj.EvalStatus = "Done";
+            }
+            else
+            {
+                obj.EvalStatus = "Pending";
+            }
+
+            await context.SaveChangesAsync();
+            var returnobj = await context.Emp_EvaluationT.FirstOrDefaultAsync(x => x.Id == model.Id);
+            return returnobj!;
+        }
+
+        public async Task<Emp_EvaluationT> GenerateStatus(string verifyId, DateTime datehired, string _evalStatus)
+        {
+            await Task.Delay(1);
+            int calculateMonth = 0;
+            int totalMonth = 12;
+
+            DateTime todayDate = DateTime.Now;
+            calculateMonth = todayDate.Month - datehired.Month;
+
+            if (calculateMonth < 0)
+            {
+                calculateMonth += totalMonth;
+            }
+            else if (calculateMonth > 0)
+            {
+                Console.WriteLine("calmonth " + calculateMonth);
+            }
+
+            switch (calculateMonth)
+            {
+                case 0:
+                    if (datehired.Year < DateTime.Now.Year - 1)
+                    {
+                        Emp_EvaluationT case0eval = new()
+                        {
+                            Verify_Id = verifyId,
+                            Eval1Status = "Done",
+                            Eval2Status = "Done",
+                            Eval3Status = "Done",
+                            Eval5Status = "Done",
+                            EvalStatus = "Done",
+                            DateHired = datehired,
+                            DateEvaluate = todayDate,
+                            TimesEvaluate = +1
+                        };
+                        return case0eval;
+                    }
+                    else
+                    {
+                        Emp_EvaluationT case0eval = new()
+                        {
+                            Verify_Id = verifyId,
+                            Eval1Status = "Pending",
+                            Eval2Status = "Pending",
+                            Eval3Status = "Pending",
+                            Eval5Status = "Pending",
+                            EvalStatus = "Pending",
+                            DateHired = datehired,
+                            DateEvaluate = todayDate,
+                            TimesEvaluate = +1
+                        };
+                        return case0eval;
+                    }
+                case 1:
+                    if (datehired.Year < DateTime.Now.Year - 1)
+                    {
+                        Emp_EvaluationT case1eval = new()
+                        {
+                            Verify_Id = verifyId,
+                            Eval1Status = "Done",
+                            Eval2Status = "Done",
+                            Eval3Status = "Done",
+                            Eval5Status = "Done",
+                            EvalStatus = "Done",
+                            DateHired = datehired,
+                            DateEvaluate = todayDate,
+                            TimesEvaluate = +1
+                        };
+                        return case1eval;
+                    }
+                    else
+                    {
+                        Emp_EvaluationT case1eval = new()
+                        {
+                            Verify_Id = verifyId,
+                            Eval1Status = _evalStatus,
+                            Eval2Status = "Pending",
+                            Eval3Status = "Pending",
+                            Eval5Status = "Pending",
+                            EvalStatus = "Pending",
+                            DateHired = datehired,
+                            DateEvaluate = todayDate,
+                            TimesEvaluate = +1
+                        };
+                        return case1eval;
+                    }
+                case 2:
+                    if (datehired.Year < DateTime.Now.Year - 1)
+                    {
+                        Emp_EvaluationT case2eval = new()
+                        {
+                            Verify_Id = verifyId,
+                            Eval1Status = "Done",
+                            Eval2Status = "Done",
+                            Eval3Status = "Done",
+                            Eval5Status = "Done",
+                            EvalStatus = "Done",
+                            DateHired = datehired,
+                            DateEvaluate = todayDate,
+                            TimesEvaluate = +1
+                        };
+                        return case2eval;
+                    }
+                    else
+                    {
+                        Emp_EvaluationT case2eval = new()
+                        {
+                            Verify_Id = verifyId,
+                            Eval1Status = "Done",
+                            Eval2Status = _evalStatus,
+                            Eval3Status = "Pending",
+                            Eval5Status = "Pending",
+                            EvalStatus = "Pending",
+                            DateHired = datehired,
+                            DateEvaluate = todayDate,
+                            TimesEvaluate = +1
+                        };
+                        return case2eval;
+                    }
+                case 3:
+                    if (datehired.Year < DateTime.Now.Year - 1)
+                    {
+                        Emp_EvaluationT case3eval = new()
+                        {
+                            Verify_Id = verifyId,
+                            Eval1Status = "Done",
+                            Eval2Status = "Done",
+                            Eval3Status = "Done",
+                            Eval5Status = "Done",
+                            EvalStatus = "Done",
+                            DateHired = datehired,
+                            DateEvaluate = todayDate,
+                            TimesEvaluate = +1
+                        };
+                        return case3eval;
+                    }
+                    else
+                    {
+                        Emp_EvaluationT case3eval = new()
+                        {
+                            Verify_Id = verifyId,
+                            Eval1Status = "Done",
+                            Eval2Status = "Done",
+                            Eval3Status = _evalStatus,
+                            Eval5Status = "Pending",
+                            EvalStatus = "Pending",
+                            DateHired = datehired,
+                            DateEvaluate = todayDate,
+                            TimesEvaluate = +1
+                        };
+                        return case3eval;
+                    }
+                case 5:
+                    if (datehired.Year < DateTime.Now.Year - 1)
+                    {
+                        Emp_EvaluationT case5eval = new()
+                        {
+                            Verify_Id = verifyId,
+                            Eval1Status = "Done",
+                            Eval2Status = "Done",
+                            Eval3Status = "Done",
+                            Eval5Status = "Done",
+                            EvalStatus = "Done",
+                            DateHired = datehired,
+                            DateEvaluate = todayDate,
+                            TimesEvaluate = +1
+                        };
+                        return case5eval;
+                    }
+                    else
+                    {
+                        Emp_EvaluationT case5eval = new()
+                        {
+                            Verify_Id = verifyId,
+                            Eval1Status = "Done",
+                            Eval2Status = "Done",
+                            Eval3Status = "Done",
+                            Eval5Status = _evalStatus,
+                            EvalStatus = "Done",
+                            DateHired = datehired,
+                            DateEvaluate = todayDate,
+                            TimesEvaluate = +1
+                        };
+                        return case5eval;
+                    }
+                default:
+                    Emp_EvaluationT defaulteval = new()
+                    {
+                        Verify_Id = verifyId,
+                        Eval1Status = "Done",
+                        Eval2Status = "Done",
+                        Eval3Status = "Done",
+                        Eval5Status = "Done",
+                        EvalStatus = "Done",
+                        DateHired = datehired,
+                        DateEvaluate = todayDate,
+                        TimesEvaluate = +1
+                    };
+                    return defaulteval;
+            }
+        }
+
+        #endregion FOR EVAL
+
+        //====================================================================================================================================================================
 
         #region IMAGE
+
         public async Task<byte[]> GetImageByte(string verCode, int gender)
         {
             string _nullfilename = "avatarorimage.jpg";
@@ -108,11 +661,87 @@ namespace HrisAppNet8.Implementations.EmployeeR
             return _memory.ToArray();
         }
 
-        #endregion
+        public async Task<string> CreateEmpImage(EmpPictureT model)
+        {
+            if (model is null) return "NoObject";
 
+            var filePath = Path.Combine(_evs.ContentRootPath, "EmployeeImages", model.Verify_Id + "_" + model.LastName);
+            if (!Directory.Exists(filePath))
+                Directory.CreateDirectory(filePath);
+
+            using (var memoryStream = new MemoryStream())
+            {
+                //await model.Att_ImgData.CopyToAsync(memoryStream);
+                System.IO.File.WriteAllBytes(Path.Combine(filePath, model.Img_Filename), model.Img_Data!);
+            }
+
+            EmpPictureT _Model = new()
+            {
+                EmployeeNo = model.EmployeeNo,
+                Img_Filename = model.Img_Filename,
+                Img_Contenttype = model.Img_Contenttype,
+                Img_URL = filePath,
+                DivisionId = model.DivisionId,
+                LastName = model.LastName,
+                DepartmentId = model.DepartmentId,
+                Img_Data = null,
+                Img_Date = DateTime.Now.Date,
+                Verify_Id = model.Verify_Id,
+            };
+
+            context.EmpPictureT.Add(_Model);
+            await context.SaveChangesAsync();
+
+            return "Success";
+        }
+
+        #endregion IMAGE
+
+        //====================================================================================================================================================================
+
+        #region EMP PDFS
+        public async Task<string> CreateEmpDocument(DocumentT model)
+        {
+            if (model is null) return "NoObject";
+
+            var filePath = Path.Combine(_evs.ContentRootPath, "EmployeeImages", model.Verify_Id + "_" + model.LastName);
+            if (!Directory.Exists(filePath))
+                Directory.CreateDirectory(filePath);
+
+            using (var memoryStream = new MemoryStream())
+            {
+                //await model.Att_ImgData.CopyToAsync(memoryStream);
+                System.IO.File.WriteAllBytes(Path.Combine(filePath, model.Img_Filename), model.Img_Data!);
+            }
+
+            DocumentT _Model = new()
+            {
+                EmployeeNo = model.EmployeeNo,
+                Img_Filename = model.Img_Filename,
+                Img_Contenttype = model.Img_Contenttype,
+                Img_URL = filePath,
+                DivisionId = model.DivisionId,
+                LastName = model.LastName,
+                DepartmentId = model.DepartmentId,
+                Img_Data = null,
+                Img_Date = DateTime.Now.Date,
+                Verify_Id = model.Verify_Id,
+            };
+
+            context.DocumentT.Add(_Model);
+            await context.SaveChangesAsync();
+
+            return "Success";
+        }
+
+
+        #endregion
+        //====================================================================================================================================================================
 
         #region EMP POS HISTORY
+
         public async Task<List<Emp_PosHistoryT>> GetEmpPosHistoryDateEndedIsNotNullByPosCode(string poscode) => await context.Emp_PosHistoryT.Where(x => x.newPositionCode == poscode && x.DateEnded != null).ToListAsync();
-        #endregion
+
+        #endregion EMP POS HISTORY
     }
 }

@@ -1,9 +1,4 @@
-﻿using ShareLibrary.Models.AnnouncementM;
-using ShareLibrary.Models.EmployeeM;
-using ShareLibrary.Models.StaticDataM;
-using ShareLibrary.Models.UserM;
-
-namespace HrisAppNet8.Data
+﻿namespace HrisAppNet8.Data
 {
     public class DataContext(DbContextOptions<DataContext> options) : DbContext(options)
     {
@@ -29,16 +24,35 @@ namespace HrisAppNet8.Data
 
         //EMPLOYEE
         public DbSet<EmployeeT> EmployeeT { get; set; }
-        public DbSet<Emp_PayrollT> Emp_PayrollT { get; set; }
-        public DbSet<Emp_AddressT> Emp_AddressT { get; set; }
 
+        public DbSet<Emp_AddressT> Emp_AddressT { get; set; }
+        public DbSet<Emp_EmploymentDateT> Emp_EmploymentDateT { get; set; }
+        public DbSet<Emp_PayrollT> Emp_PayrollT { get; set; }
         public DbSet<EmpPictureT> EmpPictureT { get; set; }
+        public DbSet<DocumentT> DocumentT { get; set; }
         public DbSet<Emp_PosHistoryT> Emp_PosHistoryT { get; set; }
+        public DbSet<Emp_RateHistoryT> Emp_RateHistoryT { get; set; }
+        public DbSet<Emp_EvaluationT> Emp_EvaluationT { get; set; }
+
+        //EMPLOYEE - EDUCATIOn
+        public DbSet<Emp_CollegeT> Emp_CollegeT { get; set; }
+
+        public DbSet<Emp_DoctorateT> Emp_DoctorateT { get; set; }
+        public DbSet<Emp_MasteralT> Emp_MasteralT { get; set; }
+        public DbSet<Emp_OtherEducT> Emp_OtherEducT { get; set; }
+        public DbSet<Emp_PrimaryT> Emp_PrimaryT { get; set; }
+        public DbSet<Emp_SecondaryT> Emp_SecondaryT { get; set; }
+        public DbSet<Emp_SeniorHST> Emp_SeniorHST { get; set; }
+        public DbSet<Emp_UndergraduateT> Emp_UndergraduateT { get; set; }
+        public DbSet<Emp_LicenseT> Emp_LicenseT { get; set; }
+        public DbSet<Emp_TrainingT> Emp_TrainingT { get; set; }
+        public DbSet<Emp_ProfBackgroundT> Emp_ProfBackgroundT { get; set; }
 
         //STATIC DATA
         public DbSet<CivilStatusT> CivilStatusT { get; set; }
+
         public DbSet<InactiveStatusT> InactiveStatusT { get; set; }
-        public DbSet<CashBondT> CashBondT{ get; set; }
+        public DbSet<CashBondT> CashBondT { get; set; }
         public DbSet<RateTypeT> RateTypeT { get; set; }
         public DbSet<RestDayT> RestDayT { get; set; }
         public DbSet<EmerRelationshipT> EmerRelationshipT { get; set; }

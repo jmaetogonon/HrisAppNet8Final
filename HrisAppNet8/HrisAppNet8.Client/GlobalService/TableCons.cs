@@ -14,6 +14,8 @@ namespace HrisAppNet8.Client.GlobalService
         public List<UOMT> UOM { get; set; } = [];
         public List<EmerRelationshipT> EMERRELATIONSHIPS { get; set; } = [];
         public List<EmploymentStatusT> EMPLOYMENTSTATUS { get; set; } = [];
+        public List<RateTypeT> RATETYPES { get; set; } = [];
+        public List<CashBondT> CASHBONDS { get; set; } = [];
 
         //MASTER DATA
         public List<AreaT> AREAS { get; set; } = [];

@@ -15,7 +15,7 @@
                                 <img src="@ImgBase64" alt="dp" style="width: 100%;object-fit: fill;" />
                             </div>
                             <div style="display: flex;justify-content: center;margin-top: 8px;border-radius: 16px;">
-                                <FluentInputFile @ref="@myImgUploader" OnInputFileChange="@uploadImage" AnchorId="MyUploadStream" DragDropZoneVisible="false" Mode="InputFileMode.Stream" Multiple="false" Accept=".png, .jpg, .jpg" />
+                                <FluentInputFile @ref="@myImgUploader" OnInputFileChange="@UploadImage" AnchorId="MyUploadStream" DragDropZoneVisible="false" Mode="InputFileMode.Stream" Multiple="false" Accept="image/*" />
 
                                 <button id="MyUploadStream" class="btn btn-upload-img">Upload Image</button>
                             </div>
@@ -317,7 +317,7 @@
                     </div>
                 </FluentWizardStep>
                 <FluentWizardStep Label="Work Data">
-                    <EditForm Model="@_personalDetailsDTO" FormName="personal_details" OnValidSubmit="SubmitPersonalDetails">
+                    <EditForm Model="@_workInfoDTO" FormName="personal_details" OnValidSubmit="SubmitWorkData">
                         <DataAnnotationsValidator />
                         <div class="span-title">Work Information</div>
                         <div style="padding-left: 8px;">
@@ -627,17 +627,690 @@
                                     }
                                 }
                             </div>
+
+                            <div class="d-flex justify-content-center" style="margin: 24px 0px;">
+                                <hr class="hr-rounded">
+                            </div>
+
+                            <div class="span-title">Compensation Package</div>
+                            <div style="padding-left: 8px;">
+                                <div class="row">
+                                    <div class="col-sm-12 col-md-4">
+                                        <div class="form-group mb-3">
+                                            <label class="form-label">Rate</label>
+                                            <InputText @bind-Value="_workInfoDTO.Rate" class="form-control" />
+                                            <ValidationMessage For="()=>_workInfoDTO.Rate" />
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-12 col-md-4">
+                                        <div class="form-group mb-3">
+                                            <label class="form-label">Rate Effectivity Date (mm/dd/yyyy)</label>
+                                            <InputDate @bind-Value="_workInfoDTO.RateEffectivityDate" class="form-control" />
+                                            <ValidationMessage For="()=>_workInfoDTO.RateEffectivityDate" />
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-12 col-md-4">
+                                        <div class="form-group mb-3">
+                                            <label class="form-label">Rate Type</label>
+                                            <InputSelect @bind-Value="_workInfoDTO.RateTypeId" class="form-select">
+                                                @foreach (var item in TblCons.RATETYPES)
+                                                {
+                                                    <option value="@item.Id">@item.Name</option>
+                                                }
+                                            </InputSelect>
+                                            <ValidationMessage For="()=>_workInfoDTO.RateTypeId" />
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-sm-12 col-md-4">
+                                        <div class="form-group mb-3">
+                                            <label class="form-label">Cash-Bond</label>
+                                            <InputSelect @bind-Value="_workInfoDTO.CashBondId" class="form-select">
+                                                @foreach (var item in TblCons.CASHBONDS)
+                                                {
+                                                    <option value="@item.Id">@item.Name</option>
+                                                }
+                                            </InputSelect>
+                                            <ValidationMessage For="()=>_workInfoDTO.CashBondId" />
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-12 col-md-4">
+                                        <div class="form-group mb-3">
+                                            <label class="form-label">Meal Allowance</label>
+                                            <InputText @bind-Value="_workInfoDTO.MealAllowance" class="form-control" />
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-12 col-md-4">
+                                        <div class="form-group mb-3">
+                                            <label class="form-label">Bank Account</label>
+                                            <InputText @bind-Value="_workInfoDTO.BankAcc" class="form-control" />
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="d-flex justify-content-end gap-3" style="margin-top: 16px;">
+                            <button type="button" class="btn btn-back-step" @onclick="@(() => MyWizard.GoToStepAsync(WizardIndex - 1))"><i class="bi bi-chevron-left"></i>Back</button>
+                            <button type="submit" class="btn btn-next-step">Next<i class="bi bi-chevron-right"></i></button>
                         </div>
                     </EditForm>
                 </FluentWizardStep>
                 <FluentWizardStep Label="Education">
+                    <div>
+                        @* PRIMARY *@
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <div class="span-title" style="margin-bottom: 0px;">Primary</div>
+                            <div class="d-flex gap-2">
+                                <button type="button" class="btn btn-subtract-educ" @onclick="(() => RemoveNewEduc(1))"><i class="bi bi-dash"></i></button>
+                                <button type="button" class="btn btn-add-educ" @onclick="(() => AddNewEduc(1))"><i class="bi bi-plus"></i></button>
+                            </div>
+                        </div>
+                        <div style="padding-left: 8px;">
+                            @foreach (var item in listOfPrimary)
+                            {
+                                <div class="divSchool">
+                                    <div class="row">
+                                        <div class="col-sm-12 col-md-6">
+                                            <div class="form-group mb-2">
+                                                <label class="form-label">Name of School</label>
+                                                <InputText @bind-Value="@item.PriSchoolName" class="form-control" />
+                                            </div>
+                                        </div>
+                                        <div class="col-sm-12 col-md-6">
+                                            <div class="form-group mb-2">
+                                                <label class="form-label">School Location</label>
+                                                <InputText @bind-Value="@item.PriSchoolLoc" class="form-control" />
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="row">
+                                        <div class="col-sm-12 col-md-6">
+                                            <div class="form-group mb-2">
+                                                <label class="form-label">Award</label>
+                                                <InputText @bind-Value="@item.PriAward" class="form-control" />
+                                            </div>
+                                        </div>
+                                        <div class="col-sm-12 col-md-6">
+                                            <div class="form-group mb-2">
+                                                <label class="form-label">School Year</label>
+                                                <InputText @bind-Value="@item.PriSchoolYear" class="form-control" />
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                    <div style="margin-top: 24px;">
+                        @* SECONDARY *@
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <div class="span-title" style="margin-bottom: 0px;">Secondary</div>
+                            <div class="d-flex gap-2">
+                                <button type="button" class="btn btn-subtract-educ" @onclick="(() => RemoveNewEduc(2))"><i class="bi bi-dash"></i></button>
+                                <button type="button" class="btn btn-add-educ" @onclick="(() => AddNewEduc(2))"><i class="bi bi-plus"></i></button>
+                            </div>
+                        </div>
+                        <div style="padding-left: 8px;">
+                            @foreach (var item in listOfSecondary)
+                            {
+                                <div class="divSchool">
+                                    <div class="row">
+                                        <div class="col-sm-12 col-md-6">
+                                            <div class="form-group mb-2">
+                                                <label class="form-label">Name of School</label>
+                                                <InputText @bind-Value="@item.SecSchoolName" class="form-control" />
+                                            </div>
+                                        </div>
+                                        <div class="col-sm-12 col-md-6">
+                                            <div class="form-group mb-2">
+                                                <label class="form-label">School Location</label>
+                                                <InputText @bind-Value="@item.SecSchoolLoc" class="form-control" />
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="row">
+                                        <div class="col-sm-12 col-md-6">
+                                            <div class="form-group mb-2">
+                                                <label class="form-label">Award</label>
+                                                <InputText @bind-Value="@item.SecAward" class="form-control" />
+                                            </div>
+                                        </div>
+                                        <div class="col-sm-12 col-md-6">
+                                            <div class="form-group mb-2">
+                                                <label class="form-label">School Year</label>
+                                                <InputText @bind-Value="@item.SecSchoolYear" class="form-control" />
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                    <div style="margin-top: 24px;">
+                        @* SHS *@
+                        <FluentCheckbox Class="cbeduc" Label="Senior High School" @bind-Value="@IsListaddshs" Style="margin-top: 4px;" />
+                        @if (IsListaddshs)
+                        {
+                            <div class="d-flex justify-content-end align-items-center mb-2">
+                                <div class="d-flex gap-2">
+                                    <button type="button" class="btn btn-subtract-educ" @onclick="(() => RemoveNewEduc(3))"><i class="bi bi-dash"></i></button>
+                                    <button type="button" class="btn btn-add-educ" @onclick="(() => AddNewEduc(3))"><i class="bi bi-plus"></i></button>
+                                </div>
+                            </div>
+                            <div style="padding-left: 8px;">
+                                @foreach (var item in listOfShs)
+                                {
+                                    <div class="divSchool">
+                                        <div class="row">
+                                            <div class="col-sm-12 col-md-6">
+                                                <div class="form-group mb-2">
+                                                    <label class="form-label">Name of School</label>
+                                                    <InputText @bind-Value="@item.ShsSchoolName" class="form-control" />
+                                                </div>
+                                            </div>
+                                            <div class="col-sm-12 col-md-6">
+                                                <div class="form-group mb-2">
+                                                    <label class="form-label">School Location</label>
+                                                    <InputText @bind-Value="@item.ShsSchoolLoc" class="form-control" />
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="row">
+                                            <div class="col-sm-12 col-md-6">
+                                                <div class="form-group mb-2">
+                                                    <label class="form-label">Award</label>
+                                                    <InputText @bind-Value="@item.ShsAward" class="form-control" />
+                                                </div>
+                                            </div>
+                                            <div class="col-sm-12 col-md-6">
+                                                <div class="form-group mb-2">
+                                                    <label class="form-label">School Year</label>
+                                                    <InputText @bind-Value="@item.ShsSchoolYear" class="form-control" />
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                }
+                            </div>
+                        }
+                    </div>
+                    <div style="margin-top: 24px;">
+                        @* COLLEGE *@
+                        <FluentCheckbox Class="cbeduc" Label="College" @bind-Value="@IsListaddcoll" Style="margin-top: 4px;" />
+                        @if (IsListaddcoll)
+                        {
+                            <div class="d-flex justify-content-end align-items-center mb-2">
+                                <div class="d-flex gap-2">
+                                    <button type="button" class="btn btn-subtract-educ" @onclick="(() => RemoveNewEduc(4))"><i class="bi bi-dash"></i></button>
+                                    <button type="button" class="btn btn-add-educ" @onclick="(() => AddNewEduc(4))"><i class="bi bi-plus"></i></button>
+                                </div>
+                            </div>
+                            <div style="padding-left: 8px;">
+                                @foreach (var item in listOfCollege)
+                                {
+                                    <div class="divSchool">
+                                        <div class="row">
+                                            <div class="col-sm-12 col-md-6">
+                                                <div class="form-group mb-2">
+                                                    <label class="form-label">Name of School</label>
+                                                    <InputText @bind-Value="@item.CollSchoolName" class="form-control" />
+                                                </div>
+                                            </div>
+                                            <div class="col-sm-12 col-md-6">
+                                                <div class="form-group mb-2">
+                                                    <label class="form-label">School Location</label>
+                                                    <InputText @bind-Value="@item.CollSchoolLoc" class="form-control" />
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="row">
+                                            <div class="col-sm-12 col-md-4">
+                                                <div class="form-group mb-2">
+                                                    <label class="form-label">Award</label>
+                                                    <InputText @bind-Value="@item.CollAward" class="form-control" />
+                                                </div>
+                                            </div>
+                                            <div class="col-sm-12 col-md-4">
+                                                <div class="form-group mb-2">
+                                                    <label class="form-label">Course</label>
+                                                    <InputText @bind-Value="@item.CollCourse" class="form-control" />
+                                                </div>
+                                            </div>
+                                            <div class="col-sm-12 col-md-4">
+                                                <div class="form-group mb-2">
+                                                    <label class="form-label">School Year</label>
+                                                    <InputText @bind-Value="@item.CollSchoolYear" class="form-control" />
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                }
+                            </div>
+                        }
+                    </div>
+                    <div style="margin-top: 24px;">
+                        @* UNDERGRADUATE *@
+                        <FluentCheckbox Class="cbeduc" Label="Undergraduate" @bind-Value="@IsListaddUG" Style="margin-top: 4px;" />
+                        @if (IsListaddUG)
+                        {
+                            <div class="d-flex justify-content-end align-items-center mb-2">
+                                <div class="d-flex gap-2">
+                                    <button type="button" class="btn btn-subtract-educ" @onclick="(() => RemoveNewEduc(5))"><i class="bi bi-dash"></i></button>
+                                    <button type="button" class="btn btn-add-educ" @onclick="(() => AddNewEduc(5))"><i class="bi bi-plus"></i></button>
+                                </div>
+                            </div>
+                            <div style="padding-left: 8px;">
+                                @foreach (var item in listOfUG)
+                                {
+                                    <div class="divSchool">
+                                        <div class="row">
+                                            <div class="col-sm-12 col-md-6">
+                                                <div class="form-group mb-2">
+                                                    <label class="form-label">Name of School</label>
+                                                    <InputText @bind-Value="@item.UGSchoolName" class="form-control" />
+                                                </div>
+                                            </div>
+                                            <div class="col-sm-12 col-md-6">
+                                                <div class="form-group mb-2">
+                                                    <label class="form-label">School Location</label>
+                                                    <InputText @bind-Value="@item.UGSchoolLoc" class="form-control" />
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="row">
+                                            <div class="col-sm-12 col-md-4">
+                                                <div class="form-group mb-2">
+                                                    <label class="form-label">Award</label>
+                                                    <InputText @bind-Value="@item.UGAward" class="form-control" />
+                                                </div>
+                                            </div>
+                                            <div class="col-sm-12 col-md-4">
+                                                <div class="form-group mb-2">
+                                                    <label class="form-label">Course</label>
+                                                    <InputText @bind-Value="@item.UGCourse" class="form-control" />
+                                                </div>
+                                            </div>
+                                            <div class="col-sm-12 col-md-4">
+                                                <div class="form-group mb-2">
+                                                    <label class="form-label">School Year</label>
+                                                    <InputText @bind-Value="@item.UGSchoolYear" class="form-control" />
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                }
+                            </div>
+                        }
+                    </div>
+                    <div style="margin-top: 24px;">
+                        @* MASTERAL *@
+                        <FluentCheckbox Class="cbeduc" Label="Masteral" @bind-Value="@IsListaddmas" Style="margin-top: 4px;" />
+                        @if (IsListaddmas)
+                        {
+                            <div class="d-flex justify-content-end align-items-center mb-2">
+                                <div class="d-flex gap-2">
+                                    <button type="button" class="btn btn-subtract-educ" @onclick="(() => RemoveNewEduc(6))"><i class="bi bi-dash"></i></button>
+                                    <button type="button" class="btn btn-add-educ" @onclick="(() => AddNewEduc(6))"><i class="bi bi-plus"></i></button>
+                                </div>
+                            </div>
+                            <div style="padding-left: 8px;">
+                                @foreach (var item in listOfMasteral)
+                                {
+                                    <div class="divSchool">
+                                        <div class="row">
+                                            <div class="col-sm-12 col-md-6">
+                                                <div class="form-group mb-2">
+                                                    <label class="form-label">Name of School</label>
+                                                    <InputText @bind-Value="@item.MasSchoolName" class="form-control" />
+                                                </div>
+                                            </div>
+                                            <div class="col-sm-12 col-md-6">
+                                                <div class="form-group mb-2">
+                                                    <label class="form-label">School Location</label>
+                                                    <InputText @bind-Value="@item.MasSchoolLoc" class="form-control" />
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="row">
+                                            <div class="col-sm-12 col-md-4">
+                                                <div class="form-group mb-2">
+                                                    <label class="form-label">Award</label>
+                                                    <InputText @bind-Value="@item.MasAward" class="form-control" />
+                                                </div>
+                                            </div>
+                                            <div class="col-sm-12 col-md-4">
+                                                <div class="form-group mb-2">
+                                                    <label class="form-label">Course</label>
+                                                    <InputText @bind-Value="@item.MasCourse" class="form-control" />
+                                                </div>
+                                            </div>
+                                            <div class="col-sm-12 col-md-4">
+                                                <div class="form-group mb-2">
+                                                    <label class="form-label">School Year</label>
+                                                    <InputText @bind-Value="@item.MasSchoolYear" class="form-control" />
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                }
+                            </div>
+                        }
+                    </div>
+                    <div style="margin-top: 24px;">
+                        @* DOCTORATE *@
+                        <FluentCheckbox Class="cbeduc" Label="Doctorate" @bind-Value="@IsListadddoc" Style="margin-top: 4px;" />
+                        @if (IsListadddoc)
+                        {
+                            <div class="d-flex justify-content-end align-items-center mb-2">
+                                <div class="d-flex gap-2">
+                                    <button type="button" class="btn btn-subtract-educ" @onclick="(() => RemoveNewEduc(7))"><i class="bi bi-dash"></i></button>
+                                    <button type="button" class="btn btn-add-educ" @onclick="(() => AddNewEduc(7))"><i class="bi bi-plus"></i></button>
+                                </div>
+                            </div>
+                            <div style="padding-left: 8px;">
+                                @foreach (var item in listOfDoctorate)
+                                {
+                                    <div class="divSchool">
+                                        <div class="row">
+                                            <div class="col-sm-12 col-md-6">
+                                                <div class="form-group mb-2">
+                                                    <label class="form-label">Name of School</label>
+                                                    <InputText @bind-Value="@item.DocSchoolName" class="form-control" />
+                                                </div>
+                                            </div>
+                                            <div class="col-sm-12 col-md-6">
+                                                <div class="form-group mb-2">
+                                                    <label class="form-label">School Location</label>
+                                                    <InputText @bind-Value="@item.DocSchoolLoc" class="form-control" />
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="row">
+                                            <div class="col-sm-12 col-md-4">
+                                                <div class="form-group mb-2">
+                                                    <label class="form-label">Award</label>
+                                                    <InputText @bind-Value="@item.DocAward" class="form-control" />
+                                                </div>
+                                            </div>
+                                            <div class="col-sm-12 col-md-4">
+                                                <div class="form-group mb-2">
+                                                    <label class="form-label">Course</label>
+                                                    <InputText @bind-Value="@item.DocCourse" class="form-control" />
+                                                </div>
+                                            </div>
+                                            <div class="col-sm-12 col-md-4">
+                                                <div class="form-group mb-2">
+                                                    <label class="form-label">School Year</label>
+                                                    <InputText @bind-Value="@item.DocSchoolYear" class="form-control" />
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                }
+                            </div>
+                        }
+                    </div>
+                    <div style="margin-top: 24px;">
+                        @* OTHER *@
+                        <FluentCheckbox Class="cbeduc" Label="Other" @bind-Value="@IsListaddothers" Style="margin-top: 4px;" />
+                        @if (IsListaddothers)
+                        {
+                            <div class="d-flex justify-content-end align-items-center mb-2">
+                                <div class="d-flex gap-2">
+                                    <button type="button" class="btn btn-subtract-educ" @onclick="(() => RemoveNewEduc(8))"><i class="bi bi-dash"></i></button>
+                                    <button type="button" class="btn btn-add-educ" @onclick="(() => AddNewEduc(8))"><i class="bi bi-plus"></i></button>
+                                </div>
+                            </div>
+                            <div style="padding-left: 8px;">
+                                @foreach (var item in listOfOthers)
+                                {
+                                    <div class="divSchool">
+                                        <div class="row">
+                                            <div class="col-sm-12 col-md-4">
+                                                <div class="form-group mb-2">
+                                                    <label class="form-label">School Type</label>
+                                                    <InputText @bind-Value="@item.OthersSchoolType" class="form-control" />
+                                                </div>
+                                            </div>
+                                            <div class="col-sm-12 col-md-4">
+                                                <div class="form-group mb-2">
+                                                    <label class="form-label">Name of School</label>
+                                                    <InputText @bind-Value="@item.OthersSchoolName" class="form-control" />
+                                                </div>
+                                            </div>
+                                            <div class="col-sm-12 col-md-4">
+                                                <div class="form-group mb-2">
+                                                    <label class="form-label">School Location</label>
+                                                    <InputText @bind-Value="@item.OthersSchoolLoc" class="form-control" />
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="row">
+                                            <div class="col-sm-12 col-md-4">
+                                                <div class="form-group mb-2">
+                                                    <label class="form-label">Award</label>
+                                                    <InputText @bind-Value="@item.OthersAward" class="form-control" />
+                                                </div>
+                                            </div>
+                                            <div class="col-sm-12 col-md-4">
+                                                <div class="form-group mb-2">
+                                                    <label class="form-label">Course</label>
+                                                    <InputText @bind-Value="@item.OthersCourse" class="form-control" />
+                                                </div>
+                                            </div>
+                                            <div class="col-sm-12 col-md-4">
+                                                <div class="form-group mb-2">
+                                                    <label class="form-label">School Year</label>
+                                                    <InputText @bind-Value="@item.OthersSchoolYear" class="form-control" />
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                }
+                            </div>
+                        }
+                    </div>
 
+                    <div class="d-flex justify-content-end gap-3" style="margin-top: 16px;">
+                        <button type="button" class="btn btn-back-step" @onclick="@(() => MyWizard.GoToStepAsync(WizardIndex - 1))"><i class="bi bi-chevron-left"></i>Back</button>
+                        <button type="button" class="btn btn-next-step" @onclick="@(() => MyWizard.GoToStepAsync(WizardIndex + 1))">Next<i class="bi bi-chevron-right"></i></button>
+                    </div>
                 </FluentWizardStep>
                 <FluentWizardStep Label="Professional Background">
+                    <div>
+                        @* Professional Background *@
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <div class="span-title" style="margin-bottom: 0px;">Professional Background</div>
+                            <div class="d-flex gap-2">
+                                <button type="button" class="btn btn-subtract-educ" @onclick="(() => RemoveNewEduc(11))"><i class="bi bi-dash"></i></button>
+                                <button type="button" class="btn btn-add-educ" @onclick="(() => AddNewEduc(11))"><i class="bi bi-plus"></i></button>
+                            </div>
+                        </div>
+                        <div style="padding-left: 8px;">
+                            @foreach (var item in listofProfbg)
+                            {
+                                <div class="divSchool">
+                                    <div class="row">
+                                        <div class="col-sm-12 col-md-6">
+                                            <div class="form-group mb-2">
+                                                <label class="form-label">Date From(mm/dd/yy)</label>
+                                                <InputDate @bind-Value="@item.DateFrom" class="form-control" />
+                                            </div>
+                                        </div>
+                                        <div class="col-sm-12 col-md-6">
+                                            <div class="form-group mb-2">
+                                                <label class="form-label">Date To(mm/dd/yy)</label>
+                                                <InputDate @bind-Value="@item.DateTo" class="form-control" />
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="row">
+                                        <div class="col-sm-12 col-md-3">
+                                            <div class="form-group mb-2">
+                                                <label class="form-label">Company Name</label>
+                                                <InputText @bind-Value="@item.CompanyName" class="form-control" />
+                                            </div>
+                                        </div>
+                                        <div class="col-sm-12 col-md-3">
+                                            <div class="form-group mb-2">
+                                                <label class="form-label">Position</label>
+                                                <InputText @bind-Value="@item.Position" class="form-control" />
+                                            </div>
+                                        </div>
+                                        <div class="col-sm-12 col-md-3">
+                                            <div class="form-group mb-2">
+                                                <label class="form-label">Basic Salary</label>
+                                                <InputText @bind-Value="@item.BasicSalary" class="form-control" />
+                                            </div>
+                                        </div>
+                                        <div class="col-sm-12 col-md-3">
+                                            <div class="form-group mb-2">
+                                                <label class="form-label">Reason for Leaving</label>
+                                                <InputText @bind-Value="@item.RSLeaving" class="form-control" />
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                    <div style="margin-top: 24px;">
+                        @* Licences *@
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <div class="span-title" style="margin-bottom: 0px;">Licences</div>
+                            <div class="d-flex gap-2">
+                                <button type="button" class="btn btn-subtract-educ" @onclick="(() => RemoveNewEduc(9))"><i class="bi bi-dash"></i></button>
+                                <button type="button" class="btn btn-add-educ" @onclick="(() => AddNewEduc(9))"><i class="bi bi-plus"></i></button>
+                            </div>
+                        </div>
+                        <div style="padding-left: 8px;">
+                            @foreach (var item in listofLicense)
+                            {
+                                <div class="divSchool">
+                                    <div class="row">
+                                        <div class="col-sm-12 col-md-6">
+                                            <div class="form-group mb-2">
+                                                <label class="form-label">Professional Licenses/Board Examinations Taken</label>
+                                                <InputText @bind-Value="@item.Examination" class="form-control" />
+                                            </div>
+                                        </div>
+                                        <div class="col-sm-12 col-md-6">
+                                            <div class="form-group mb-2">
+                                                <label class="form-label">Date(mm/dd/yy)</label>
+                                                <InputDate @bind-Value="@item.Date" class="form-control" />
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="row">
+                                        <div class="col-sm-12 col-md-6">
+                                            <div class="form-group mb-2">
+                                                <label class="form-label">License No.</label>
+                                                <InputText @bind-Value="@item.LicenseNo" class="form-control" />
+                                            </div>
+                                        </div>
+                                        <div class="col-sm-12 col-md-6">
+                                            <div class="form-group mb-2">
+                                                <label class="form-label">Rating %</label>
+                                                <InputText @bind-Value="@item.Rating" class="form-control" />
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                    <div style="margin-top: 24px;">
+                        @* Trainings *@
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <div class="span-title" style="margin-bottom: 0px;">Trainings</div>
+                            <div class="d-flex gap-2">
+                                <button type="button" class="btn btn-subtract-educ" @onclick="(() => RemoveNewEduc(10))"><i class="bi bi-dash"></i></button>
+                                <button type="button" class="btn btn-add-educ" @onclick="(() => AddNewEduc(10))"><i class="bi bi-plus"></i></button>
+                            </div>
+                        </div>
+                        <div style="padding-left: 8px;">
+                            @foreach (var item in listOfTrainings)
+                            {
+                                <div class="divSchool">
+                                    <div class="row">
+                                        <div class="col-sm-12 col-md-4">
+                                            <div class="form-group mb-2">
+                                                <label class="form-label">Title</label>
+                                                <InputText @bind-Value="@item.TrainingName" class="form-control" />
+                                            </div>
+                                        </div>
+                                        <div class="col-sm-12 col-md-4">
+                                            <div class="form-group mb-2">
+                                                <label class="form-label">Sponsor / Speaker</label>
+                                                <InputText @bind-Value="@item.SponsorSpeaker" class="form-control" />
+                                            </div>
+                                        </div>
+                                        <div class="col-sm-12 col-md-4">
+                                            <div class="form-group mb-2">
+                                                <label class="form-label">Date Attended(mm/dd/yyyy)</label>
+                                                <InputDate @bind-Value="@item.TrainingDate" class="form-control" />
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    </div>
 
+                    <div class="d-flex justify-content-end gap-3" style="margin-top: 16px;">
+                        <button type="button" class="btn btn-back-step" @onclick="@(() => MyWizard.GoToStepAsync(WizardIndex - 1))"><i class="bi bi-chevron-left"></i>Back</button>
+                        <button type="button" class="btn btn-next-step" @onclick="@(() => MyWizard.GoToStepAsync(WizardIndex + 1))">Next<i class="bi bi-chevron-right"></i></button>
+                    </div>
                 </FluentWizardStep>
                 <FluentWizardStep Label="Attachment">
+                    <div class="span-title">PDF Files (TOR, Certificates, & etc.)</div>
+                    <div class="divSchool">
+                        <FluentInputFile Id="my-file-uploader"
+                                         Mode="InputFileMode.Stream"
+                                         Multiple="true"
+                                         Accept=".pdf"
+                                         OnInputFileChange="@UploadPDF"
+                                         Style="height: 300px; border: 1px dashed var(--accent-fill-rest);">
+                            <ChildContent>
+                                <label for="my-file-uploader">
+                                    <FluentIcon Value="@(new @Icons.Regular.Size24.ArrowUpload())" />
+                                </label>
 
+                                <div>
+                                    Drag files here you wish to upload,
+                                    or <label for="my-file-uploader">browse</label>
+                                    for them<span style="color: red;">*</span>.
+                                    <br />
+                                </div>
+                            </ChildContent>
+                        </FluentInputFile>
+                        @* <FluentInputFile @ref="@myPDFUploader" OnInputFileChange="@UploadPDF" AnchorId="MyUploadPDF" DragDropZoneVisible="false" Mode="InputFileMode.Stream" Multiple="true" Accept=".pdf" />
+
+                        <button id="MyUploadPDF" class="btn btn-upload-img">Upload PDFs</button> *@
+
+                        <div class="row" style="margin-top: 12px;">
+                            <h6> @DocumentList.Count Files: </h6>
+                        </div>
+
+                        @foreach (var item in DocumentList)
+                        {
+                            <div style="font-size: 15px;display: flex;align-items: center;gap: 13px;margin-left: 24px;margin-bottom: 4px;font-weight: 600;"><i class="bi bi-paperclip" style="font-size: 20px;"></i> @item.Img_Filename</div>
+                        }
+                    </div>
+
+                    <div class="d-flex justify-content-end gap-3" style="margin-top: 24px;">
+                        <button type="button" class="btn btn-back-step" @onclick="@(() => MyWizard.GoToStepAsync(WizardIndex - 1))"><i class="bi bi-chevron-left"></i>Back</button>
+                        @if (isSaving)
+                        {
+                            <button type="button" class="btn btn-next-step" disabled style="display: flex;justify-content: center;gap: 10px;align-items: center;">Saving <FluentProgressRing Width="20px"></FluentProgressRing></button>
+                        }
+                        else
+                        {
+                            <button type="button" class="btn btn-next-step" @onclick="SaveEmployee">Save<i class="bi bi-save2"></i></button>
+                        }
+                    </div>
                 </FluentWizardStep>
             </Steps>
             <ButtonTemplate></ButtonTemplate>

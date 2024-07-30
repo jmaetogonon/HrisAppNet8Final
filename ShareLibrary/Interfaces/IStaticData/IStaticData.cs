@@ -9,5 +9,7 @@ namespace ShareLibrary.Interfaces.IStaticData
         Task<List<CivilStatusT>> GetAllCivilStatus();
         Task<List<EmerRelationshipT>> GetAllEmerRelationship();
         Task<List<EmploymentStatusT>> GetAllEmploymentStatus();
+        Task<List<RateTypeT>> GetAllRateTypes();
+        Task<List<CashBondT>> GetAllCashbond();
     }
 }
