@@ -343,8 +343,8 @@
 
         public async Task<SubPositionT> GetSingleSubPos(int id)
         {
-            var obj = await context.SubPositionT
-            .FirstOrDefaultAsync(x => x.Id == id);
+            await Task.Delay(0);
+            var obj =  context.SubPositionT.FirstOrDefault(x => x.Id == id);
             if (obj is null) return null!;
 
             return obj;

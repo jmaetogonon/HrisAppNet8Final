@@ -1,0 +1,103 @@
+﻿<style>
+    .img-gallery-div {
+        transition: all .5s ease;
+    }
+
+        .img-gallery-div:hover {
+            /* filter: blur(1px); */
+            cursor: pointer;
+            transform: scale(1.1);
+            margin: 0px 4px;
+        }
+
+    .deleteimggallery {
+        background-color: #ef3b4f;
+        border-radius: 20px;
+        width: 25px;
+        height: 25px;
+        padding: 0px;
+        transition: all .5s ease;
+    }
+
+        .deleteimggallery svg {
+            /* width: 25px !important; */
+            fill: #fafaf9 !important;
+            margin-bottom: 2px !important;
+        }
+
+        .deleteimggallery:hover {
+            background-color: #fe0101 !important;
+            transform: scale(1.1);
+        }
+</style>
+<div style="height: 155px;">
+    <div style="position: relative;top: 5px;left: 84%;z-index: 1;height: max-content;width: max-content;">
+        @if (imgobj?.Remarks != "First image uploaded.")
+        {
+            <button class="btn deleteimggallery" @onclick="RemoveImg">
+                <FluentIcon Value="@(new Icons.Filled.Size20.Subtract())" />
+            </button>
+        }else
+        {
+            <button class="btn deleteimggallery" disabled>
+                <FluentIcon Value="@(new Icons.Filled.Size20.Subtract())" />
+            </button>
+        }
+    </div>
+    <div style="width: 195px;height: 155px;position: relative;top: -25px;" class="img-gallery-div" data-remark="@imgobj?.Remarks" data-datetime="@imgobj?.Img_Date.ToString("hh:dd tt")" data-date="@imgobj?.Img_Date.ToString("MMM dd yyyy")">
+        <img src="@image" class="img-gallery-div-img" alt="@imgobj?.Remarks" style="object-fit: cover;border-radius: 8px;height: inherit;width: inherit;border: 1px solid #ced4da;" />
+        <div style="position: relative;bottom: 40px;background: rgba(49, 50, 52, 0.7);color: #faf9f9;padding: 0px 4px;border-bottom-left-radius: 8px;border-bottom-right-radius: 8px;">
+            <div class="d-flex flex-column">
+                <div style="font-size: 12px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;">
+                    @imgobj?.Remarks
+                </div>
+                <div style="font-size: 10px;">
+                    @imgobj?.Img_Date.ToString("MMM dd yyyy")
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+@code {
+
+    [Parameter] public string assetcode { get; set; } = "";
+    [Parameter] public string assettype { get; set; } = "";
+    [Parameter] public string filename { get; set; } = "";
+    [Parameter] public AssetAccessImageT? imgobj { get; set; }
+
+    private string image = "./images/icons/asset-holder.jpg";
+
+    protected override async Task OnParametersSetAsync()
+    {
+        byte[] imagemodel = null!;
+
+        try
+        {
+            switch (assettype)
+            {
+                case "main":
+                    imagemodel = await AccessAssSvc.GetImageByte(assetcode);
+                    break;
+                case "consumable":
+                    imagemodel = await AccessAssSvc.GetImageByte(assetcode);
+                    break;
+                case "license":
+                    imagemodel = await AccessAssSvc.GetImageByte(assetcode);
+                    break;
+                default:
+                    imagemodel = await AccessAssSvc.GetImageByteByFilename(assetcode, filename);
+                    break;
+            }
+            image = $"data:image/*;base64,{Convert.ToBase64String(imagemodel)}";
+        }
+        catch (Exception)
+        {
+        }
+    }
+
+    private async Task RemoveImg()
+    {
+        await AccessAssSvc.DeleteAssetImage(imgobj!.Id);
+        ToastSvc.ShowSuccess("Removed successfully. Please refresh the page.");
+    }
+}

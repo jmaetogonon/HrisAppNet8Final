@@ -1,0 +1,87 @@
+﻿@implements IDialogContentComponent
+<!-- Header -->
+<FluentDialogHeader ShowDismiss="true">
+    <div class="d-flex flex-column">
+        <FluentLabel Typo="Typography.PaneHeader">
+            New Sub Category 2
+        </FluentLabel>
+        <FluentLabel Typo="Typography.Body" Style="color: #b2b4c6;">
+            Fill out the necessary information
+        </FluentLabel>
+    </div>
+</FluentDialogHeader>
+
+<!-- Body -->
+<EditForm Model="@Obj" FormName="add_form" OnValidSubmit="SaveButton">
+    <DataAnnotationsValidator />
+
+    <FluentDialogBody>
+        <div class="form-group mb-3">
+            <label class="form-label">Code</label>
+            <InputText @bind-Value="Obj.ASubCat2_Code" readonly class="form-control" style="font-weight:500;" />
+        </div>
+
+        <div class="form-group mb-3">
+            <label class="form-label">Category</label>
+            <InputSelect @bind-Value="Obj.CategoryId" class="form-select">
+                @foreach (var item in TblCons.ASSCATEGORIES)
+                {
+                    <option value="@item.Id">@item.ACat_Name</option>
+                }
+            </InputSelect>
+            <ValidationMessage For="()=>Obj.CategoryId" />
+        </div>
+        
+
+        <div class="form-group mb-3">
+            <label class="form-label">Sub Category</label>
+            <InputSelect @bind-Value="Obj.SubCategoryId" class="form-select">
+                <option value="0"></option>
+                @foreach (var item in TblCons.ASSSUBCATEGORIES.Where(e=>e.CategoryId == Obj.CategoryId))
+                {
+                    <option value="@item.Id">@item.ASubCat_Name</option>
+                }
+            </InputSelect>
+            <ValidationMessage For="()=>Obj.SubCategoryId" />
+        </div>
+
+        <div class="form-group mb-3">
+            <label class="form-label">Name</label>
+            <InputText @bind-Value="Obj.ASubCat2_Name" class="form-control" />
+            <ValidationMessage For="()=>Obj.ASubCat2_Name" />
+        </div>
+    </FluentDialogBody>
+
+    <!-- Footer -->
+    <FluentDialogFooter>
+        <button @onclick="CancelAsync" type="button" class="btn btn-dialog-cancel">Cancel</button>
+        <button type="submit" class="btn btn-dialog-save">Save</button>
+    </FluentDialogFooter>
+</EditForm>
+
+@code {
+    [CascadingParameter] public FluentDialog Dialog { get; set; } = default!;
+
+    private AssetSubCategory2T Obj { get; set; } = new();
+
+    protected override async Task OnInitializedAsync()
+    {
+        await OnGenerateCode();
+    }
+
+    private async Task SaveButton()
+    {
+        await SubCat2AssetSvc.CreateObj(Obj);
+        await Dialog.CloseAsync(Obj);
+    }
+
+    private async Task OnGenerateCode()
+    {
+        int lastCount = await SubCat2AssetSvc.GetLastCode() + 1;
+        string rolesCode = lastCount.ToString().PadLeft(2, '0');
+        Obj.ASubCat2_Code = "SSCAT" + rolesCode;
+    }
+
+    private async Task CancelAsync() => await Dialog.CancelAsync();
+
+}

@@ -1,0 +1,11 @@
+﻿.btn-panel-save {
+    background-color: #26446e;
+    color: #fafaf9;
+    transition: all .5s ease;
+    width: 140px;
+}
+    .btn-panel-save:hover {
+        background-color: #0d47a1;
+        color: #fafaf9;
+        transform: scale(1.1);
+    }

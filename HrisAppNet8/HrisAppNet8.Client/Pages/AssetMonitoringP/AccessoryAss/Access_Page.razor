@@ -1,0 +1,237 @@
+﻿@page "/asset-accessories"
+@rendermode InteractiveAuto
+@attribute [Authorize(Roles = "CadAdmin, SysAdmin, GenAdmin, Technical, CshrAdmin")]
+<PageTitle>Asset Accessories</PageTitle>
+
+<FluentStack Orientation="Orientation.Vertical" VerticalGap="16">
+    <div style="width: 100%;">
+        <FluentGrid Justify="JustifyContent.SpaceBetween">
+            <FluentGridItem>
+                <FluentLabel Typo="Typography.H3"> Accessory Management </FluentLabel>
+            </FluentGridItem>
+            <FluentGridItem>
+                <FluentStack VerticalAlignment="VerticalAlignment.Center">
+                    <button @onclick="OpenAddDialog" type="button" class="btn btn-primary-page"> <FluentIcon Value="@(new Icons.Filled.Size20.Add())" /> Add</button>
+                </FluentStack>
+            </FluentGridItem>
+        </FluentGrid>
+    </div>
+    <div class="main-page-box" style="width: 100%;">
+        <FluentStack Orientation="Orientation.Vertical" VerticalGap="10">
+            <div class="d-flex justify-content-between" style="width: 100%;">
+                <div class="d-flex align-items-center justify-content-between flex-grow-1" style="padding-right: 16px;">
+                    <div class="d-flex gap-2">
+                        <div class="dropdown table-filters">
+                            <button class="btn dropdown-toggle cmbFilters" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                @cmbStatusText
+                            </button>
+                            <ul class="dropdown-menu">
+                                <li><button class="dropdown-item" type="buttouy5trrn" @onclick="@(() => SearchStatus(0))">All Status</button></li>
+                                @foreach (var item in TblCons.ASSETSTATUS)
+                                {
+                                    <li><button class="dropdown-item" type="button" @onclick="@(() => SearchStatus(item.Id))">@item.Name</button></li>
+                                }
+                            </ul>
+                        </div>
+                        <div class="dropdown table-filters">
+                            <button class="btn dropdown-toggle cmbFilters" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                @cmbCatText
+                            </button>
+                            <ul class="dropdown-menu">
+                                <li><button class="dropdown-item" type="button" @onclick="@(() => SearchCategory(0))">All Category</button></li>
+                                @foreach (var item in TblCons.ASSCATEGORIES)
+                                {
+                                    <li><button class="dropdown-item" type="button" @onclick="@(() => SearchCategory(item.Id))">@item.ACat_Name</button></li>
+                                }
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-sm-12 col-md-3">
+                    <FluentSearch @ref=searchTest
+                                  @bind-Value="@searchValue"
+                                  @bind-Value:after=HandleSearchInput
+                                  Immediate="true"
+                                  Placeholder="Search"
+                                  Class="form-control main-page-search" Style="padding: 4px;" />
+                </div>
+            </div>
+            <div style="width: 100%;border-radius: 12px;">
+                <FluentDataGrid Items="@FilteredList" Pagination="@pagination" ShowHover="true" GenerateHeader="GenerateHeaderOption.Sticky">
+                    <ChildContent>
+                        <TemplateColumn Title="Code" Width="1.1fr">
+                            <AssetSquareImage assetcode="@context.AssetCode" assettype="access" /> <span style="font-weight:600;margin-left: 6px;">@context.AssetCode</span>
+                        </TemplateColumn>
+                        <PropertyColumn Property="@(p => string.IsNullOrEmpty(p.Name) ? "-" : p.Name)" Title="Name" Sortable="true" Width=".8fr" />
+                        <PropertyColumn Property="@(p => string.IsNullOrEmpty(p.Model) ? "-" : p.Model)" Title="Model" Sortable="true" Width=".8fr" />
+                        <PropertyColumn Property="@(p => p.Category!.ACat_Name)" Title="Category" Sortable="true" Width="1.2fr" />
+                        <PropertyColumn Property="@(p => string.IsNullOrEmpty(p.Serial) ? "-" : p.Serial)" Title="Serial" Sortable="true" Width=".8fr" />
+                        <TemplateColumn Title="Status" Align="Align.Center">
+                            @{
+                                var statusStyles = new Dictionary<int, string>
+                            {
+                            { 2, "color: gray; font-weight: 500;background: #dadae8;width: fit-content;border-radius: 20px;padding: 2px 8px;font-size: 12px;" },
+                            { 3, "color: #7567b8; font-weight: 500;background: #c0bad6;width: fit-content;border-radius: 20px;padding: 2px 8px;font-size: 12px;" },
+                            { 4, "color: #9caac1; font-weight: 500;background: #ccd4e0;width: fit-content;border-radius: 20px;padding: 2px 8px;font-size: 12px;" },
+                            { 5, "color: #e38d0f; font-weight: 500;background: #e0d2bf;width: fit-content;border-radius: 20px;padding: 2px 8px;font-size: 12px;" },
+                            { 6, "color: #be1313; font-weight: 500;background: #cfaeae;width: fit-content;border-radius: 20px;padding: 2px 8px;font-size: 12px;" },
+                            { 7, "color: #515268; font-weight: 500;background: #d0d0d6;width: fit-content;border-radius: 20px;padding: 2px 8px;font-size: 12px;" },
+                            };
+
+                                var defaultStyle = "color: #397763; background: #b5c7c1;font-weight: 500;width: fit-content;border-radius: 20px;padding: 2px 8px;font-size: 12px;";
+                                var statusId = context.AssetStatusId;
+                                var style = statusStyles.ContainsKey(statusId) ? statusStyles[statusId] : defaultStyle;
+                            }
+                            <div style="@style">@context.AssetStatus?.Name</div>
+                        </TemplateColumn>
+                        <TemplateColumn Width=".4fr" Title="Action" Align="@Align.End">
+                            <button type="button" class="btn btn-grid-update" @onclick="@(() => OpenEditDialog(context))"><FluentIcon Value="@(new Icons.Filled.Size20.Edit())" /></button>
+                        </TemplateColumn>
+                    </ChildContent>
+                    <EmptyContent>
+                        <FluentStack Orientation="Orientation.Vertical" HorizontalAlignment="HorizontalAlignment.Center">
+                            <img src="./images/displays/nodata.png" alt="no data image" style="width: 220px;" />
+                            <div> No Data Found.</div>
+                        </FluentStack>
+                    </EmptyContent>
+                </FluentDataGrid>
+
+                <FluentPaginator State="@pagination" />
+            </div>
+        </FluentStack>
+    </div>
+</FluentStack>
+
+
+@code {
+    IQueryable<AssetAccessoryT>? FilteredList;
+    PaginationState pagination = new PaginationState { ItemsPerPage = 15 };
+    FluentSearch? searchTest;
+    GridSort<AssetAccessoryT> sortStatus = GridSort<AssetAccessoryT>.ByAscending(x => x.AssetStatus!.Name).ThenAscending(x => x.AssetStatus!.Name);
+
+    string? searchValue = string.Empty;
+
+    protected override async Task OnInitializedAsync()
+    {
+        #region CURRENT USER
+        if (TblCons.EMPLOYEES.Count == 0)
+        {
+            TblCons.EMPLOYEES = await EmpSvc.GetAllObj();
+            TblCons.CURRENTUSER = TblCons.EMPLOYEES.FirstOrDefault(x => x.Id == ClaimCons.Emp_Id);
+
+            var imgbyte = await EmpSvc.GetImageByte(TblCons.CURRENTUSER!.Verify_Id, TblCons.CURRENTUSER.GenderId);
+            TblCons.CURRENTUSERPICTURE = $"data:image/*;base64,{Convert.ToBase64String(imgbyte)}";
+            await InvokeAsync(StateHasChanged);
+        }
+        #endregion
+        TblCons.ASSETSTATUS = await StaticDataSvc.GetAllAssetStatus();
+        TblCons.ACCESSORIES = await AccessAssSvc.GetAllObj();
+        FilteredList = TblCons.ACCESSORIES.AsQueryable();
+
+        TblCons.ASSTYPES = await AssetTypeSvc.GetAllObj();
+        TblCons.ASSCATEGORIES = await CatAssetSvc.GetAllObj();
+        TblCons.ASSSUBCATEGORIES = await SubCatAssetSvc.GetAllObj();
+        TblCons.ASSSUBCATEGORIES2 = await SubCat2AssetSvc.GetAllObj();
+
+    }
+
+    private void HandleSearchInput()
+    {
+        if (string.IsNullOrWhiteSpace(searchValue))
+        {
+            FilteredList = TblCons.ACCESSORIES.AsQueryable();
+            searchValue = string.Empty;
+        }
+        else
+        {
+            string searchTerm = searchValue.ToLower();
+
+            if (searchTerm.Length > 0)
+            {
+                IQueryable<AssetAccessoryT> temp = TblCons.ACCESSORIES.Where(str =>
+                    str.Name.ToLower().Contains(searchTerm) ||
+                    str.Model.ToLower().Contains(searchTerm)
+                    ).AsQueryable();
+
+                if (temp.Count() > 0)
+                {
+                    FilteredList = temp;
+                }
+            }
+        }
+    }
+
+    #region FILTERS / CMB
+    private string cmbStatusText { get; set; } = "All Status";
+    private string cmbCatText { get; set; } = "All Category";
+    private int selectedcmbIdCat = 0, selectedcmbIdStatus = 0;
+
+    private void SearchStatus(int id)
+    {
+        selectedcmbIdStatus = id;
+        if (id == 0)
+        {
+            selectedcmbIdStatus = 0; cmbStatusText = "All Status";
+        }
+        cmbStatusText = id == 0 ? "All Status" : TblCons.ASSETSTATUS.Where(_ => _.Id == id).FirstOrDefault()!.Name;
+        FilterCmbs();
+    }
+    private void SearchCategory(int id)
+    {
+        selectedcmbIdCat = id;
+        if (id == 0)
+        {
+            selectedcmbIdCat = 0; cmbCatText = "All Category";
+        }
+        cmbCatText = id == 0 ? "All Category" : TblCons.ASSCATEGORIES.Where(_ => _.Id == id).FirstOrDefault()!.ACat_Name;
+        FilterCmbs();
+    }
+
+    private void FilterCmbs()
+    {
+        if (cmbCatText == "All Category" && cmbStatusText == "All Status")
+        {
+            FilteredList = TblCons.ACCESSORIES.AsQueryable();
+        }
+        if (cmbCatText == "All Category" && cmbStatusText != "All Status")
+        {
+            FilteredList = TblCons.ACCESSORIES.Where(e => e.AssetStatusId == selectedcmbIdStatus).AsQueryable();
+        }
+        if (cmbCatText != "All Category" && cmbStatusText == "All Status")
+        {
+            FilteredList = TblCons.ACCESSORIES.Where(e => e.CategoryId == selectedcmbIdCat).AsQueryable();
+        }
+        if (cmbCatText != "All Category" && cmbStatusText != "All Status")
+        {
+            FilteredList = TblCons.ACCESSORIES.Where(e => e.CategoryId == selectedcmbIdCat && e.AssetStatusId == selectedcmbIdStatus).AsQueryable();
+        }
+    }
+    #endregion
+
+
+
+
+
+    private async Task OpenAddDialog()
+    {
+        var dialog = await DialogSvc.ShowDialogAsync<Add_Access>(null!, new DialogParameters()
+            {
+                Modal = true,
+                Width = "600px",
+                Height = "auto",
+                PreventDismissOnOverlayClick = true,
+                TrapFocus = false
+            });
+
+        DialogResult? result = await dialog.Result;
+        if (result.Data is not null)
+        {
+            TblCons.ACCESSORIES = await AccessAssSvc.GetAllObj();
+            FilteredList = TblCons.ACCESSORIES.AsQueryable();
+            ToastSvc.ShowSuccess("Added Successfully");
+        }
+    }
+
+    private void OpenEditDialog(AssetAccessoryT obj) => NavManager.NavigateTo($"/asset-accessories/details/{obj.Id}");
+
+}

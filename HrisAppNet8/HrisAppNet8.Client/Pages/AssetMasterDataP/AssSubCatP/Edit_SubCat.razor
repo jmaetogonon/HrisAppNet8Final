@@ -1,0 +1,68 @@
+﻿@implements IDialogContentComponent<AssetSubCategoryT>
+
+<!-- Header -->
+<FluentDialogHeader ShowDismiss="true">
+    <div class="d-flex flex-column">
+        <FluentLabel Typo="Typography.PaneHeader">
+            Update
+        </FluentLabel>
+        <FluentLabel Typo="Typography.Body" Style="color: #b2b4c6;">
+            Change the necessary information
+        </FluentLabel>
+    </div>
+</FluentDialogHeader>
+
+<!-- Body -->
+<EditForm Model="@Content" FormName="edit_form" OnValidSubmit="SaveButton">
+    <FluentDialogBody>
+        <DataAnnotationsValidator />
+
+        <FluentDialogBody>
+            <div class="form-group mb-3">
+                <label class="form-label">Code</label>
+                <InputText @bind-Value="Content.ASubCat_Code" readonly class="form-control" style="font-weight:500;" />
+            </div>
+            <div class="form-group mb-3">
+                <label class="form-label">Category</label>
+                <InputSelect @bind-Value="Content.CategoryId" class="form-select">
+                    @foreach (var item in TblCons.ASSCATEGORIES)
+                    {
+                        <option value="@item.Id">@item.ACat_Name</option>
+                    }
+                </InputSelect>
+                <ValidationMessage For="()=>Content.CategoryId" />
+            </div>
+
+            <div class="form-group mb-3">
+                <label class="form-label">Name</label>
+                <InputText @bind-Value="Content.ASubCat_Name" class="form-control" />
+                <ValidationMessage For="()=>Content.ASubCat_Name" />
+            </div>
+        </FluentDialogBody>
+
+    </FluentDialogBody>
+
+    <!-- Footer -->
+    <FluentDialogFooter>
+        <button @onclick="CancelAsync" type="button" class="btn btn-dialog-cancel">Cancel</button>
+        <button type="submit" class="btn btn-dialog-save">Save</button>
+    </FluentDialogFooter>
+</EditForm>
+
+@code {
+    [Parameter] public AssetSubCategoryT Content { get; set; } = default!;
+
+    [CascadingParameter] public FluentDialog Dialog { get; set; } = default!;
+
+
+    private async Task CancelAsync()
+    {
+        await Dialog.CancelAsync();
+    }
+
+    private async Task SaveButton()
+    {
+        await SubCatAssetSvc.UpdateObj(Content);
+        await Dialog.CloseAsync(Content);
+    }
+}

@@ -1,4 +1,7 @@
-﻿namespace HrisAppNet8.Data
+﻿using ShareLibrary.Models.AssetMonitoringM.Accessory;
+using ShareLibrary.Models.AssetMonitoringM.MainAss;
+
+namespace HrisAppNet8.Data
 {
     public class DataContext(DbContextOptions<DataContext> options) : DbContext(options)
     {
@@ -33,6 +36,7 @@
         public DbSet<Emp_PosHistoryT> Emp_PosHistoryT { get; set; }
         public DbSet<Emp_RateHistoryT> Emp_RateHistoryT { get; set; }
         public DbSet<Emp_EvaluationT> Emp_EvaluationT { get; set; }
+        public DbSet<Emp_LeaveCreditT> Emp_LeaveCreditT { get; set; }
 
         //EMPLOYEE - EDUCATIOn
         public DbSet<Emp_CollegeT> Emp_CollegeT { get; set; }
@@ -59,8 +63,24 @@
         public DbSet<EmploymentStatusT> EmploymentStatusT { get; set; }
         public DbSet<GenderT> GenderT { get; set; }
         public DbSet<StatusT> StatusT { get; set; }
+        public DbSet<AssetStatusT> AssetStatusT { get; set; }
 
         //USER
         public DbSet<UserMasterT> UserMasterT { get; set; }
+        public DbSet<AuditlogsT> AuditlogsT { get; set; }
+
+
+        //ASSET MASTER DATA
+        public DbSet<AssetTypesT> AssetTypesT { get; set; }
+        public DbSet<AssetCategoryT> AssetCategoryT { get; set; }
+        public DbSet<AssetSubCategoryT> AssetSubCategoryT { get; set; }
+        public DbSet<AssetSubCategory2T> AssetSubCategory2T { get; set; }
+
+        public DbSet<AssetMasterT> AssetMasterT { get; set; }
+        public DbSet<AssetAccessoryT> AssetAccessoryT { get; set; }
+        public DbSet<AssetAccessImageT> AssetAccessImageT { get; set; }
+        public DbSet<AccessoryRemarksT> AccessoryRemarksT { get; set; }
+        public DbSet<AssetAccessHistoryT> AssetAccessHistoryT { get; set; }
+        public DbSet<AccessImgLogT> AccessImgLogT { get; set; }
     }
 }

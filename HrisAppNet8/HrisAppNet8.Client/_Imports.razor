@@ -10,18 +10,26 @@
 @using Microsoft.JSInterop
 @using HrisAppNet8.Client
 @using ShareLibrary.Interfaces.IAnnouncement
+@using ShareLibrary.Interfaces.IAssetMasterData
+@using ShareLibrary.Interfaces.IAssetMonitoring
 @using ShareLibrary.Interfaces.IEmployee
 @using ShareLibrary.Interfaces.IMasterData
 @using ShareLibrary.Interfaces.IStaticData
+@using ShareLibrary.Interfaces.IUser
 @using ShareLibrary.Models.MasterDataM
 @using ShareLibrary.Models.EmployeeM
 @using ShareLibrary.Models.AnnouncementM
+@using ShareLibrary.Models.AssetMasterDataM
+@using ShareLibrary.Models.AssetMonitoringM.Accessory
 
 @using Microsoft.AspNetCore.Components.Authorization
 @using Microsoft.AspNetCore.Authorization
 
 @using HrisAppNet8.Client.GlobalService
 @using HrisAppNet8.Client.Pages.EmployeeP.EmpImgComponents
+@using HrisAppNet8.Client.Pages.AssetMonitoringP.Components
+@using HrisAppNet8.Client.Pages.AssetMonitoringP.AccessoryAss.Panels
+
 
 @inject IDialogService DialogSvc
 @inject IToastService ToastSvc
@@ -40,11 +48,21 @@
 
 @inject IStaticData StaticDataSvc
 
+@inject IAssetType AssetTypeSvc
+@inject IAssetCategory CatAssetSvc
+@inject IAssetSubCategory SubCatAssetSvc
+@inject IAssetSubCategory2 SubCat2AssetSvc
+
+@inject IAccessoryAsset AccessAssSvc
+
 
 @inject TableCons TblCons
 @inject GClaimService ClaimCons
+@inject GlobalConfService GService
 
 @inject IEmployeeM EmpSvc
 @inject IEmployeeEduc EducEmpSvc
+
+@inject IUserM UserSvc
 
 @inject ExportExcelPackage ExportExSvc

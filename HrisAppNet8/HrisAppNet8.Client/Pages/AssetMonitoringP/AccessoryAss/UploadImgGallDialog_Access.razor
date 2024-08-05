@@ -1,0 +1,154 @@
+﻿@implements IDialogContentComponent<AssetAccessoryT>
+
+<style>
+    .btn-select-img {
+        border-radius: 16px;
+        background: #fbfbfb;
+        box-shadow: 5px 5px 2px #e4e4e4, -5px -5px 2px #ffffff;
+        height: 85px;
+        width: 120px;
+        margin-bottom: 20px;
+        transition: all .5s ease;
+    }
+
+        .btn-select-img svg {
+            width: 55px !important;
+            fill: #939393 !important;
+        }
+
+        .btn-select-img:hover {
+            background: #c7c7c7;
+            transform: scale(1.1);
+        }
+
+            .btn-select-img:hover svg {
+                fill: #5f5f5f !important;
+            }
+
+    .btn-panel-save:hover {
+        transform: scale(1.0) !important;
+    }
+</style>
+
+<FluentDialogBody>
+    <div class="d-flex justify-content-center">
+        <FluentInputFile OnInputFileChange="@UploadGalleryImage" AnchorId="MyUploadStream" DragDropZoneVisible="false" Mode="InputFileMode.Stream" Multiple="false" Accept="image/*" />
+        <button id="MyUploadStream" class="btn btn-select-img"><FluentIcon Value="@(new Icons.Regular.Size20.ImageAdd())" /></button>
+        <FluentTooltip Anchor="MyUploadStream" Delay="0" Position="TooltipPosition.Bottom">Select Image</FluentTooltip>
+    </div>
+
+    <div style="margin-bottom: 8px;margin-top: 8px;">@ImageList.Count Images:</div>
+    <div class="d-flex flex-column gap-2" style="padding-left: 12px;">
+        @foreach (var item in ImageList)
+        {
+            <div class="d-flex gap-2">
+                <FluentIcon Value="@(new Icons.Filled.Size20.Image())" /> <span style="font-size: 13px;">@item.Img_Filename</span>
+            </div>
+        }
+    </div>
+
+    <div class="form-group" style="margin-top: 24px;">
+        <label class="form-label">Remarks</label>
+        <InputTextArea @bind-Value="remark" class="@remarkclass" />
+        <div style="@remarkvalidation">This field is required.</div>
+    </div>
+</FluentDialogBody>
+<FluentDialogFooter>
+    <div class="d-flex justify-content-center flex-grow-1">
+        <button type="button" class="btn btn-panel-save" @onclick="SaveAllImages" style="width: 100%;">Save</button>
+    </div>
+</FluentDialogFooter>
+
+@code {
+
+    [Parameter] public AssetAccessoryT Content { get; set; } = default!;
+    [CascadingParameter] public FluentDialog Dialog { get; set; } = default!;
+
+    private List<AssetAccessImageT> ImageList { get; set; } = [];
+
+    private string remark = "";
+    string remarkclass = "form-control";
+    string remarkvalidation = "display: none;";
+
+    private async Task SaveAllImages()
+    {
+        if (string.IsNullOrEmpty(remark))
+        {
+            remarkclass = "form-control invalid";
+            remarkvalidation = "display: block;font-weight: 500;color: #dc3545;font-size: 12px;";
+        }
+        else
+        {
+            if (ImageList.Count == 0)
+            {
+                ToastSvc.ShowError("Please select a file.");
+                return;
+            }
+            foreach (var item in ImageList)
+            {
+                item.Remarks = remark;
+                await AccessAssSvc.CreateAssetImage(item);
+            }
+            await Dialog.CloseAsync(Content);
+        }
+    }
+
+    private async Task UploadGalleryImage(InputFileChangeEventArgs e)
+    {
+        long imgSize = long.MaxValue;
+        var IBrows = e.File;
+        var ImgFileName = e.File.Name;
+        var ImgContentType = e.File.ContentType;
+
+        byte[] ImgBuffer;
+        string ImageUrl;
+        MultipartFormDataContent StoreImage = [];
+
+        using (var stream = IBrows.OpenReadStream(imgSize))
+        using (var memoryStream = new MemoryStream())
+        {
+            await stream.CopyToAsync(memoryStream);
+            ImgBuffer = memoryStream.ToArray();
+        }
+
+        ImageUrl = $"data:{ImgContentType};base64,{Convert.ToBase64String(ImgBuffer)}";
+
+        if (e.File.Name is null)
+        {
+            return;
+        }
+        else
+        {
+            var isFilenameexist = await AccessAssSvc.IsFileNameExist(Content.JMCode, ImgFileName);
+            if (isFilenameexist != 0)
+            {
+                ToastSvc.ShowError("File name already exists. Please rename the file.");
+                return;
+            }
+
+            using var content = new MultipartFormDataContent();
+            var fileContent = new ByteArrayContent(ImgBuffer);
+            fileContent.Headers.ContentType = new System.Net.Http.Headers.MediaTypeHeaderValue(ImgContentType);
+
+            StoreImage.Add(content: fileContent, name: "\"files\"", fileName: ImgFileName);
+
+            AssetAccessImageT _model = new()
+                {
+                    AssetCode = Content.AssetCode,
+                    Img_Filename = ImgFileName,
+                    Img_Contenttype = ImgContentType,
+                    Img_URL = ImageUrl,
+                    CategoryId = Content.CategoryId,
+                    SubCategoryId = Content.SubCategoryId,
+                    Img_Data = ImgBuffer,
+                    JM_Code = Content.JMCode,
+                    Remarks = "",
+                };
+
+            ImageList.Add(_model);
+
+            content.Dispose();
+            fileContent.Dispose();
+        }
+    }
+}

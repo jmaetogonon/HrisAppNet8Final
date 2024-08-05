@@ -1,4 +1,7 @@
 ﻿using ShareLibrary.Models.AnnouncementM;
+using ShareLibrary.Models.AssetMasterDataM;
+using ShareLibrary.Models.AssetMonitoringM.Accessory;
+using ShareLibrary.Models.AssetMonitoringM.MainAss;
 using ShareLibrary.Models.EmployeeM;
 using ShareLibrary.Models.MasterDataM;
 using ShareLibrary.Models.StaticDataM;
@@ -16,6 +19,7 @@ namespace HrisAppNet8.Client.GlobalService
         public List<EmploymentStatusT> EMPLOYMENTSTATUS { get; set; } = [];
         public List<RateTypeT> RATETYPES { get; set; } = [];
         public List<CashBondT> CASHBONDS { get; set; } = [];
+        public List<AssetStatusT> ASSETSTATUS { get; set; } = [];
 
         //MASTER DATA
         public List<AreaT> AREAS { get; set; } = [];
@@ -42,10 +46,20 @@ namespace HrisAppNet8.Client.GlobalService
         //EMPLOYEE
         public List<EmployeeT> EMPLOYEES { get; set; } = [];
 
+        //ASSET MASTER DATA
+        public List<AssetTypesT> ASSTYPES { get; set; } = [];
+        public List<AssetCategoryT> ASSCATEGORIES { get; set; } = [];
+        public List<AssetSubCategoryT> ASSSUBCATEGORIES { get; set; } = [];
+        public List<AssetSubCategory2T> ASSSUBCATEGORIES2 { get; set; } = [];
+
+        public List<AssetAccessoryT> ACCESSORIES { get; set; } = [];
+        public List<AssetMasterT> MAINASSETS { get; set; } = [];
+
 
         //PARAMETERS
         public List<SubPositionT> ALLSELECTEDSUBPOS = [];
         public string AnnouncementType = "Announcement";
+        public List<AccessoryRemarksT> AccessoryRemarksParam = [];
 
 
 

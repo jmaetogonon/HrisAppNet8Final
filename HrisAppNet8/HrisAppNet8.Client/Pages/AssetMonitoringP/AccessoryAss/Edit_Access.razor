@@ -1,0 +1,549 @@
+﻿@page "/asset-accessories/details/{id:int}"
+@attribute [Authorize(Roles = "CadAdmin, SysAdmin, GenAdmin, Technical, CshrAdmin")]
+
+@using QRCoder
+@rendermode InteractiveAuto
+
+<div>
+    <div class="row">
+        @* LEFT PANEL *@
+        <div class="col-sm-12 col-md-3">
+            <div class="d-flex flex-column left-panel gap-3">
+                <div class="d-flex align-items-center">
+                    <i class="bi bi-chevron-left btn-back-tomainpage" id="btnbckfortooltip" @onclick="@(() => NavManager.NavigateTo("/asset-accessories"))"></i>
+                    <FluentTooltip Anchor="btnbckfortooltip" Delay="0" Position="TooltipPosition.Bottom">Back</FluentTooltip>
+                    <span class="spantitle">Asset Accessory</span>
+                </div>
+                <div class="d-flex justify-content-center">
+                    <div class="view-img-div">
+                        <FluentInputFile OnInputFileChange="@UpdateAssetImage" AnchorId="MyUpdateImg" DragDropZoneVisible="false" Mode="InputFileMode.Stream" Multiple="false" Accept="image/*" />
+                        <button id="MyUpdateImg" class="btn"><i class="bi bi-pencil-fill"></i></button>
+                        <FluentTooltip Anchor="MyUpdateImg" Delay="0" Position="TooltipPosition.Bottom">Change Image</FluentTooltip>
+                        <img id="myImg" src="@AccessProfileImg" class="view-image" alt="Accessory Image" data-date="" data-datetime="" />
+                        <div class="view-img-div-middle">
+                            <div class="view-img-div-text">
+                                <FluentIcon Value="@(new Icons.Regular.Size20.ZoomIn())" Style="width: 45px;" />
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="d-flex flex-column align-items-center gap-1">
+                    <div class="left-panel-name">@Obj?.AssetCode</div>
+                    @if (Obj?.AssetStatusId == 2)
+                    {
+                        <div style="background: #ced1d4; color: #515254; font-weight: 600;font-size: 11px;padding: 3px 12px;border-radius: 20px;">@Obj?.AssetStatus?.Name</div>
+                    }
+                    else if (Obj?.AssetStatusId == 3)
+                    {
+                        <div style="background: #ced1d4; color: #7567B8; font-weight: 600;font-size: 11px;padding: 3px 12px;border-radius: 20px;">@Obj?.AssetStatus?.Name</div>
+                    }
+                    else if (Obj?.AssetStatusId == 4)
+                    {
+                        <div style="background: #9caac1; color: #38465e; font-weight: 600;font-size: 11px;padding: 3px 12px;border-radius: 20px;">@Obj?.AssetStatus?.Name</div>
+                    }
+                    else if (Obj?.AssetStatusId == 5)
+                    {
+                        <div style="background: #f5dfa4; color: #e38d0f; font-weight: 600;font-size: 11px;padding: 3px 12px;border-radius: 20px;">@Obj?.AssetStatus?.Name</div>
+                    }
+                    else if (Obj?.AssetStatusId == 6)
+                    {
+                        <div style="background: #EABCBB; color: #be1313; font-weight: 600;font-size: 11px;padding: 3px 12px;border-radius: 20px;">@Obj?.AssetStatus?.Name</div>
+                    }
+                    else if (Obj?.AssetStatusId == 7)
+                    {
+                        <div style="background: #515268; color: #faf9f9; font-weight: 600;font-size: 11px;padding: 3px 12px;border-radius: 20px;">@Obj?.AssetStatus?.Name</div>
+                    }
+                    else
+                    {
+                        <div style="background: #C1D4CD; color: #397763; font-weight: 600;font-size: 11px;padding: 3px 12px;border-radius: 20px;">@Obj?.AssetStatus?.Name</div>
+                    }
+                </div>
+                <div class="d-flex flex-column gap-2">
+                    <div class="d-flex flex-column my-details-box">
+                        <div class="my-labels">Type</div>
+                        <div class="my-details">@Obj?.Type?.AType_Name</div>
+                    </div>
+                    <div class="d-flex flex-column my-details-box">
+                        <div class="my-labels">Category</div>
+                        <div class="my-details">@Obj?.Category?.ACat_Name</div>
+                    </div>
+                    <div class="d-flex flex-column my-details-box">
+                        <div class="my-labels">Sub Category</div>
+                        <div class="my-details">@Obj?.SubCategory?.ASubCat_Name</div>
+                    </div>
+                    
+                    @if (Obj?.MainAsset?.EmployeeId != null)
+                    {
+                        <div class="d-flex flex-column my-details-box">
+                            <div class="my-labels">Currently Assigned To</div>
+                            <div style="margin-top: 10px;">
+                                <AvatarNamePosition EMPID="@Obj?.MainAsset?.EmployeeId" />
+                            </div>
+                        </div>
+                    }
+                    <div class="d-flex justify-content-between align-items-center my-details-box">
+                        <div class="d-flex flex-column ">
+                            <div class="my-labels">Last Check On</div>
+                            <div class="my-details"> @(Obj?.LastCheckDate == null ? " Not checked yet." : Obj?.LastCheckDate?.ToString("MMM dd yyyy")) </div>
+                        </div>
+                        <div>
+                            <FluentIcon Value="@(new Icons.Regular.Size20.DesktopCheckmark())" Class="lastchk-btn" @onclick="OpenLastChkPanel" />
+                        </div>
+                    </div>
+                    <div class="d-flex flex-column my-details-box">
+                        <div class="my-labels">Created By</div>
+                        <AvatarNamePosition EMPID="@Obj?.CreatedById" />
+                    </div>
+                </div>
+            </div>
+        </div>
+        @* DETAILS PANEL *@
+        <div class="col">
+            <FluentTabs Class="empDetails">
+                <FluentTab Label="Accessory" Icon="@(new Icons.Regular.Size24.PhoneLaptop())" Id="tab-1">
+                    <div class="my-tab-content">
+                        <div class="d-flex justify-content-between align-items-center" style="margin: 8px 0px 12px 0px;">
+                            <span class="spantitle">Accessory</span>
+                            <AuthorizeView Roles="CadAdmin, SysAdmin, GenAdmin,Technical, CshrAdmin">
+                                <Authorized>
+                                    <button class="btn-update-expanding" @onclick="OpenAccessoryPanel">
+                                        <div class="sign"><FluentIcon Value="@(new Icons.Filled.Size20.Edit())" /></div>
+                                        <div class="text">Update</div>
+                                    </button>
+                                </Authorized>
+                            </AuthorizeView>
+                        </div>
+                        <div class="row" style="--bs-gutter-x: 1.0rem;">
+                            <div class="col-sm-10">
+                                <div class="row" style="--bs-gutter-x: 1.0rem;margin-bottom: 12px;">
+                                    <div class="col-sm-12 col-md-6">
+                                        <div class="d-flex flex-column my-details-box">
+                                            <div class="my-labels">Asset</div>
+                                            <div class="my-details">@Obj?.JMCode</div>
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-12 col-md-6">
+                                        <div class="d-flex flex-column my-details-box">
+                                            <div class="my-labels">Type</div>
+                                            <div class="my-details">@Obj?.Type?.AType_Name</div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="row" style="--bs-gutter-x: 1.0rem;margin-bottom: 12px;">
+                                    <div class="col-sm-12 col-md-4">
+                                        <div class="d-flex flex-column my-details-box">
+                                            <div class="my-labels">Category</div>
+                                            <div class="my-details">@Obj?.Category?.ACat_Name</div>
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-12 col-md-4">
+                                        <div class="d-flex flex-column my-details-box">
+                                            <div class="my-labels">Sub Category</div>
+                                            <div class="my-details">@Obj?.SubCategory?.ASubCat_Name</div>
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-12 col-md-4">
+                                        <div class="d-flex flex-column my-details-box">
+                                            <div class="my-labels">Sub Category 2</div>
+                                            <div class="my-details">@(Obj?.SubCategory2Id == null ? "Others" : Obj?.SubCategory2?.ASubCat2_Name)</div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="row" style="--bs-gutter-x: 1.0rem;margin-bottom: 12px;">
+                                    <div class="col-sm-12 col-md-4">
+                                        <div class="d-flex flex-column my-details-box">
+                                            <div class="my-labels">Purchase Date</div>
+                                            <div class="my-details">@(Obj?.PurchaseDate == null ? "-" : Obj?.PurchaseDate?.ToString("MMM dd yyyy"))</div>
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-12 col-md-4">
+                                        <div class="d-flex flex-column my-details-box">
+                                            <div class="my-labels">Purchase Amount</div>
+                                            <div class="my-details">@(Obj?.PurchaseAmount == "" ? "-" : Obj?.PurchaseAmount)</div>
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-12 col-md-4">
+                                        <div class="d-flex flex-column my-details-box">
+                                            <div class="my-labels">End of Useful Life (Months)</div>
+                                            @{
+                                                int eufMonths = 0;
+                                                if (!string.IsNullOrEmpty(Obj?.EUF) && int.TryParse(Obj.EUF, out eufMonths))
+                                                {
+                                                    var isEuf = Obj.PurchaseDate.HasValue && DateTime.Today > Obj.PurchaseDate.Value.AddMonths(eufMonths);
+                                                    if (isEuf)
+                                                    {
+                                                        <div class="my-details" style="color: #be1313; font-weight:600;" Typo="Typo.body2">@eufMonths Months</div>
+                                                    }
+                                                    else
+                                                    {
+                                                        <div class="my-details" style="color: #757A90; font-weight:600;" Typo="Typo.body2">@eufMonths Months</div>
+                                                    }
+                                                }
+                                                else
+                                                {
+                                                    <div class="my-details" style="color: #757A90; font-weight:600;" Typo="Typo.body2">0 Months</div>
+                                                }
+                                            }
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col">
+                                <div class="d-flex flex-column gap-2">
+                                    <div>
+                                        <img class="qrimage" src="@QRIMAGE" alt="QR Code" style="width: 100%;height: 145px; border-radius: 10px;" />
+                                    </div>
+                                    <button type="button" class="btn btn-upload-img">Print QR</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="my-tab-content" style="margin-top: 24px;">
+                        <div class="d-flex justify-content-between align-items-center" style="margin: 8px 0px 12px 0px;">
+                            <span class="spantitle">Additional Details</span>
+                            <AuthorizeView Roles="CadAdmin, SysAdmin, GenAdmin,Technical, CshrAdmin">
+                                <Authorized>
+                                    <button class="btn-update-expanding" @onclick="OpenAddDetailsPanel">
+                                        <div class="sign"><FluentIcon Value="@(new Icons.Filled.Size20.Edit())" /></div>
+                                        <div class="text">Update</div>
+                                    </button>
+                                </Authorized>
+                            </AuthorizeView>
+                        </div>
+                        <div class="row" style="--bs-gutter-x: 1.0rem;margin-bottom: 12px;">
+                            <div class="col-sm-12">
+                                <div class="d-flex flex-column my-details-box">
+                                    <div class="my-labels">Name</div>
+                                    <div class="my-details">@(Obj?.Name == "" ? "-" : Obj?.Name)</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row" style="--bs-gutter-x: 1.0rem;margin-bottom: 12px;">
+                            <div class="col-sm-12">
+                                <div class="d-flex flex-column my-details-box">
+                                    <div class="my-labels">Description</div>
+                                    <div class="my-details">@(Obj?.Description == "" ? "-" : Obj?.Description)</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row" style="--bs-gutter-x: 1.0rem;margin-bottom: 12px;">
+                            <div class="col-sm-12 col-md-6">
+                                <div class="d-flex flex-column my-details-box">
+                                    <div class="my-labels">Brand</div>
+                                    <div class="my-details">@(Obj?.Brand == "" ? "-" : Obj?.Brand)</div>
+                                </div>
+                            </div>
+                            <div class="col-sm-12 col-md-6">
+                                <div class="d-flex flex-column my-details-box">
+                                    <div class="my-labels">Model</div>
+                                    <div class="my-details">@(Obj?.Model == "" ? "-" : Obj?.Model)</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row" style="--bs-gutter-x: 1.0rem;margin-bottom: 12px;">
+                            <div class="col-sm-12">
+                                <div class="d-flex flex-column my-details-box">
+                                    <div class="my-labels">Quantity</div>
+                                    <div class="my-details">@Obj?.Quantity</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row" style="--bs-gutter-x: 1.0rem;margin-bottom: 12px;">
+                            <div class="col-sm-12">
+                                <div class="d-flex flex-column my-details-box">
+                                    <div class="my-labels">Remarks</div>
+                                    <div class="d-flex gap-2">
+                                        @foreach (var item in AssetRemarks)
+                                        {
+                                            <div class="btn-chip-skills" style="background: padding-box linear-gradient(#d9dcdf,#d9dcdf),border-box var(--neutral-stroke-control-rest);color: #757a90;">@item.Remark</div>
+                                        }
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </FluentTab>
+                <FluentTab Label="Assigned To" Icon="@(new Icons.Regular.Size24.NotepadPerson())" Id="tab-2">
+                    <div class="my-tab-content">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <span class="spantitle">Currently Assigned To</span>
+                            @if (Obj?.MainAssetId != null)
+                            {
+                                <button type="button" id="openassignedto" class="btn btn-opennewtab" @onclick="@(() => GService.OpenInNewTab($"./main-asset/details/{Obj.MainAssetId}"))"><FluentIcon Value="@(new Icons.Regular.Size20.WindowNew())" /></button>
+                                <FluentTooltip Anchor="openassignedto" Delay="0" Position="TooltipPosition.Bottom">Open</FluentTooltip>
+                            }
+                        </div>
+                        @if (Obj?.MainAssetId == null)
+                        {
+                            <span style="font-style: italic;">No main asset assigned</span>
+                        }
+                        else
+                        {
+                            <div class="row" style="--bs-gutter-x: 1.0rem;">
+                                <div class="col-sm-12 col-md-9">
+                                    <div class="row" style="--bs-gutter-x: 1.0rem;margin-bottom:12px;">
+                                        <div class="col-sm-12">
+                                            <div class="d-flex flex-column my-details-box">
+                                                <div class="my-labels">Main Asset</div>
+                                                <div class="my-details">@Obj?.MainAsset?.AssetCode</div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="row" style="--bs-gutter-x: 1.0rem;margin-bottom:12px;">
+                                        <div class="col-sm-12">
+                                            <div class="d-flex flex-column my-details-box">
+                                                <div class="my-labels">Type / Category / Sub Category</div>
+                                                <div class="my-details"> @Obj?.Type?.AType_Name / @Obj?.Category?.ACat_Name / @Obj?.SubCategory?.ASubCat_Name</div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="row" style="--bs-gutter-x: 1.0rem;margin-bottom:12px;">
+                                        <div class="col-sm-12">
+                                            <div class="d-flex flex-column my-details-box">
+                                                <div class="my-labels">Date Assigned</div>
+                                                <div class="my-details">@Obj?.MainAssetDateUpdated?.ToString("MMM dd yyyy")</div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col">
+                                    <img class="emp-img" alt="employee image" src="@MainAssetImage" style="width: 100%; height: 186px; object-fit: cover;border-radius: 10px;" />
+                                </div>
+                            </div>
+                        }
+
+                    </div>
+
+                    <div class="my-tab-content" style="margin-top: 24px;">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <span class="spantitle">Assigned History</span>
+                        </div>
+                        @if (AssetHistory.Count == 0)
+                        {
+                            <span style="font-style: italic;">Never been used.</span>
+                        }
+                        else
+                        {
+
+                        }
+                    </div>
+                </FluentTab>
+                <FluentTab Label="Gallery" Icon="@(new Icons.Regular.Size24.ImageMultiple())" Id="tab-3">
+                    <div class="my-tab-content">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span class="spantitle">Images</span>
+
+                            <button id="MyUploadStream" class="btn btn-upload-img" @onclick="OpenUploadGalleryImgDialog" style="display: flex;align-items: center;padding: 8px 16px;"><FluentIcon Value="@(new Icons.Regular.Size20.ImageAdd())" Style="fill: #faf9f9;margin-right: 4px;" />Upload Image</button>
+                        </div>
+
+                        @if (AssetGalleryImgs.Count == 0)
+                        {
+                            <span style="font-style: italic;">No images uploaded.</span>
+                        }
+                        else
+                        {
+                            <div class="d-flex gap-3 justify-content-center flex-wrap" style="padding: 8px 6px;max-height: 350px;overflow-y: auto;overflow-x: hidden;">
+                                @foreach (var item in AssetGalleryImgs.Take(limitDisplayGalleryList))
+                                {
+                                    <ImageForGallery assetcode="@item.AssetCode" filename="@item.Img_Filename" assettype="access" imgobj="@item" />
+                                }
+                            </div>
+
+                            @if (AssetGalleryImgs.Count > 10 && limitDisplayGalleryList! < AssetGalleryImgs.Count)
+                            {
+                                <div style="padding: 8px 0px 4px 6px;">
+                                    <button type="button" class="btn seemorebutton" @onclick="UpdateLimitGalleryList">
+                                        See more
+                                    </button>
+                                </div>
+                            }
+                        }
+                    </div>
+
+                    <div class="my-tab-content" style="margin-top: 24px;">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span class="spantitle">Asset Images</span>
+
+                            @if (string.IsNullOrEmpty(selectedFolder))
+                            {
+                                <button id="MyUploadStream" class="btn btn-upload-img" @onclick="OpenUploadGalleryImgLogDialog" style="display: flex;align-items: center;padding: 8px 16px;"><FluentIcon Value="@(new Icons.Regular.Size20.FolderAdd())" Style="fill: #faf9f9;margin-right: 4px;" />Add New Folder</button>
+                            }
+                        </div>
+
+                        @if (AssetLogsImgs.Count == 0)
+                        {
+                            <span style="font-style: italic;">No images uploaded.</span>
+                        }
+                        else
+                        {
+                            @* LIST OF IMAGES SA FOLDER *@
+                            <div style="@isdisplayimglogs">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div class="d-flex gap-2 align-items-center">
+                                        <button id="btn-bck-imglogs" class="btn btn-bck-imglogs" @onclick="OnCancelFolderLog"><FluentIcon Value="@(new Icons.Filled.Size20.ArrowLeft())" /> </button>
+                                        <span style="font-size: 16px;font-weight: 600;">@selectedFolder</span>
+                                        <FluentTooltip Anchor="btn-bck-imglogs" Delay="0" Position="TooltipPosition.Bottom">Back</FluentTooltip>
+                                    </div>
+                                    <div>
+                                        <FluentInputFile OnInputFileChange="@UploadAdditionImgLogToFolder" AnchorId="MyUploadStreamAddImgLog" DragDropZoneVisible="false" Mode="InputFileMode.Stream" Multiple="true" Accept="image/*" />
+                                        <button id="MyUploadStreamAddImgLog" class="btn btn-upload-img" style="display: flex;align-items: center;padding: 8px 16px;"><FluentIcon Value="@(new Icons.Regular.Size20.ImageAdd())" Style="fill: #faf9f9;margin-right: 4px;" />Add Image</button>
+                                    </div>
+                                </div>
+                                <div class="d-flex gap-3 justify-content-start flex-wrap" style="padding: 8px 6px;max-height: 350px;overflow-y: auto;overflow-x: hidden;">
+                                    @if (!string.IsNullOrEmpty(selectedFolder))
+                                    {
+                                        @foreach (var item in SelectedAssetLogsImgs.Take(limitDisplayLogsList))
+                                        {
+                                            <ImageForLogs assetcode="@item.AssetCode" verid="@item.ImgVerifyId" assettype="access" imgobj="@item" />
+                                        }
+                                    }
+                                </div>
+
+                                @if (SelectedAssetLogsImgs.Count > 10 && limitDisplayLogsList! < SelectedAssetLogsImgs.Count)
+                                {
+                                    <div style="padding: 8px 0px 4px 6px;">
+                                        <button type="button" class="btn seemorebutton" @onclick="UpdateLimitLogsList">
+                                            See more
+                                        </button>
+                                    </div>
+                                }
+                            </div>
+                            @* LIST OF FOLDERS *@
+                            <div style=" @isdisplayimglogsfolder">
+                                <div class="d-flex flex-wrap" style="padding: 8px 6px;max-height: 350px;overflow-y: auto;overflow-x: hidden;">
+                                    @foreach (var item in groupedAssetLogsImgs.Values)
+                                    {
+                                        <div class="asset-imgllog-folder" @onclick="@(() => OnOpenFolderLog(item.FolderTitle,item.FolderTitleVerId))">
+                                            <img src="./images/icons/folder.png" alt="folder" />
+                                            <div style="font-size: 13px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;text-align: center;">@item.FolderTitle</div>
+                                        </div>
+                                    }
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </FluentTab>
+            </FluentTabs>
+        </div>
+    </div>
+</div>
+
+
+@code {
+    #region IMAGE LOGS
+    private string isdisplayimglogs = "display: none !important;";
+    private string isdisplayimglogsfolder = "display: block  !important;";
+    private string selectedFolder = "";
+    private string selectedFolderVerid = "";
+
+    private void OnOpenFolderLog(string title, string verid)
+    {
+        isdisplayimglogs = "display: block !important;";
+        isdisplayimglogsfolder = "display: none  !important;";
+
+        selectedFolder = title;
+        selectedFolderVerid = verid;
+        SelectedAssetLogsImgs = AssetLogsImgs.Where(e => e.FolderTitleVerId == verid).ToList();
+    }
+    private void OnCancelFolderLog()
+    {
+        isdisplayimglogs = "display: none !important;";
+        isdisplayimglogsfolder = "display: block  !important;";
+        selectedFolder = "";
+        selectedFolderVerid = "";
+        SelectedAssetLogsImgs.Clear();
+
+    }
+
+
+    private async Task UploadAdditionImgLogToFolder(InputFileChangeEventArgs e)
+    {
+        List<AccessImgLogT> ImageListToUpload = [];
+        MultipartFormDataContent StoreImage = [];
+        int checkexist = 0;
+        foreach (var itembrw in e.GetMultipleFiles())
+        {
+
+            long imgSize = long.MaxValue;
+            var IBrows = itembrw;
+            var ImgFileName = itembrw.Name;
+            var ImgContentType = itembrw.ContentType;
+
+            byte[] ImgBuffer;
+            string ImageUrl;
+
+            using (var stream = IBrows.OpenReadStream(imgSize))
+            using (var memoryStream = new MemoryStream())
+            {
+                await stream.CopyToAsync(memoryStream);
+                ImgBuffer = memoryStream.ToArray();
+            }
+
+            ImageUrl = $"data:{ImgContentType};base64,{Convert.ToBase64String(ImgBuffer)}";
+
+            if (itembrw.Name is null)
+            {
+                return;
+            }
+            else
+            {
+                // Check if the filename already exists on the server
+                var isFilenameexist = await AccessAssSvc.IsLogFileNameExist(Obj.JMCode, ImgFileName, selectedFolder);
+                if (isFilenameexist != 0)
+                {
+                    checkexist++;
+                    continue; // Skip this file and move to the next one
+                }
+
+                using var content = new MultipartFormDataContent();
+                var fileContent = new ByteArrayContent(ImgBuffer);
+                fileContent.Headers.ContentType = new System.Net.Http.Headers.MediaTypeHeaderValue(ImgContentType);
+
+                StoreImage.Add(content: fileContent, name: "\"files\"", fileName: ImgFileName);
+
+                var verifyCode = DateTime.Now.ToString("yyyyMMddhhmmssfff");
+
+                AccessImgLogT _model = new()
+                    {
+                        ImgVerifyId = verifyCode,
+                        AssetCode = Obj.AssetCode,
+                        Img_Filename = ImgFileName,
+                        Img_Contenttype = ImgContentType,
+                        Img_URL = ImageUrl,
+                        CategoryId = Obj.CategoryId,
+                        SubCategoryId = Obj.SubCategoryId,
+                        Img_Data = ImgBuffer,
+                        JM_Code = Obj.JMCode,
+                        FolderTitle = selectedFolder,
+                        FolderTitleVerId = selectedFolderVerid
+                    };
+
+                ImageListToUpload.Add(_model);
+
+                fileContent.Dispose();
+            }
+        }
+
+        await ShowConfirmationBox();
+
+        if (canceled == false)
+        {
+            foreach (var item in ImageListToUpload)
+            {
+                await AccessAssSvc.CreateAssetLogImage(item);
+            }
+            if (checkexist == 1)
+            {
+                ToastSvc.ShowError("Filename already exist.");
+            }
+            else if (checkexist > 1)
+            {
+                ToastSvc.ShowError("Some filenames already exist.");
+            }
+            AssetLogsImgs = await AccessAssSvc.GetLogImagesModelByAsset(Obj.AssetCode);
+            SelectedAssetLogsImgs = AssetLogsImgs.Where(e => e.FolderTitleVerId == selectedFolderVerid).ToList();
+        }
+    }
+    #endregion IMAGE LOGS
+}

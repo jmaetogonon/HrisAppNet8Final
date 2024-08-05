@@ -45,32 +45,29 @@
 }
 
 /* plus sign */
-.sign {
-    width: 100%;
-    transition-duration: .3s;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-}
-
-    .sign svg {
-        width: 15px !important;
+    .btn-secondary-expanding  .sign {
+        width: 100%;
+        transition-duration: .3s;
+        display: flex;
+        align-items: center;
+        justify-content: center;
     }
 
-    .sign svg {
-        fill: #e38d0f !important;
-    }
+        .btn-secondary-expanding .sign svg {
+            width: 15px !important;
+            fill: #e38d0f !important;
+        }
 /* text */
-.text {
-    position: absolute;
-    right: 0%;
-    width: 0%;
-    opacity: 0;
-    color: #e38d0f;
-    font-size: 14px;
-    font-weight: 600;
-    transition-duration: .3s;
-}
+    .btn-secondary-expanding .text {
+        position: absolute;
+        right: 0%;
+        width: 0%;
+        opacity: 0;
+        color: #e38d0f;
+        font-size: 14px;
+        font-weight: 600;
+        transition-duration: .3s;
+    }
 /* hover effect on button width */
 .btn-secondary-expanding:hover {
     width: 140px;
@@ -96,6 +93,23 @@
 .btn-secondary-expanding:active {
     transform: translate(2px,2px);
 }
+
+
+.btn-upload-img {
+    background: padding-box linear-gradient(#0d47a1,#0d47a1),border-box var(--neutral-stroke-control-rest) !important;
+    color: #faf9f9;
+    border-radius: 24px;
+    font-size: 12px;
+    transition: all .5s ease;
+}
+
+    .btn-upload-img:hover {
+        background: padding-box linear-gradient(#27374d,#27374d),border-box var(--neutral-stroke-control-rest) !important;
+        color: #faf9f9;
+        border-radius: 24px;
+        font-size: 12px;
+        transform: scale(1.1);
+    }
 /*#endregion */
 
 /*#region BOX */

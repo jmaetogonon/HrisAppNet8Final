@@ -3,11 +3,7 @@ using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Forms;
 using Microsoft.FluentUI.AspNetCore.Components;
 using Microsoft.JSInterop;
-using ShareLibrary.Models.EmployeeM;
 using ShareLibrary.Models.EmployeeM.EducationM;
-using ShareLibrary.Models.MasterDataM;
-using System.ComponentModel;
-using System.Security.Cryptography.X509Certificates;
 
 namespace HrisAppNet8.Client.Pages.EmployeeP.EmployeesP
 {
@@ -27,6 +23,7 @@ namespace HrisAppNet8.Client.Pages.EmployeeP.EmployeesP
         private string displayAddress = "d-none";
 
         #region EDUCATION VARIABLES
+
         public List<Emp_CollegeT> listOfCollege = [];
         public List<Emp_UndergraduateT> listOfUG = [];
         public List<Emp_OtherEducT> listOfOthers = [];
@@ -36,9 +33,9 @@ namespace HrisAppNet8.Client.Pages.EmployeeP.EmployeesP
         public List<Emp_MasteralT> listOfMasteral = [];
         public List<Emp_SeniorHST> listOfShs = [];
 
-        public List<Emp_TrainingT> listOfTrainings = new();
-        public List<Emp_LicenseT> listofLicense = new();
-        public List<Emp_ProfBackgroundT> listofProfbg = new();
+        public List<Emp_TrainingT> listOfTrainings = [];
+        public List<Emp_LicenseT> listofLicense = [];
+        public List<Emp_ProfBackgroundT> listofProfbg = [];
 
         public bool IsListaddshs;
         public bool IsListaddcoll;
@@ -46,7 +43,8 @@ namespace HrisAppNet8.Client.Pages.EmployeeP.EmployeesP
         public bool IsListaddmas;
         public bool IsListaddothers;
         public bool IsListadddoc;
-        #endregion
+
+        #endregion EDUCATION VARIABLES
 
         protected override async Task OnInitializedAsync()
         {
@@ -63,8 +61,8 @@ namespace HrisAppNet8.Client.Pages.EmployeeP.EmployeesP
             TblCons.RATETYPES = await StaticDataSvc.GetAllRateTypes();
             TblCons.CASHBONDS = await StaticDataSvc.GetAllCashbond();
 
-
             #region TEST DATA
+
             _personalDetailsDTO.FirstName = "a";
             _personalDetailsDTO.LastName = "a";
             _personalDetailsDTO.Nationality = "a";
@@ -97,7 +95,8 @@ namespace HrisAppNet8.Client.Pages.EmployeeP.EmployeesP
             _workInfoDTO.RateTypeId = 1;
             _workInfoDTO.CashBondId = 1;
             _workInfoDTO.Rate = "1";
-            #endregion
+
+            #endregion TEST DATA
 
             HandleDateHiredChanged();
             AddNewEduc(1);
@@ -112,7 +111,6 @@ namespace HrisAppNet8.Client.Pages.EmployeeP.EmployeesP
             AddNewEduc(10);
             AddNewEduc(11);
         }
-
 
         private async Task SaveEmployee()
         {
@@ -156,7 +154,7 @@ namespace HrisAppNet8.Client.Pages.EmployeeP.EmployeesP
 
             var ADDEDEMPLOYEE = await EmpSvc.GetSingleObjByVerify(FINALVERIFYID);
 
-            /*
+
             var _finalAddress = new Emp_AddressT()
             {
                 Verify_Id = FINALVERIFYID,
@@ -222,11 +220,16 @@ namespace HrisAppNet8.Client.Pages.EmployeeP.EmployeesP
                 newPositionCode = TblCons.SUBPOSITIONS.FirstOrDefault(e => e.Id == _finalEmp.PositionId)!.PosCode
             };
             await EmpSvc.CreatePosHistory(_finalEmpPositionHistory);
-            */
 
-            //UPDATE SUBPOSITION ------
 
-            /*var _finalRateHistory = new Emp_RateHistoryT()
+            //UPDATE SUBPOSITION -----
+            var subPosniEmp = await PositionSvc.GetSingleSubPos(ADDEDEMPLOYEE.PositionId);
+            subPosniEmp.Emp_VerifyId = FINALVERIFYID;
+            subPosniEmp.Status = "Active";
+            subPosniEmp.ActiveDate = ADDEDEMPLOYEE.DateHired;
+            await PositionSvc.UpdateSubPos(subPosniEmp);
+
+            var _finalRateHistory = new Emp_RateHistoryT()
             {
                 Rate = _workInfoDTO.Rate,
                 DateStarted = DateTime.Now,
@@ -238,7 +241,6 @@ namespace HrisAppNet8.Client.Pages.EmployeeP.EmployeesP
 
             var _generateEval = await EmpSvc.GenerateStatus(FINALVERIFYID, _finalEmp.DateHired, "Pending");
             await EmpSvc.CreateForEval(_generateEval); //SAVE FOR EVAL */
-
 
             foreach (var _item in ImageList)
             {
@@ -255,9 +257,52 @@ namespace HrisAppNet8.Client.Pages.EmployeeP.EmployeesP
                     Img_Date = DateTime.Now.Date,
                     Verify_Id = FINALVERIFYID,
                 };
-                await EmpSvc.CreateEmpImage(_model);
+                await EmpSvc.CreateEmpImage(_model); //SAVE IMAGE
             }
 
+            foreach (var _item in DocumentList)
+            {
+                DocumentT _model = new()
+                {
+                    EmployeeNo = _finalEmp.EmployeeNo,
+                    Img_Filename = _item.Img_Filename,
+                    Img_Contenttype = _item.Img_Contenttype,
+                    Img_URL = _item.Img_URL,
+                    DivisionId = _finalEmp.DivisionId,
+                    LastName = _finalEmp.LastName,
+                    DepartmentId = _finalEmp.DepartmentId,
+                    Img_Data = _item.Img_Data,
+                    Img_Date = DateTime.Now.Date,
+                    Verify_Id = FINALVERIFYID,
+                };
+                await EmpSvc.CreateEmpDocument(_model); //SAVE DOCUMENT
+            }
+
+            await CreateEduc(1, FINALVERIFYID); //EDUCATIONS
+            await CreateEduc(2, FINALVERIFYID);
+            await CreateEduc(3, FINALVERIFYID);
+            await CreateEduc(4, FINALVERIFYID);
+            await CreateEduc(5, FINALVERIFYID);
+            await CreateEduc(6, FINALVERIFYID);
+            await CreateEduc(7, FINALVERIFYID);
+            await CreateEduc(8, FINALVERIFYID);
+            await CreateEduc(9, FINALVERIFYID);
+            await CreateEduc(10, FINALVERIFYID);
+            await CreateEduc(11, FINALVERIFYID);
+
+            var _finalLeaveCreds = new Emp_LeaveCreditT()
+            {
+                Verify_Id = FINALVERIFYID,
+                EL = 0,
+                ML = 0,
+                PL = 0,
+                SL = 0,
+                VL = 0,
+                OL = 0,
+            }; 
+            await EmpSvc.CreateLeaveCredit(_finalLeaveCreds); //SAVE LEAVE CREDIT
+
+            await  UserSvc.CreateAuditlog(ClaimCons.Emp_Id, "CREATE", "Model");
 
             NavManager.NavigateTo("/employees");
             ToastSvc.ShowSuccess("Added Successfully.");
@@ -276,6 +321,7 @@ namespace HrisAppNet8.Client.Pages.EmployeeP.EmployeesP
         {
             MyWizard.GoToStepAsync(WizardIndex + 1);
         }
+
         private void SubmitWorkData()
         {
             MyWizard.GoToStepAsync(WizardIndex + 1);
@@ -356,6 +402,7 @@ namespace HrisAppNet8.Client.Pages.EmployeeP.EmployeesP
         #endregion FUNCTIONS
 
         #region EDUCATION FUNCTIONS
+
         public void AddNewEduc(int type)
         {
             switch (type)
@@ -363,38 +410,49 @@ namespace HrisAppNet8.Client.Pages.EmployeeP.EmployeesP
                 case 1: // PRIMARY
                     listOfPrimary.Add(new Emp_PrimaryT { Verify_Id = _personalDetailsDTO.Verify_Id });
                     break;
+
                 case 2: //SECONDARY
                     listOfSecondary.Add(new Emp_SecondaryT { Verify_Id = _personalDetailsDTO.Verify_Id });
                     break;
+
                 case 3: //SHS
                     listOfShs.Add(new Emp_SeniorHST { Verify_Id = _personalDetailsDTO.Verify_Id });
                     break;
+
                 case 4: //COLLEGE
                     listOfCollege.Add(new Emp_CollegeT { Verify_Id = _personalDetailsDTO.Verify_Id });
                     break;
+
                 case 5: //UG
                     listOfUG.Add(new Emp_UndergraduateT { Verify_Id = _personalDetailsDTO.Verify_Id });
                     break;
+
                 case 6: //MASTERAL
                     listOfMasteral.Add(new Emp_MasteralT { Verify_Id = _personalDetailsDTO.Verify_Id });
                     break;
+
                 case 7: //DOCTORATE
                     listOfDoctorate.Add(new Emp_DoctorateT { Verify_Id = _personalDetailsDTO.Verify_Id });
                     break;
+
                 case 8: //OTHERS
                     listOfOthers.Add(new Emp_OtherEducT { Verify_Id = _personalDetailsDTO.Verify_Id });
                     break;
+
                 case 9: //LICENSE
                     listofLicense.Add(new Emp_LicenseT { Verify_Id = _personalDetailsDTO.Verify_Id });
                     break;
+
                 case 10: //TRAININGS
                     listOfTrainings.Add(new Emp_TrainingT { Verify_Id = _personalDetailsDTO.Verify_Id });
                     break;
+
                 case 11: //PROF BG
                     listofProfbg.Add(new Emp_ProfBackgroundT { Verify_Id = _personalDetailsDTO.Verify_Id });
                     break;
             }
         }
+
         public void RemoveNewEduc(int type)
         {
             switch (type)
@@ -402,41 +460,247 @@ namespace HrisAppNet8.Client.Pages.EmployeeP.EmployeesP
                 case 1: // PRIMARY
                     listOfPrimary.RemoveAt(listOfPrimary.Count - 1);
                     break;
+
                 case 2: //SECONDARY
                     listOfSecondary.RemoveAt(listOfSecondary.Count - 1);
                     break;
+
                 case 3: //SHS
                     listOfShs.RemoveAt(listOfShs.Count - 1);
                     break;
+
                 case 4: //COLLEGE
                     listOfCollege.RemoveAt(listOfCollege.Count - 1);
                     break;
+
                 case 5: //UG
                     listOfUG.RemoveAt(listOfUG.Count - 1);
                     break;
+
                 case 6: //MASTERAL
                     listOfMasteral.RemoveAt(listOfMasteral.Count - 1);
                     break;
+
                 case 7: //DOCTORATE
                     listOfDoctorate.RemoveAt(listOfDoctorate.Count - 1);
                     break;
+
                 case 8: //OTHERS
                     listOfOthers.RemoveAt(listOfOthers.Count - 1);
                     break;
+
                 case 9: //LICENSE
                     listofLicense.RemoveAt(listofLicense.Count - 1);
                     break;
+
                 case 10: //TRAININGS
                     listOfTrainings.RemoveAt(listOfTrainings.Count - 1);
                     break;
+
                 case 11: //PROF BG
                     listofProfbg.RemoveAt(listofProfbg.Count - 1);
                     break;
             }
         }
-        #endregion
+
+        private async Task CreateEduc(int type, string verid)
+        {
+            switch (type)
+            {
+                case 1: // PRIMARY
+                    var validRecords = listOfPrimary.Where(pri => !string.IsNullOrEmpty(pri.PriSchoolName) || !string.IsNullOrEmpty(pri.PriSchoolLoc)
+                     || !string.IsNullOrEmpty(pri.PriAward) || !string.IsNullOrEmpty(pri.PriSchoolYear)).ToList();
+
+                    if (validRecords.Count == 0)
+                        return;
+
+                    foreach (var pri in validRecords)
+                    {
+                        pri.Verify_Id = verid;
+                        await EducEmpSvc.CreatePrimary(pri);
+                    }
+                    listOfPrimary.Clear();
+                    AddNewEduc(1);
+                    break;
+
+                case 2: //SECONDARY
+                    var validSecodary = listOfSecondary.Where(sec => !string.IsNullOrEmpty(sec.SecSchoolName) || !string.IsNullOrEmpty(sec.SecSchoolLoc)
+                   || !string.IsNullOrEmpty(sec.SecAward) || !string.IsNullOrEmpty(sec.SecSchoolYear)).ToList();
+                    if (validSecodary.Count == 0)
+                        return;
+
+                    foreach (var sec in validSecodary)
+                    {
+                        sec.Verify_Id = verid;
+                        await EducEmpSvc.CreateSecondary(sec);
+                    }
+
+                    listOfSecondary.Clear();
+                    AddNewEduc(2);
+                    break;
+
+                case 3: //SHS
+                    var validShs = listOfShs.Where(shs => !string.IsNullOrEmpty(shs.ShsSchoolName) || !string.IsNullOrEmpty(shs.ShsSchoolLoc)
+                    || !string.IsNullOrEmpty(shs.ShsAward) || !string.IsNullOrEmpty(shs.ShsSchoolYear)).ToList();
+                    if (validShs.Count == 0)
+                        return;
+
+                    foreach (var shs in validShs)
+                    {
+                        shs.Verify_Id = verid;
+                        await EducEmpSvc.CreateSenior(shs);
+                    }
+
+                    listOfShs.Clear();
+                    AddNewEduc(3);
+                    break;
+
+                case 4: //COLLEGE
+                    var validCollege = listOfCollege.Where(coll => !string.IsNullOrEmpty(coll.CollSchoolName) || !string.IsNullOrEmpty(coll.CollSchoolLoc)
+                   || !string.IsNullOrEmpty(coll.CollAward) || !string.IsNullOrEmpty(coll.CollSchoolYear) || !string.IsNullOrEmpty(coll.CollCourse)).ToList();
+                    if (validCollege.Count == 0)
+                        return;
+
+                    foreach (var coll in validCollege)
+                    {
+                        coll.Verify_Id = verid;
+                        await EducEmpSvc.CreateCollege(coll);
+                    }
+
+                    listOfCollege.Clear();
+                    AddNewEduc(4);
+                    break;
+
+                case 5: //UG
+                    var validUG = listOfUG.Where(e => !string.IsNullOrEmpty(e.UGSchoolName) || !string.IsNullOrEmpty(e.UGSchoolLoc)
+                    || !string.IsNullOrEmpty(e.UGAward) || !string.IsNullOrEmpty(e.UGSchoolYear)
+                    || !string.IsNullOrEmpty(e.UGCourse)).ToList();
+
+                    if (validUG.Count == 0)
+                        return;
+
+                    foreach (var item in validUG)
+                    {
+                        item.Verify_Id = verid;
+                        await EducEmpSvc.CreateUndergraduate(item);
+                    }
+
+                    listOfUG.Clear();
+                    AddNewEduc(5);
+                    break;
+
+                case 6: //MASTERAL
+                    var validMasteral = listOfMasteral.Where(mas => !string.IsNullOrEmpty(mas.MasSchoolName) || !string.IsNullOrEmpty(mas.MasSchoolLoc)
+                    || !string.IsNullOrEmpty(mas.MasAward) || !string.IsNullOrEmpty(mas.MasSchoolYear)
+                    || !string.IsNullOrEmpty(mas.MasCourse)).ToList();
+
+                    if (validMasteral.Count == 0)
+                        return;
+
+                    foreach (var mas in validMasteral)
+                    {
+                        mas.Verify_Id = verid;
+                        await EducEmpSvc.CreateMasteral(mas);
+                    }
+
+                    listOfMasteral.Clear();
+                    AddNewEduc(6);
+                    break;
+
+                case 7: //DOCTORATE
+                    var validDoctorate = listOfDoctorate.Where(doc => !string.IsNullOrEmpty(doc.DocSchoolName) || !string.IsNullOrEmpty(doc.DocSchoolLoc)
+                    || !string.IsNullOrEmpty(doc.DocAward) || !string.IsNullOrEmpty(doc.DocSchoolYear)
+                    || !string.IsNullOrEmpty(doc.DocCourse)).ToList();
+
+                    if (validDoctorate.Count == 0)
+                        return;
+
+                    foreach (var doc in validDoctorate)
+                    {
+                        doc.Verify_Id = verid;
+                        await EducEmpSvc.CreateDoctorate(doc);
+                    }
+
+                    listOfDoctorate.Clear();
+                    AddNewEduc(7);
+                    break;
+
+                case 8: //OTHERS
+                    var validothers = listOfOthers.Where(other => !string.IsNullOrEmpty(other.OthersSchoolType) || !string.IsNullOrEmpty(other.OthersSchoolName)
+                   || !string.IsNullOrEmpty(other.OthersSchoolLoc) || !string.IsNullOrEmpty(other.OthersAward)
+                   || !string.IsNullOrEmpty(other.OthersSchoolYear) || !string.IsNullOrEmpty(other.OthersCourse)).ToList();
+                    
+                    if (validothers.Count == 0)
+                        return;
+
+                    foreach (var others in validothers)
+                    {
+                        others.Verify_Id = verid;
+                        await EducEmpSvc.CreateOtherEduc(others);
+                    }
+
+                    listOfOthers.Clear();
+                    AddNewEduc(8);
+                    break;
+
+                case 9: //LICENSE
+                    var validLicenses = listofLicense.Where(license =>
+                    !string.IsNullOrEmpty(license.Examination) ||
+                    !string.IsNullOrEmpty(license.Rating) ||
+                    !string.IsNullOrEmpty(license.LicenseNo)).ToList();
+
+                    if (validLicenses.Count == 0)
+                        return;
+
+                    foreach (var license in validLicenses)
+                    {
+                        license.Verify_Id = verid;
+                        await EducEmpSvc.CreateLicense(license);
+                    }
+
+                    listofLicense.Clear();
+                    AddNewEduc(9);
+                    break;
+
+                case 10: //TRAININGS
+                    var validtraining = listOfTrainings.Where(train => !string.IsNullOrEmpty(train.TrainingName)
+                   || !string.IsNullOrEmpty(train.SponsorSpeaker)).ToList();
+                    if (validtraining.Count == 0)
+                        return;
+
+                    foreach (var train in validtraining)
+                    {
+                        train.Verify_Id = verid;
+                        await EducEmpSvc.CreateTraining(train);
+                    }
+
+                    listOfTrainings.Clear();
+                    AddNewEduc(10);
+                    break;
+
+                case 11: //PROF BG
+                    var validBg = listofProfbg.Where(item => !string.IsNullOrEmpty(item.CompanyName)
+                     || !string.IsNullOrEmpty(item.Position)).ToList();
+
+                    if (validBg.Count == 0)
+                        return;
+
+                    foreach (var bg in validBg)
+                    {
+                        bg.Verify_Id = verid;
+                        await EducEmpSvc.CreateProfBg(bg);
+                    }
+
+                    listOfTrainings.Clear();
+                    AddNewEduc(11);
+                    break;
+            }
+        }
+
+        #endregion EDUCATION FUNCTIONS
 
         #region DIALOGS
+
         private async Task OpenAddPositionDialog()
         {
             var dialog = await DialogSvc.ShowDialogAsync<Add_SubPosition>(null!, new DialogParameters()
@@ -455,7 +719,8 @@ namespace HrisAppNet8.Client.Pages.EmployeeP.EmployeesP
                 ToastSvc.ShowSuccess("Added Successfully");
             }
         }
-        #endregion
+
+        #endregion DIALOGS
 
         #region IMAGE VARIABLES
 
@@ -520,12 +785,13 @@ namespace HrisAppNet8.Client.Pages.EmployeeP.EmployeesP
         #endregion IMAGE VARIABLES
 
         #region PDF VARIABLES
-        private FluentInputFile? myPDFUploader = default!;
+
+        //private FluentInputFile? myPDFUploader = default!;
         private List<DocumentT> DocumentList { get; set; } = new();
-        private MultipartFormDataContent PDfFormDataContent = new();
 
         private async Task UploadPDF(InputFileChangeEventArgs e)
         {
+            MultipartFormDataContent PDfFormDataContent = [];
             foreach (var pdfbrwModel in e.GetMultipleFiles())
             {
                 long pdfSize = long.MaxValue;
@@ -572,6 +838,7 @@ namespace HrisAppNet8.Client.Pages.EmployeeP.EmployeesP
                 }
             }
         }
-        #endregion
+
+        #endregion PDF VARIABLES
     }
 }

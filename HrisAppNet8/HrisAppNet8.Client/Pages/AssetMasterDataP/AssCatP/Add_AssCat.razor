@@ -1,0 +1,62 @@
+﻿@implements IDialogContentComponent
+<!-- Header -->
+<FluentDialogHeader ShowDismiss="true">
+    <div class="d-flex flex-column">
+        <FluentLabel Typo="Typography.PaneHeader">
+            New Asset Category
+        </FluentLabel>
+        <FluentLabel Typo="Typography.Body" Style="color: #b2b4c6;">
+            Fill out the necessary information
+        </FluentLabel>
+    </div>
+</FluentDialogHeader>
+
+<!-- Body -->
+<EditForm Model="@Obj" FormName="add_form" OnValidSubmit="SaveButton">
+    <DataAnnotationsValidator />
+
+    <FluentDialogBody>
+        <div class="form-group mb-3">
+            <label class="form-label">Code</label>
+            <InputText @bind-Value="Obj.ACat_Code" readonly class="form-control" style="font-weight:500;" />
+        </div>
+        <div class="form-group mb-3">
+            <label class="form-label">Name</label>
+            <InputText @bind-Value="Obj.ACat_Name" class="form-control" />
+            <ValidationMessage For="()=>Obj.ACat_Name" />
+        </div>
+    </FluentDialogBody>
+
+    <!-- Footer -->
+    <FluentDialogFooter>
+        <button @onclick="CancelAsync" type="button" class="btn btn-dialog-cancel">Cancel</button>
+        <button type="submit" class="btn btn-dialog-save">Save</button>
+    </FluentDialogFooter>
+</EditForm>
+
+@code {
+    [CascadingParameter] public FluentDialog Dialog { get; set; } = default!;
+
+    private AssetCategoryT Obj { get; set; } = new();
+
+    protected override async Task OnInitializedAsync()
+    {
+        await OnGenerateCode();
+    }
+
+    private async Task SaveButton()
+    {
+        await CatAssetSvc.CreateObj(Obj);
+        await Dialog.CloseAsync(Obj);
+    }
+
+    private async Task OnGenerateCode()
+    {
+        int lastCount = await CatAssetSvc.GetLastCode() + 1;
+        string rolesCode = lastCount.ToString().PadLeft(2, '0');
+        Obj.ACat_Code = "CAT" + rolesCode;
+    }
+
+    private async Task CancelAsync() => await Dialog.CancelAsync();
+
+}

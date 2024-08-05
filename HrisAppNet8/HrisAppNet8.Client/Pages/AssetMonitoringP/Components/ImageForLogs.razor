@@ -1,0 +1,63 @@
+﻿<style>
+    .img-gallery-div {
+        transition: all .5s ease;
+    }
+
+        .img-gallery-div:hover {
+            /* filter: blur(1px); */
+            cursor: pointer;
+            transform: scale(1.1);
+            margin: 0px 4px;
+        }
+</style>
+
+<div style="width: 195px;height: 155px;" class="img-gallery-div" data-remark="@imgobj?.FolderTitle" data-datetime="@imgobj?.Img_Date.ToString("hh:dd tt")" data-date="@imgobj?.Img_Date.ToString("MMM dd yyyy")">
+    <img src="@image" class="img-gallery-div-img" alt="@imgobj?.FolderTitle" style="object-fit: cover;border-radius: 8px;height: inherit;width: inherit;border: 1px solid #ced4da;" />
+    <div style="position: relative;bottom: 21px;background: rgba(49, 50, 52, 0.7);color: #faf9f9;padding: 0px 4px;border-bottom-left-radius: 8px;border-bottom-right-radius: 8px;">
+        <div class="d-flex flex-column">
+            <div style="font-size: 12px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;">
+                @imgobj?.Img_Filename
+            </div>
+            @* <div style="font-size: 10px;">
+                @imgobj?.Img_Date.ToString("MMM dd yyyy")
+            </div> *@
+        </div>
+    </div>
+</div>
+@code {
+
+    [Parameter] public string assetcode { get; set; } = "";
+    [Parameter] public string assettype { get; set; } = "";
+    [Parameter] public string verid { get; set; } = "";
+    [Parameter] public AccessImgLogT? imgobj { get; set; }
+
+    private string image = "./images/icons/asset-holder.jpg";
+
+    protected override async Task OnParametersSetAsync()
+    {
+        byte[] imagemodel = null!;
+
+        try
+        {
+            switch (assettype)
+            {
+                case "main":
+                    imagemodel = await AccessAssSvc.GetImageByte(assetcode);
+                    break;
+                case "consumable":
+                    imagemodel = await AccessAssSvc.GetImageByte(assetcode);
+                    break;
+                case "license":
+                    imagemodel = await AccessAssSvc.GetImageByte(assetcode);
+                    break;
+                default:
+                    imagemodel = await AccessAssSvc.GetLogImageByteByVerId(assetcode, verid);
+                    break;
+            }
+            image = $"data:image/*;base64,{Convert.ToBase64String(imagemodel)}";
+        }
+        catch (Exception)
+        {
+        }
+    }
+}

@@ -1,0 +1,324 @@
+﻿@page "/employee/details/{id:int}"
+
+@rendermode InteractiveAuto
+<div>
+    <div class="row">
+        @* LEFT PANEL *@
+        <div class="col-sm-12 col-md-3">
+            <div class="d-flex flex-column left-panel gap-3">
+                <div class="d-flex align-items-center">
+                    <i class="bi bi-chevron-left btn-back-tomainpage" id="btnbckfortooltip" @onclick="@(() => NavManager.NavigateTo("/employees"))"></i>
+                    <FluentTooltip Anchor="btnbckfortooltip" Delay="0" Position="TooltipPosition.Bottom">Back</FluentTooltip>
+                    <span class="spantitle">Employee Details</span>
+                </div>
+                <div class="d-flex justify-content-center">
+                    <FluentPersona Class="@ImgBorderStatus(Obj?.EmploymentStatusId ?? 0)" Image="@EmployeeImage" ImageSize="230px"></FluentPersona>
+                </div>
+                <div class="d-flex flex-column align-items-center gap-1">
+                    <div class="left-panel-name">@Obj?.FirstName @Obj?.LastName</div>
+                    <div class="@StatusChipColor(Obj?.StatusId ?? 0)">@Obj?.Status?.Name</div>
+                </div>
+
+                <div class="d-flex flex-column gap-2">
+                    <div class="d-flex flex-column my-details-box">
+                        <div class="my-labels">Employment Status</div>
+                        <div class="my-details">@Obj?.EmploymentStatus?.Name</div>
+                    </div>
+                    <div class="d-flex flex-column my-details-box">
+                        <div class="my-labels">Company ID No.</div>
+                        <div class="my-details">@Obj?.EmployeeNo</div>
+                    </div>
+                    <div class="d-flex flex-column my-details-box">
+                        <div class="my-labels">Date Hired</div>
+                        <div class="my-details">@Obj?.DateHired.ToString("MMM dd, yyyy")</div>
+                    </div>
+                    <div class="d-flex flex-column my-details-box">
+                        <div class="my-labels">Email</div>
+                        <div class="my-details">@Obj?.Email</div>
+                    </div>
+                    <div class="d-flex flex-column my-details-box">
+                        <div class="my-labels">Phone</div>
+                        <div class="my-details">+63 @Obj?.MobileNumber</div>
+                    </div>
+                    <div class="d-flex flex-column my-details-box">
+                        <div class="my-labels">Position</div>
+                        <div class="my-details">@TblCons.SUBPOSITIONS.FirstOrDefault(e => e.Id == Obj?.PositionId)?.Description</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        @* DETAILS PANEL *@
+        <div class="col">
+            <FluentTabs Class="empDetails">
+                <FluentTab Label="Personal Data" Icon="@(new Icons.Regular.Size24.BookDatabase())" Id="tab-1">
+                    <div class="my-tab-content">
+                        <div class="d-flex justify-content-between align-items-center" style="margin: 8px 0px 12px 0px;">
+                            <span class="spantitle">Personal Data</span>
+                            <AuthorizeView Roles="CadAdmin, SysAdmin, HR">
+                                <Authorized>
+                                    <button class="btn-update-expanding">
+                                        <div class="sign"><FluentIcon Value="@(new Icons.Filled.Size20.Edit())" /></div>
+                                        <div class="text">Update</div>
+                                    </button>
+                                </Authorized>
+                            </AuthorizeView>
+                        </div>
+                        <div class="row" style="--bs-gutter-x: 1.0rem;margin-bottom: 12px;">
+                            <div class="col-sm-12">
+                                <div class="d-flex flex-column my-details-box">
+                                    <div class="my-labels">Full Name</div>
+                                    <div class="my-details">@Obj?.FirstName @Obj?.MiddleName @Obj?.LastName @Obj?.Extension</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row" style="--bs-gutter-x: 1.0rem;margin-bottom: 12px;">
+                            <div class="col-sm-12 col-md-4">
+                                <div class="d-flex flex-column my-details-box">
+                                    <div class="my-labels">Birthdate</div>
+                                    <div class="my-details">@Obj?.Birthdate.ToString("MMM dd, yyyy")</div>
+                                </div>
+                            </div>
+                            <div class="col-sm-12 col-md-4">
+                                <div class="d-flex flex-column my-details-box">
+                                    <div class="my-labels">Age</div>
+                                    <div class="my-details">@Obj?.Age</div>
+                                </div>
+                            </div>
+                            <div class="col-sm-12 col-md-4">
+                                <div class="d-flex flex-column my-details-box">
+                                    <div class="my-labels">Gender</div>
+                                    <div class="my-details">@Obj?.Gender?.Name</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row" style="--bs-gutter-x: 1.0rem;margin-bottom: 12px;">
+                            <div class="col-sm-12 col-md-6">
+                                <div class="d-flex flex-column my-details-box">
+                                    <div class="my-labels">Nationality</div>
+                                    <div class="my-details">@Obj?.Nationality</div>
+                                </div>
+                            </div>
+                            <div class="col-sm-12 col-md-6">
+                                <div class="d-flex flex-column my-details-box">
+                                    <div class="my-labels">Civil Status</div>
+                                    <div class="my-details">@Obj?.CivilStatus?.Name</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row" style="--bs-gutter-x: 1.0rem;margin-bottom: 12px;">
+                            <div class="col-sm-12 col-md-6">
+                                <div class="d-flex flex-column my-details-box">
+                                    <div class="my-labels">Phone</div>
+                                    <div class="my-details">@Obj?.MobileNumber</div>
+                                </div>
+                            </div>
+                            <div class="col-sm-12 col-md-6">
+                                <div class="d-flex flex-column my-details-box">
+                                    <div class="my-labels">Email</div>
+                                    <div class="my-details">@Obj?.Email</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row" style="--bs-gutter-x: 1.0rem;margin-bottom: 12px;">
+                            <div class="col-sm-12 col-md-4">
+                                <div class="d-flex flex-column my-details-box">
+                                    <div class="my-labels">Religion</div>
+                                    <div class="my-details">@Obj?.Religion</div>
+                                </div>
+                            </div>
+                            <div class="col-sm-12 col-md-4">
+                                <div class="d-flex flex-column my-details-box">
+                                    <div class="my-labels">Weight(kg)</div>
+                                    <div class="my-details">@Obj?.Weight</div>
+                                </div>
+                            </div>
+                            <div class="col-sm-12 col-md-4">
+                                <div class="d-flex flex-column my-details-box">
+                                    <div class="my-labels">Height(cm)</div>
+                                    <div class="my-details">@Obj?.Height</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row" style="--bs-gutter-x: 1.0rem;margin-bottom: 12px;">
+                            <div class="col-sm-12 col-md-6">
+                                <div class="d-flex flex-column my-details-box">
+                                    <div class="my-labels">PHIC No.</div>
+                                    <div class="my-details">@_pHealthHolder</div>
+                                </div>
+                            </div>
+                            <div class="col-sm-12 col-md-6">
+                                <div class="d-flex flex-column my-details-box">
+                                    <div class="my-labels">HDMF No.</div>
+                                    <div class="my-details">@_pagIbigHolder</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row" style="--bs-gutter-x: 1.0rem;margin-bottom: 12px;">
+                            <div class="col-sm-12 col-md-6">
+                                <div class="d-flex flex-column my-details-box">
+                                    <div class="my-labels">SSS No.</div>
+                                    <div class="my-details">@_sssHolder</div>
+                                </div>
+                            </div>
+                            <div class="col-sm-12 col-md-6">
+                                <div class="d-flex flex-column my-details-box">
+                                    <div class="my-labels">TIN No.</div>
+                                    <div class="my-details">@_tinHolder</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="my-tab-content" style="margin-top: 24px;">
+                        <div class="d-flex justify-content-between align-items-center" style="margin: 8px 0px 12px 0px;">
+                            <span class="spantitle">Address Information</span>
+                            <AuthorizeView Roles="CadAdmin, SysAdmin, HR">
+                                <Authorized>
+                                    <button class="btn-update-expanding">
+                                        <div class="sign"><FluentIcon Value="@(new Icons.Filled.Size20.Edit())" /></div>
+                                        <div class="text">Update</div>
+                                    </button>
+                                </Authorized>
+                            </AuthorizeView>
+                        </div>
+                        <span style="font-size: 14px;font-weight: 600;color: #26446e;">Present Address</span>
+                        <div class="row" style="--bs-gutter-x: 1.0rem;margin-bottom: 12px;">
+                            <div class="col-sm-12">
+                                <div class="d-flex flex-column my-details-box">
+                                    <div class="my-labels">(Unit/House/Building/Street Number, Street Name, Barangay Name)</div>
+                                    <div class="my-details">@AddressObj?.CurrentAdd</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row" style="--bs-gutter-x: 1.0rem;margin-bottom: 12px;">
+                            <div class="col-sm-12 col-md-3">
+                                <div class="d-flex flex-column my-details-box">
+                                    <div class="my-labels">City</div>
+                                    <div class="my-details">@AddressObj?.CurrentCity</div>
+                                </div>
+                            </div>
+                            <div class="col-sm-12 col-md-3">
+                                <div class="d-flex flex-column my-details-box">
+                                    <div class="my-labels">Province</div>
+                                    <div class="my-details">@AddressObj?.CurrentProvince</div>
+                                </div>
+                            </div>
+                            <div class="col-sm-12 col-md-3">
+                                <div class="d-flex flex-column my-details-box">
+                                    <div class="my-labels">ZipCode</div>
+                                    <div class="my-details">@AddressObj?.CurrentZipCode</div>
+                                </div>
+                            </div>
+                            <div class="col-sm-12 col-md-3">
+                                <div class="d-flex flex-column my-details-box">
+                                    <div class="my-labels">Country</div>
+                                    <div class="my-details">@AddressObj?.CurrentCountry</div>
+                                </div>
+                            </div>
+                        </div>
+                        <span style="font-size: 14px;font-weight: 600;color: #26446e;">Permanent Address</span>
+                        <div class="row" style="--bs-gutter-x: 1.0rem;margin-bottom: 12px;">
+                            <div class="col-sm-12">
+                                <div class="d-flex flex-column my-details-box">
+                                    <div class="my-labels">(Unit/House/Building/Street Number, Street Name, Barangay Name)</div>
+                                    <div class="my-details">@AddressObj?.PermanentAdd</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row" style="--bs-gutter-x: 1.0rem;margin-bottom: 12px;">
+                            <div class="col-sm-12 col-md-3">
+                                <div class="d-flex flex-column my-details-box">
+                                    <div class="my-labels">City</div>
+                                    <div class="my-details">@AddressObj?.PermanentCity</div>
+                                </div>
+                            </div>
+                            <div class="col-sm-12 col-md-3">
+                                <div class="d-flex flex-column my-details-box">
+                                    <div class="my-labels">Province</div>
+                                    <div class="my-details">@AddressObj?.PermanentProvince</div>
+                                </div>
+                            </div>
+                            <div class="col-sm-12 col-md-3">
+                                <div class="d-flex flex-column my-details-box">
+                                    <div class="my-labels">ZipCode</div>
+                                    <div class="my-details">@AddressObj?.PermanentZipCode</div>
+                                </div>
+                            </div>
+                            <div class="col-sm-12 col-md-3">
+                                <div class="d-flex flex-column my-details-box">
+                                    <div class="my-labels">Country</div>
+                                    <div class="my-details">@AddressObj?.PermanentCountry</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="my-tab-content" style="margin-top: 24px;">
+                        <div class="d-flex justify-content-between align-items-center" style="margin: 8px 0px 12px 0px;">
+                            <span class="spantitle">Person to Notify in Case of Emergency</span>
+                            <AuthorizeView Roles="CadAdmin, SysAdmin, HR">
+                                <Authorized>
+                                    <button class="btn-update-expanding">
+                                        <div class="sign"><FluentIcon Value="@(new Icons.Filled.Size20.Edit())" /></div>
+                                        <div class="text">Update</div>
+                                    </button>
+                                </Authorized>
+                            </AuthorizeView>
+                        </div>
+                        <div class="row" style="--bs-gutter-x: 1.0rem;margin-bottom: 12px;">
+                            <div class="col-sm-12">
+                                <div class="d-flex flex-column my-details-box">
+                                    <div class="my-labels">Name</div>
+                                    <div class="my-details">@Obj?.EmerName</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row" style="--bs-gutter-x: 1.0rem;margin-bottom: 12px;">
+                            <div class="col-sm-12 col-md-6">
+                                <div class="d-flex flex-column my-details-box">
+                                    <div class="my-labels">Relationship</div>
+                                    <div class="my-details">@Obj?.EmerRelationship?.Name</div>
+                                </div>
+                            </div>
+                            <div class="col-sm-12 col-md-6">
+                                <div class="d-flex flex-column my-details-box">
+                                    <div class="my-labels">Phone</div>
+                                    <div class="my-details">@Obj?.EmerMobNum</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row" style="--bs-gutter-x: 1.0rem;margin-bottom: 12px;">
+                            <div class="col-sm-12">
+                                <div class="d-flex flex-column my-details-box">
+                                    <div class="my-labels">Address</div>
+                                    <div class="my-details">@Obj?.EmerAddress</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </FluentTab>
+                <FluentTab Label="Work Data" Icon="@(new Icons.Regular.Size24.HomeDatabase())" Id="tab-2">
+                    <div class="my-tab-content"> Tab one content. This is for testing.</div>
+                </FluentTab>
+                <FluentTab Label="Education" Icon="@(new Icons.Regular.Size24.BuildingTownhouse())" Id="tab-3">
+                    <div class="my-tab-content"> Tab one content. This is for testing.</div>
+                </FluentTab>
+                <FluentTab Label="Professional Background" Icon="@(new Icons.Regular.Size24.Briefcase())" Id="tab-4">
+                    <div class="my-tab-content"> Tab one content. This is for testing.</div>
+                </FluentTab>
+                <FluentTab Label="Attachment" Icon="@(new Icons.Regular.Size24.DocumentPdf())" Id="tab-5">
+                    <div class="my-tab-content"> Tab one content. This is for testing.</div>
+                </FluentTab>
+                <FluentTab Label="Attendance" Icon="@(new Icons.Regular.Size24.Calendar())" Id="tab-6">
+                    <div class="my-tab-content"> Tab one content. This is for testing.</div>
+                </FluentTab>
+                <FluentTab Label="Assets" Icon="@(new Icons.Regular.Size24.PhoneDesktop())" Id="tab-7">
+                    <div class="my-tab-content"> Tab one content. This is for testing.</div>
+                </FluentTab>
+            </FluentTabs>
+        </div>
+    </div>
+</div>
+
+@code {
+}

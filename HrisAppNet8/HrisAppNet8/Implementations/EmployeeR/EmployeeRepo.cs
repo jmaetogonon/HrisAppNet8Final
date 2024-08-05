@@ -284,14 +284,22 @@ namespace HrisAppNet8.Implementations.EmployeeR
 
         public async Task<Emp_RateHistoryT> GetAllRateHistoryByEmp(int id)
         {
-            var obj = await context.Emp_RateHistoryT.FirstOrDefaultAsync(x => x.EmployeeId == id);
+            var obj = await context.Emp_RateHistoryT.Include(x => x.Employee).FirstOrDefaultAsync(x => x.EmployeeId == id);
             if (obj is null) return null!;
             return obj;
         }
 
         public async Task<Emp_RateHistoryT> GetSingleRateHistory(int id)
         {
-            var obj = await context.Emp_RateHistoryT.FirstOrDefaultAsync(x => x.Id == id);
+            var obj = await context.Emp_RateHistoryT.Include(x => x.Employee).FirstOrDefaultAsync(x => x.Id == id);
+            if (obj is null) return null!;
+
+            return obj;
+        }
+
+        public async Task<Emp_RateHistoryT> GetLastHistoryWithoutDateEnded(int empid)
+        {
+            var obj = await context.Emp_RateHistoryT.Where(x => x.EmployeeId == empid && x.EffEndDate == null).Include(x => x.Employee).OrderByDescending(x => x.DateStarted).FirstOrDefaultAsync();
             if (obj is null) return null!;
 
             return obj;
@@ -622,6 +630,43 @@ namespace HrisAppNet8.Implementations.EmployeeR
 
         //====================================================================================================================================================================
 
+        #region LEAVE CREDITS
+
+        public async Task CreateLeaveCredit(Emp_LeaveCreditT model)
+        {
+            context.Emp_LeaveCreditT.Add(model);
+            await context.SaveChangesAsync();
+        }
+
+        public async Task<Emp_LeaveCreditT> GetAllLeaveCreditByEmp(string verid)
+        {
+            var obj = await context.Emp_LeaveCreditT.FirstOrDefaultAsync(x => x.Verify_Id == verid);
+            if (obj is null) return null!;
+
+            return obj;
+        }
+
+        public async Task<Emp_LeaveCreditT> UpdateLeaveCredit(Emp_LeaveCreditT model)
+        {
+            var obj = await context.Emp_LeaveCreditT.FirstOrDefaultAsync(x => x.Id == model.Id);
+            if (obj is null) return null!;
+
+            obj.EL = model.EL;
+            obj.ML = model.ML;
+            obj.PL = model.PL;
+            obj.SL = model.SL;
+            obj.VL = model.VL;
+            obj.OL = model.OL;
+
+            await context.SaveChangesAsync();
+            var returnobj = await context.Emp_LeaveCreditT.FirstOrDefaultAsync(x => x.Id == model.Id);
+            return returnobj!;
+        }
+
+        #endregion LEAVE CREDITS
+
+        //====================================================================================================================================================================
+
         #region IMAGE
 
         public async Task<byte[]> GetImageByte(string verCode, int gender)
@@ -685,7 +730,7 @@ namespace HrisAppNet8.Implementations.EmployeeR
                 LastName = model.LastName,
                 DepartmentId = model.DepartmentId,
                 Img_Data = null,
-                Img_Date = DateTime.Now.Date,
+                Img_Date = DateTime.Now,
                 Verify_Id = model.Verify_Id,
             };
 
@@ -700,6 +745,7 @@ namespace HrisAppNet8.Implementations.EmployeeR
         //====================================================================================================================================================================
 
         #region EMP PDFS
+
         public async Task<string> CreateEmpDocument(DocumentT model)
         {
             if (model is null) return "NoObject";
@@ -734,8 +780,8 @@ namespace HrisAppNet8.Implementations.EmployeeR
             return "Success";
         }
 
+        #endregion EMP PDFS
 
-        #endregion
         //====================================================================================================================================================================
 
         #region EMP POS HISTORY

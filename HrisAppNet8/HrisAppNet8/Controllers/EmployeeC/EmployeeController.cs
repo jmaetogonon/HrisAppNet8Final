@@ -260,6 +260,13 @@ namespace HrisAppNet8.Controllers.EmployeeC
             return Ok(obj);
         }
 
+        [HttpGet("GetLastHistoryWithoutDateEnded")]
+        public async Task<ActionResult<Emp_RateHistoryT>> GetLastHistoryWithoutDateEnded([FromQuery] int empid)
+        {
+            var obj = await irepo.GetLastHistoryWithoutDateEnded(empid);
+            return Ok(obj);
+        }
+
         #endregion RATE HISTORY
 
         //====================================================================================================================================================================
@@ -305,6 +312,33 @@ namespace HrisAppNet8.Controllers.EmployeeC
         public async Task<ActionResult<Emp_EvaluationT>> GenerateStatus([FromQuery] string verifyId, [FromQuery] DateTime datehired, [FromQuery] string _evalStatus)
         {
             var obj = await irepo.GenerateStatus(verifyId, datehired,_evalStatus);
+            return Ok(obj);
+        }
+
+        #endregion FOR EVAL
+
+        //====================================================================================================================================================================
+        #region LEAVE CREDITS
+
+        [HttpPost("CreateLeaveCredit")]
+        public async Task<ActionResult> CreateLeaveCredit(Emp_LeaveCreditT model)
+        {
+            await irepo.CreateLeaveCredit(model);
+            return Ok();
+        }
+
+        [HttpPut("UpdateLeaveCredit")]
+        public async Task<ActionResult<Emp_LeaveCreditT>> UpdateLeaveCredit(Emp_LeaveCreditT model)
+        {
+            var obj = await irepo.UpdateLeaveCredit(model);
+            return Ok(obj);
+        }
+
+
+        [HttpGet("GetAllLeaveCreditByEmp")]
+        public async Task<ActionResult<Emp_LeaveCreditT>> GetAllLeaveCreditByEmp([FromQuery] string verid)
+        {
+            var obj = await irepo.GetAllLeaveCreditByEmp(verid);
             return Ok(obj);
         }
 

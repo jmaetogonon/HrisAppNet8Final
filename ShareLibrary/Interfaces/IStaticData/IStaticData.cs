@@ -11,5 +11,7 @@ namespace ShareLibrary.Interfaces.IStaticData
         Task<List<EmploymentStatusT>> GetAllEmploymentStatus();
         Task<List<RateTypeT>> GetAllRateTypes();
         Task<List<CashBondT>> GetAllCashbond();
+
+        Task<List<AssetStatusT>> GetAllAssetStatus();
     }
 }

@@ -1,18 +1,27 @@
 global using ShareLibrary.Models.EmployeeM;
 global using ShareLibrary.Models.EmployeeM.DTOs;
+global using ShareLibrary.Models.UserM.AuditLogM;
+global using ShareLibrary.Models.AssetMonitoringM;
+global using ShareLibrary.Models.AssetMonitoringM.Accessory;
 using HrisAppNet8.Client.GlobalService;
 using HrisAppNet8.Client.Services.AnnouncementS;
+using HrisAppNet8.Client.Services.AssetMasterDataS;
+using HrisAppNet8.Client.Services.AssetMonitoringS;
 using HrisAppNet8.Client.Services.EmployeeS;
 using HrisAppNet8.Client.Services.ExportExcelS;
 using HrisAppNet8.Client.Services.MasterDataS;
 using HrisAppNet8.Client.Services.StaticDataS;
+using HrisAppNet8.Client.Services.UserS;
 using Microsoft.AspNetCore.Components.WebAssembly.Hosting;
 using Microsoft.FluentUI.AspNetCore.Components;
 using Microsoft.FluentUI.AspNetCore.Components.Components.Tooltip;
 using ShareLibrary.Interfaces.IAnnouncement;
+using ShareLibrary.Interfaces.IAssetMasterData;
+using ShareLibrary.Interfaces.IAssetMonitoring;
 using ShareLibrary.Interfaces.IEmployee;
 using ShareLibrary.Interfaces.IMasterData;
 using ShareLibrary.Interfaces.IStaticData;
+using ShareLibrary.Interfaces.IUser;
 
 var builder = WebAssemblyHostBuilder.CreateDefault(args);
 
@@ -23,6 +32,7 @@ builder.Services.AddOptions();
 builder.Services.AddAuthorizationCore();
 
 builder.Services.AddTransient<GClaimService>();
+builder.Services.AddTransient<GlobalConfService>();
 builder.Services.AddSingleton<TableCons>();
 
 builder.Services.AddScoped<IDialogService, DialogService>();
@@ -32,8 +42,6 @@ builder.Services.AddScoped<IMessageService, MessageService>();
 builder.Services.AddScoped<IKeyCodeService, KeyCodeService>();
 builder.Services.AddScoped<GlobalState>();
 builder.Services.AddScoped<LibraryConfiguration>();
-
-
 
 builder.Services.AddScoped<IArea, AreaService>();
 builder.Services.AddScoped<IDivision, DivisionService>();
@@ -50,8 +58,14 @@ builder.Services.AddScoped<IStaticData, StaticDataService>();
 builder.Services.AddScoped<IEmployeeM, EmployeeService>();
 builder.Services.AddScoped<IEmployeeEduc, EmployeeEducService>();
 
+builder.Services.AddScoped<IAssetType, AssetTypeService>();
+builder.Services.AddScoped<IAssetCategory, AssetCategoryService>();
+builder.Services.AddScoped<IAssetSubCategory, AssetSubCategoryService>();
+builder.Services.AddScoped<IAssetSubCategory2, AssetSubCategory2Service>();
+builder.Services.AddScoped<IAccessoryAsset, AccessoryAssetService>();
+
+builder.Services.AddScoped<IUserM, UserService>();
 
 builder.Services.AddTransient<ExportExcelPackage>();
-
 
 await builder.Build().RunAsync();

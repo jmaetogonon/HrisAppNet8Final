@@ -15,6 +15,7 @@
     <PackageReference Include="Microsoft.FluentUI.AspNetCore.Components" Version="4.*-* " />
     <PackageReference Include="Microsoft.FluentUI.AspNetCore.Components.DataGrid.EntityFrameworkAdapter" Version="4.9.1" />
     <PackageReference Include="Microsoft.FluentUI.AspNetCore.Components.Icons" Version="4.*-* " />
+    <PackageReference Include="QRCoder" Version="1.6.0" />
   </ItemGroup>
 
   <ItemGroup>
@@ -22,6 +23,9 @@
   </ItemGroup>
 
   <ItemGroup>
+    <Folder Include="Pages\AssetsP\MainAssetP\" />
+    <Folder Include="Pages\AssetsP\AccessoriesP\" />
+    <Folder Include="Pages\AssetsP\LicensesP\" />
     <Folder Include="Pages\TestP\" />
   </ItemGroup>
 

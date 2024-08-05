@@ -137,3 +137,7 @@ fluent-tabs.PosHisTab::part(activeIndicator) {
     background: #e9ecef !important;
 }
 /*#endregion */
+
+.fluent-toast-provider  {
+    z-index: 9999999999 !important;
+}

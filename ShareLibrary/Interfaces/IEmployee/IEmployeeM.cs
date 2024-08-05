@@ -99,9 +99,19 @@ namespace ShareLibrary.Interfaces.IEmployee
         Task<Emp_RateHistoryT> GetAllRateHistoryByEmp(int id);
 
         Task<Emp_RateHistoryT> GetSingleRateHistory(int id);
+        Task<Emp_RateHistoryT> GetLastHistoryWithoutDateEnded(int empid);
 
         #endregion RATE HISTORY
 
+        //====================================================================================================================================================================
+        #region LEAVE CREDITS
+        Task CreateLeaveCredit(Emp_LeaveCreditT model);
+
+        Task<Emp_LeaveCreditT> UpdateLeaveCredit(Emp_LeaveCreditT model);
+
+        Task<Emp_LeaveCreditT> GetAllLeaveCreditByEmp(string verid);
+
+        #endregion
         //====================================================================================================================================================================
 
         #region FOR EVAL

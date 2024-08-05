@@ -238,6 +238,13 @@ namespace HrisAppNet8.Client.Services.EmployeeS
             var response = await obj.Content.ReadFromJsonAsync<Emp_RateHistoryT>();
             return response!;
         }
+        
+        public async Task<Emp_RateHistoryT> GetLastHistoryWithoutDateEnded(int empid)
+        {
+            var obj = await http.GetAsync($"api/Employee/GetLastHistoryWithoutDateEnded?empid={empid}");
+            var response = await obj.Content.ReadFromJsonAsync<Emp_RateHistoryT>();
+            return response!;
+        }
 
         public async Task<Emp_RateHistoryT> UpdateRateHistory(Emp_RateHistoryT model)
         {
@@ -294,6 +301,29 @@ namespace HrisAppNet8.Client.Services.EmployeeS
 
         #endregion RATE HISTORY
 
+        //====================================================================================================================================================================
+
+        #region LEAVE CREDIT
+
+        public async Task CreateLeaveCredit(Emp_LeaveCreditT model)
+        {
+            await http.PostAsJsonAsync("api/Employee/CreateLeaveCredit", model);
+        }
+
+        public async Task<Emp_LeaveCreditT> GetAllLeaveCreditByEmp(string verid)
+        {
+            var obj = await http.GetAsync($"api/Employee/GetAllLeaveCreditByEmp?verid={verid}");
+            var response = await obj.Content.ReadFromJsonAsync<Emp_LeaveCreditT>();
+            return response!;
+        }
+
+        public async Task<Emp_LeaveCreditT> UpdateLeaveCredit(Emp_LeaveCreditT model)
+        {
+            var obj = await http.PutAsJsonAsync($"api/Employee/UpdateLeaveCredit", model);
+            var response = await obj.Content.ReadFromJsonAsync<Emp_LeaveCreditT>();
+            return response!;
+        }
+        #endregion RATE HISTORY
         //====================================================================================================================================================================
 
         #region IMAGE

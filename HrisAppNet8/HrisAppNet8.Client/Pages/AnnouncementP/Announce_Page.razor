@@ -187,8 +187,6 @@
 @code {
     IQueryable<AnnouncementT>? FilteredList;
     PaginationState pagination = new PaginationState { ItemsPerPage = 15 };
-    FluentSearch? searchTest;
-    string? searchValue = string.Empty;
     protected override async Task OnInitializedAsync()
     {
         #region CURRENT USER

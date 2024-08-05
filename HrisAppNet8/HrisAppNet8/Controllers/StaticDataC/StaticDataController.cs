@@ -54,5 +54,11 @@ namespace HrisAppNet8.Controllers.StaticDataC
             var obj = await irepo.GetAllCashbond();
             return Ok(obj);
         }
+        [HttpGet("GetAllAssetStatus")]
+        public async Task<ActionResult<List<AssetStatusT>>> GetAllAssetStatus()
+        {
+            var obj = await irepo.GetAllAssetStatus();
+            return Ok(obj);
+        }
     }
 }

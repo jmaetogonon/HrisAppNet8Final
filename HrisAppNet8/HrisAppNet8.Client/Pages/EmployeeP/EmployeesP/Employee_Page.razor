@@ -177,8 +177,9 @@
         FilteredList = TblCons.EMPLOYEES.AsQueryable();
     }
 
-    private async Task OpenEditDialog(EmployeeT obj)
+    private void OpenEditDialog(EmployeeT obj)
     {
+        NavManager.NavigateTo($"/employee/details/{obj.Id}");
     }
 
     private void OpenAddDialog() => NavManager.NavigateTo("/employee/add");

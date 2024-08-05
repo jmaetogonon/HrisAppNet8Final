@@ -127,6 +127,7 @@
     private int selectedPos;
     private async Task SaveButton()
     {
+        Obj.Status = "Vacant";
         await PositionSvc.CreateSubPos(Obj);
         await Dialog.CloseAsync(Obj);
     }
