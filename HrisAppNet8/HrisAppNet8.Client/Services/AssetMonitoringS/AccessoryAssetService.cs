@@ -108,15 +108,17 @@ namespace HrisAppNet8.Client.Services.AssetMonitoringS
             var response = await obj.Content.ReadFromJsonAsync<AssetAccessImageT>();
             return response!;
         }
+
         public async Task<AssetAccessImageT> DeleteAssetImage(int id)
         {
             var obj = await http.DeleteAsync($"api/AccessoryAsset/DeleteAssetImage?id={id}");
             var response = await obj.Content.ReadFromJsonAsync<AssetAccessImageT>();
             return response!;
         }
+
         #endregion IMAGE
 
-        #region APP
+        #region REMARKS
 
         public async Task CreateRemark(AccessoryRemarksT model)
         {
@@ -151,52 +153,65 @@ namespace HrisAppNet8.Client.Services.AssetMonitoringS
             return response!;
         }
 
-        #endregion APP
+        #endregion REMARKS
 
-        #region ACCESS
+        #region HISTORY
 
-        public async Task CreateAccessHistory(AssetAccessHistoryT model)
+        public async Task CreateHistory(AssetAccessHistoryT model)
         {
-            await http.PostAsJsonAsync("api/AccessoryAsset/Create-AccessHistory", model);
+            await http.PostAsJsonAsync("api/AccessoryAsset/Create-History", model);
         }
 
-        public async Task<AssetAccessHistoryT> DeleteAccessHistory(int id)
+        public async Task<AssetAccessHistoryT> DeleteHistory(int id)
         {
-            var obj = await http.DeleteAsync($"api/AccessoryAsset/Delete-AccessHistory?id={id}");
+            var obj = await http.DeleteAsync($"api/AccessoryAsset/Delete-History?id={id}");
             var response = await obj.Content.ReadFromJsonAsync<AssetAccessHistoryT>();
             return response!;
         }
 
-        public async Task<List<AssetAccessHistoryT>> GetAllAccessHistory()
+        public async Task<List<AssetAccessHistoryT>> GetAllHistory()
         {
-            var obj = await http.GetAsync("api/AccessoryAsset/All-AccessHistory");
+            var obj = await http.GetAsync("api/AccessoryAsset/All-History");
             var response = await obj.Content.ReadFromJsonAsync<List<AssetAccessHistoryT>>();
             return response!;
         }
 
-        public async Task<List<AssetAccessHistoryT>> GetAccessHistoryByAccId(int id)
+        public async Task<List<AssetAccessHistoryT>> GetHistoryById(int id)
         {
-            var obj = await http.GetAsync($"api/AccessoryAsset/GetAccessHistoryByAccId?id={id}");
+            var obj = await http.GetAsync($"api/AccessoryAsset/GetHistoryById?id={id}");
             var response = await obj.Content.ReadFromJsonAsync<List<AssetAccessHistoryT>>();
             return response!;
         }
 
-        public async Task<AssetAccessHistoryT> GetSingleAccessHistory(int id)
+        public async Task<AssetAccessHistoryT> GetHistoryByMAINandACCId(int mainid, int accid)
         {
-            var obj = await http.GetAsync($"api/AccessoryAsset/Single-AccessHistory?id={id}");
+            var obj = await http.GetAsync($"api/AccessoryAsset/GetHistoryByMAINandACCId?mainid={mainid}&accid={accid}");
             var response = await obj.Content.ReadFromJsonAsync<AssetAccessHistoryT>();
             return response!;
         }
 
-        public async Task<AssetAccessHistoryT> UpdateAccessHistory(AssetAccessHistoryT model)
+        public async Task<AssetAccessHistoryT> GetSingleHistory(int id)
         {
-            var obj = await http.PutAsJsonAsync($"api/AccessoryAsset/Update-AccessHistory", model);
+            var obj = await http.GetAsync($"api/AccessoryAsset/Single-History?id={id}");
             var response = await obj.Content.ReadFromJsonAsync<AssetAccessHistoryT>();
             return response!;
         }
 
-        #endregion ACCESS
+        public async Task<AssetAccessHistoryT> UpdateHistory(AssetAccessHistoryT model)
+        {
+            var obj = await http.PutAsJsonAsync($"api/AccessoryAsset/Update-History", model);
+            var response = await obj.Content.ReadFromJsonAsync<AssetAccessHistoryT>();
+            return response!;
+        }
 
+        public async Task<AssetAccessHistoryT> UpdateHistoryDateUnassigned(AssetAccessHistoryT model)
+        {
+            var obj = await http.PutAsJsonAsync($"api/AccessoryAsset/UpdateHistoryDateUnassigned", model);
+            var response = await obj.Content.ReadFromJsonAsync<AssetAccessHistoryT>();
+            return response!;
+        }
+
+        #endregion HISTORY
 
         #region IMAGE / LOGS
 
@@ -206,6 +221,7 @@ namespace HrisAppNet8.Client.Services.AssetMonitoringS
             var response = await obj.Content.ReadFromJsonAsync<int>();
             return response!;
         }
+
         public async Task<List<AccessImgLogT>> GetLogImagesModelByAsset(string jmcode)
         {
             var obj = await http.GetAsync($"api/AccessoryAsset/GetLogImagesModelByAsset?jmcode={jmcode}");
@@ -226,6 +242,7 @@ namespace HrisAppNet8.Client.Services.AssetMonitoringS
             var response = await obj.Content.ReadFromJsonAsync<string>();
             return response!;
         }
+
         #endregion IMAGE / LOGS
     }
 }

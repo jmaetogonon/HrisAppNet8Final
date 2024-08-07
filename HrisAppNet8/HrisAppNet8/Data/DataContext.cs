@@ -1,4 +1,5 @@
 ﻿using ShareLibrary.Models.AssetMonitoringM.Accessory;
+using ShareLibrary.Models.AssetMonitoringM.License;
 using ShareLibrary.Models.AssetMonitoringM.MainAss;
 
 namespace HrisAppNet8.Data
@@ -76,11 +77,25 @@ namespace HrisAppNet8.Data
         public DbSet<AssetSubCategoryT> AssetSubCategoryT { get; set; }
         public DbSet<AssetSubCategory2T> AssetSubCategory2T { get; set; }
 
-        public DbSet<AssetMasterT> AssetMasterT { get; set; }
         public DbSet<AssetAccessoryT> AssetAccessoryT { get; set; }
         public DbSet<AssetAccessImageT> AssetAccessImageT { get; set; }
         public DbSet<AccessoryRemarksT> AccessoryRemarksT { get; set; }
         public DbSet<AssetAccessHistoryT> AssetAccessHistoryT { get; set; }
         public DbSet<AccessImgLogT> AccessImgLogT { get; set; }
+
+        public DbSet<AssetMasterT> AssetMasterT { get; set; }
+        public DbSet<AssetImageT> AssetImageT { get; set; }
+        public DbSet<MainRemarksT> MainRemarksT { get; set; }
+        public DbSet<MainAssetImgLogT> MainAssetImgLogT { get; set; }
+        public DbSet<AssetMasterHistoryT> AssetMasterHistoryT { get; set; }
+        public DbSet<AssetLastCheckT> AssetLastCheckT { get; set; }
+        public DbSet<MainAssetAccessoriesT> MainAssetAccessoriesT { get; set; }
+        public DbSet<MainAssetLicensesT> MainAssetLicensesT { get; set; }
+
+        public DbSet<AssetLicenseT> AssetLicenseT { get; set; }
+        public DbSet<AssetLicenseHistoryT> AssetLicenseHistoryT { get; set; }
+        public DbSet<AssetLicenseRemarksT> AssetLicenseRemarksT { get; set; }
+        public DbSet<AssLicenseImageT> AssLicenseImageT { get; set; }
+
     }
 }

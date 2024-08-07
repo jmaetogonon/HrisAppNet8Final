@@ -1,5 +1,686 @@
-﻿<h3>Edit_MainAss</h3>
+﻿@page "/main-asset/details/{id:int}"
+@attribute [Authorize(Roles = "CadAdmin, SysAdmin, GenAdmin, Technical, CshrAdmin")]
+<PageTitle>Asset Details</PageTitle>
+
+@using QRCoder
+@rendermode InteractiveAuto
+
+
+<div>
+    <div class="row">
+        @* LEFT PANEL *@
+        <div class="col-sm-12 col-md-3">
+            <div class="d-flex flex-column left-panel gap-3">
+                <div class="d-flex align-items-center">
+                    <i class="bi bi-chevron-left btn-back-tomainpage" id="btnbckfortooltip" @onclick="@(() => NavManager.NavigateTo("/main-asset"))"></i>
+                    <FluentTooltip Anchor="btnbckfortooltip" Delay="0" Position="TooltipPosition.Bottom">Back</FluentTooltip>
+                    <span class="spantitle">Main Asset</span>
+                </div>
+                <div class="d-flex justify-content-center">
+                    <div class="view-img-div">
+                        <FluentInputFile OnInputFileChange="@UpdateAssetImage" AnchorId="MyUpdateImg" DragDropZoneVisible="false" Mode="InputFileMode.Stream" Multiple="false" Accept="image/*" />
+                        <button id="MyUpdateImg" class="btn"><i class="bi bi-pencil-fill"></i></button>
+                        <FluentTooltip Anchor="MyUpdateImg" Delay="0" Position="TooltipPosition.Bottom">Change Image</FluentTooltip>
+                        <img id="myImg" src="@AssetProfileImg" class="view-image" alt="Accessory Image" data-date="" data-datetime="" />
+                        <div class="view-img-div-middle">
+                            <div class="view-img-div-text">
+                                <FluentIcon Value="@(new Icons.Regular.Size20.ZoomIn())" Style="width: 45px;" />
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="d-flex flex-column align-items-center gap-1">
+                    <div class="left-panel-name">@Obj?.AssetCode</div>
+                    @if (Obj?.AssetStatusId == 2)
+                    {
+                        <div style="background: #ced1d4; color: #515254; font-weight: 600;font-size: 11px;padding: 3px 12px;border-radius: 20px;">@Obj?.AssetStatus?.Name</div>
+                    }
+                    else if (Obj?.AssetStatusId == 3)
+                    {
+                        <div style="background: #c0bad6; color: #7567B8; font-weight: 600;font-size: 11px;padding: 3px 12px;border-radius: 20px;">@Obj?.AssetStatus?.Name</div>
+                    }
+                    else if (Obj?.AssetStatusId == 4)
+                    {
+                        <div style="background: #9caac1; color: #38465e; font-weight: 600;font-size: 11px;padding: 3px 12px;border-radius: 20px;">@Obj?.AssetStatus?.Name</div>
+                    }
+                    else if (Obj?.AssetStatusId == 5)
+                    {
+                        <div style="background: #f5dfa4; color: #e38d0f; font-weight: 600;font-size: 11px;padding: 3px 12px;border-radius: 20px;">@Obj?.AssetStatus?.Name</div>
+                    }
+                    else if (Obj?.AssetStatusId == 6)
+                    {
+                        <div style="background: #EABCBB; color: #be1313; font-weight: 600;font-size: 11px;padding: 3px 12px;border-radius: 20px;">@Obj?.AssetStatus?.Name</div>
+                    }
+                    else if (Obj?.AssetStatusId == 7)
+                    {
+                        <div style="background: #515268; color: #faf9f9; font-weight: 600;font-size: 11px;padding: 3px 12px;border-radius: 20px;">@Obj?.AssetStatus?.Name</div>
+                    }
+                    else
+                    {
+                        <div style="background: #C1D4CD; color: #397763; font-weight: 600;font-size: 11px;padding: 3px 12px;border-radius: 20px;">@Obj?.AssetStatus?.Name</div>
+                    }
+                </div>
+                <div class="d-flex flex-column gap-2">
+                    <div class="d-flex flex-column my-details-box">
+                        <div class="my-labels">Type</div>
+                        <div class="my-details">@Obj?.Type?.AType_Name</div>
+                    </div>
+                    <div class="d-flex flex-column my-details-box">
+                        <div class="my-labels">Category</div>
+                        <div class="my-details">@Obj?.Category?.ACat_Name</div>
+                    </div>
+                    <div class="d-flex flex-column my-details-box">
+                        <div class="my-labels">Sub Category</div>
+                        <div class="my-details">@Obj?.SubCategory?.ASubCat_Name</div>
+                    </div>
+                    <div class="d-flex flex-column my-details-box">
+                        <div class="my-labels">Location</div>
+                        <div class="my-details">@Obj?.Area?.Name</div>
+                    </div>
+                    <div class="d-flex flex-column my-details-box">
+                        <div class="my-labels">Last Check On</div>
+                        @{
+                            var lstcheck = AssetLastCheck.FirstOrDefault();
+                        }
+                        <div class="my-details"> @(lstcheck == null ? "No maintenance yet" : lstcheck.LastCheckDate?.ToString("MMM dd yyyy")) </div>
+                    </div>
+                    <div class="d-flex flex-column my-details-box">
+                        <div class="my-labels">Created By</div>
+                        <AvatarNamePosition EMPID="@Obj?.CreatedById" />
+                    </div>
+                </div>
+            </div>
+        </div>
+        @* DETAILS PANEL *@
+        <div class="col">
+            <FluentTabs Class="empDetails">
+                <FluentTab Id="tab-1">
+                    <Header>
+                        <div class="tabnum"><FluentIcon Value="@(new Icons.Regular.Size24.PhoneLaptop())" /></div>
+                        Main Asset
+                    </Header>
+                    <Content>
+                        <div class="my-tab-content">
+                            <div class="d-flex justify-content-between align-items-center" style="margin: 8px 0px 12px 0px;">
+                                <span class="spantitle">Details</span>
+                                <AuthorizeView Roles="CadAdmin, SysAdmin, GenAdmin,Technical, CshrAdmin">
+                                    <Authorized>
+                                        <button class="btn-update-expanding" @onclick="OpenDetailsPanel">
+                                            <div class="sign"><FluentIcon Value="@(new Icons.Filled.Size20.Edit())" /></div>
+                                            <div class="text">Update</div>
+                                        </button>
+                                    </Authorized>
+                                </AuthorizeView>
+                            </div>
+                            <div class="row" style="--bs-gutter-x: 1.0rem;">
+                                <div class="col-sm-10">
+                                    <div class="row" style="--bs-gutter-x: 1.0rem;margin-bottom: 12px;">
+                                        <div class="col-sm-12 col-md-4">
+                                            <div class="d-flex flex-column my-details-box">
+                                                <div class="my-labels">Asset</div>
+                                                <div class="my-details">@Obj?.JMCode</div>
+                                            </div>
+                                        </div>
+                                        <div class="col-sm-12 col-md-4">
+                                            <div class="d-flex flex-column my-details-box">
+                                                <div class="my-labels">Location</div>
+                                                <div class="my-details">@Obj?.Area?.Name</div>
+                                            </div>
+                                        </div>
+                                        <div class="col-sm-12 col-md-4">
+                                            <div class="d-flex flex-column my-details-box">
+                                                <div class="my-labels">Type</div>
+                                                <div class="my-details">@Obj?.Type?.AType_Name</div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="row" style="--bs-gutter-x: 1.0rem;margin-bottom: 12px;">
+                                        <div class="col-sm-12 col-md-4">
+                                            <div class="d-flex flex-column my-details-box">
+                                                <div class="my-labels">Category</div>
+                                                <div class="my-details">@Obj?.Category?.ACat_Name</div>
+                                            </div>
+                                        </div>
+                                        <div class="col-sm-12 col-md-4">
+                                            <div class="d-flex flex-column my-details-box">
+                                                <div class="my-labels">Sub Category</div>
+                                                <div class="my-details">@Obj?.SubCategory?.ASubCat_Name</div>
+                                            </div>
+                                        </div>
+                                        <div class="col-sm-12 col-md-4">
+                                            <div class="d-flex flex-column my-details-box">
+                                                <div class="my-labels">Sub Category 2</div>
+                                                <div class="my-details">@(Obj?.SubCategory2Id == null ? "Others" : Obj?.SubCategory2?.ASubCat2_Name)</div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="row" style="--bs-gutter-x: 1.0rem;margin-bottom: 12px;">
+                                        <div class="col-sm-12 col-md-4">
+                                            <div class="d-flex flex-column my-details-box">
+                                                <div class="my-labels">Purchase Date</div>
+                                                <div class="my-details">@(Obj?.PurchaseDate == null ? "-" : Obj?.PurchaseDate?.ToString("MMM dd yyyy"))</div>
+                                            </div>
+                                        </div>
+                                        <div class="col-sm-12 col-md-4">
+                                            <div class="d-flex flex-column my-details-box">
+                                                <div class="my-labels">Purchase Amount</div>
+                                                <div class="my-details">@(Obj?.PurchaseAmount == "" ? "-" : Obj?.PurchaseAmount)</div>
+                                            </div>
+                                        </div>
+                                        <div class="col-sm-12 col-md-4">
+                                            <div class="d-flex flex-column my-details-box">
+                                                <div class="my-labels">End of Useful Life (Months)</div>
+                                                @{
+                                                    int eufMonths = 0;
+                                                    if (!string.IsNullOrEmpty(Obj?.EUF) && int.TryParse(Obj.EUF, out eufMonths))
+                                                    {
+                                                        var isEuf = Obj.PurchaseDate.HasValue && DateTime.Today > Obj.PurchaseDate.Value.AddMonths(eufMonths);
+                                                        if (isEuf)
+                                                        {
+                                                            <div class="my-details" style="color: #be1313; font-weight:600;" Typo="Typo.body2">@eufMonths Months</div>
+                                                        }
+                                                        else
+                                                        {
+                                                            <div class="my-details" style="color: #757A90; font-weight:600;" Typo="Typo.body2">@eufMonths Months</div>
+                                                        }
+                                                    }
+                                                    else
+                                                    {
+                                                        <div class="my-details" style="color: #757A90; font-weight:600;" Typo="Typo.body2">0 Months</div>
+                                                    }
+                                                }
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col">
+                                    <div class="d-flex flex-column gap-2">
+                                        <div>
+                                            <img class="qrimage" src="@QRIMAGE" alt="QR Code" style="width: 100%;height: 145px; border-radius: 10px;" />
+                                        </div>
+                                        <button type="button" class="btn btn-upload-img">Print QR</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="my-tab-content" style="margin-top: 24px;">
+                            <div class="d-flex justify-content-between align-items-center" style="margin: 8px 0px 12px 0px;">
+                                <span class="spantitle">Additional Info</span>
+                                <AuthorizeView Roles="CadAdmin, SysAdmin, GenAdmin,Technical, CshrAdmin">
+                                    <Authorized>
+                                        <button class="btn-update-expanding" @onclick="OpenAddDetailsPanel">
+                                            <div class="sign"><FluentIcon Value="@(new Icons.Filled.Size20.Edit())" /></div>
+                                            <div class="text">Update</div>
+                                        </button>
+                                    </Authorized>
+                                </AuthorizeView>
+                            </div>
+                            <div class="row" style="--bs-gutter-x: 1.0rem;margin-bottom: 12px;">
+                                <div class="col-sm-12">
+                                    <div class="d-flex flex-column my-details-box">
+                                        <div class="my-labels">Name</div>
+                                        <div class="my-details">@(Obj?.Name == "" ? "-" : Obj?.Name)</div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row" style="--bs-gutter-x: 1.0rem;margin-bottom: 12px;">
+                                <div class="col-sm-12">
+                                    <div class="d-flex flex-column my-details-box">
+                                        <div class="my-labels">Description</div>
+                                        <div class="my-details">@(Obj?.Description == "" ? "-" : Obj?.Description)</div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row" style="--bs-gutter-x: 1.0rem;margin-bottom: 12px;">
+                                <div class="col-sm-12 col-md-4">
+                                    <div class="d-flex flex-column my-details-box">
+                                        <div class="my-labels">Brand</div>
+                                        <div class="my-details">@(Obj?.Brand == "" ? "-" : Obj?.Brand)</div>
+                                    </div>
+                                </div>
+                                <div class="col-sm-12 col-md-4">
+                                    <div class="d-flex flex-column my-details-box">
+                                        <div class="my-labels">Model</div>
+                                        <div class="my-details">@(Obj?.Model == "" ? "-" : Obj?.Model)</div>
+                                    </div>
+                                </div>
+                                <div class="col-sm-12 col-md-4">
+                                    <div class="d-flex flex-column my-details-box">
+                                        <div class="my-labels">Quantity</div>
+                                        <div class="my-details">@Obj?.Quantity</div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row" style="--bs-gutter-x: 1.0rem;margin-bottom: 12px;">
+                                <div class="col-sm-12 col-md-4">
+                                    <div class="d-flex flex-column my-details-box">
+                                        <div class="my-labels">Serial</div>
+                                        <div class="my-details">@(Obj?.Serial == "" ? "-" : Obj?.Serial)</div>
+                                    </div>
+                                </div>
+                                <div class="col-sm-12 col-md-4">
+                                    <div class="d-flex flex-column my-details-box">
+                                        <div class="my-labels">Device ID</div>
+                                        <div class="my-details">@(Obj?.DeviceID == "" ? "-" : Obj?.DeviceID)</div>
+                                    </div>
+                                </div>
+                                <div class="col-sm-12 col-md-4">
+                                    <div class="d-flex flex-column my-details-box">
+                                        <div class="my-labels">Product ID</div>
+                                        <div class="my-details">@(Obj?.ProductID == "" ? "-" : Obj?.ProductID)</div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="row" style="--bs-gutter-x: 1.0rem;margin-bottom: 12px;">
+                                <div class="col-sm-12 col-md-6">
+                                    <div class="d-flex flex-column my-details-box">
+                                        <div class="my-labels">Processor</div>
+                                        <div class="my-details">@(Obj?.Processor == "" ? "-" : Obj?.Processor)</div>
+                                    </div>
+                                </div>
+                                <div class="col-sm-12 col-md-6">
+                                    <div class="d-flex flex-column my-details-box">
+                                        <div class="my-labels">RAM (GB) Recommended 8</div>
+                                        <div class="my-details">@(Obj?.RAM == "" ? "-" : Obj?.RAM)</div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row" style="--bs-gutter-x: 1.0rem;margin-bottom: 12px;">
+                                <div class="col-sm-12 col-md-6">
+                                    <div class="d-flex flex-column my-details-box">
+                                        <div class="my-labels">Storage (GB) Recommended 500</div>
+                                        <div class="my-details">@(Obj?.Storage == "" ? "-" : Obj?.Storage)</div>
+                                    </div>
+                                </div>
+                                <div class="col-sm-12 col-md-6">
+                                    <div class="d-flex flex-column my-details-box">
+                                        <div class="my-labels">Storage Type Recommended SSD</div>
+                                        <div class="my-details">@(Obj?.StorageType == "" ? "-" : Obj?.StorageType)</div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row" style="--bs-gutter-x: 1.0rem;margin-bottom: 12px;">
+                                <div class="col-sm-12 col-md-6">
+                                    <div class="d-flex flex-column my-details-box">
+                                        <div class="my-labels">Mac Address</div>
+                                        <div class="my-details">@(Obj?.MacAddress == "" ? "-" : Obj?.MacAddress)</div>
+                                    </div>
+                                </div>
+                                <div class="col-sm-12 col-md-6">
+                                    <div class="d-flex flex-column my-details-box">
+                                        <div class="my-labels">Client IP</div>
+                                        <div class="my-details">@(Obj?.ClientIP == "" ? "-" : Obj?.ClientIP)</div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row" style="--bs-gutter-x: 1.0rem;margin-bottom: 12px;">
+                                <div class="col-sm-12 col-md-6">
+                                    <div class="d-flex flex-column my-details-box">
+                                        <div class="my-labels">Username Admin</div>
+                                        <div class="my-details">@(Obj?.UsernameAdmin == "" ? "-" : Obj?.UsernameAdmin)</div>
+                                    </div>
+                                </div>
+                                <div class="col-sm-12 col-md-6">
+                                    <div class="d-flex flex-column my-details-box">
+                                        <div class="d-flex justify-content-between align-items-center">
+                                            <div class="d-flex flex-column">
+                                                <div class="my-labels">Password Admin</div>
+                                                <div class="my-details">@(Obj?.PasswordAdmin == "" ? "-" : PasswordHolder)</div>
+                                            </div>
+                                            <div>
+                                                <button type="button" class="btn btn-show-password" @onclick="DisplayPassword"><FluentIcon Value="@_passwordDisplayIcon" /></button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row" style="--bs-gutter-x: 1.0rem;margin-bottom: 12px;">
+                                <div class="col-sm-12">
+                                    <div class="d-flex flex-column my-details-box">
+                                        <div class="my-labels">Remarks</div>
+                                        @if (AssetRemarks.Count == 0)
+                                        {
+                                            <span style="font-style: italic;">No Remarks.</span>
+                                        }
+                                        else
+                                        {
+                                            <div class="d-flex gap-2">
+                                                @foreach (var item in AssetRemarks)
+                                                {
+                                                    <div class="btn-chip-skills" style="background: padding-box linear-gradient(#d9dcdf,#d9dcdf),border-box var(--neutral-stroke-control-rest);color: #757a90;">@item.Remark</div>
+                                                }
+                                            </div>
+                                        }
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </Content>
+                </FluentTab>
+                <FluentTab Id="tab-2">
+                    <Header>
+                        <div class="tabnum"><FluentIcon Value="@(new Icons.Regular.Size24.Keyboard())" /></div>
+                        Assets
+                    </Header>
+                    <Content>
+                        <div class="my-tab-content">
+                            <div class="d-flex justify-content-between align-items-center" style="margin: 8px 0px 12px 0px;">
+                                <span class="spantitle">Asset Accessories</span>
+                                <AuthorizeView Roles="CadAdmin, SysAdmin, GenAdmin,Technical, CshrAdmin">
+                                    <Authorized>
+                                        <button class="btn-update-expanding" @onclick="OpenAddAccessoryDialog">
+                                            <div class="sign"><FluentIcon Value="@(new Icons.Filled.Size20.Add())" /></div>
+                                            <div class="text">Add</div>
+                                        </button>
+                                    </Authorized>
+                                </AuthorizeView>
+                            </div>
+                            @if (AssetAccessories.Count == 0)
+                            {
+                                <span style="font-style: italic;">No accessories.</span>
+                            }
+                            else
+                            {
+                                <div style="max-height: 305px; overflow-y: auto;overflow-x: hidden;">
+                                    <div class="d-flex flex-column">
+
+                                        @{
+                                            int idcounter = 1;
+                                            string id = "assccmain" + idcounter;
+                                        }
+                                        @foreach (var item in AssetAccessories)
+                                        {
+                                            idcounter = idcounter + 1;
+                                            id = "assccmain" + idcounter;
+
+                                            <div class="row acc-details-asset">
+                                                <div class="col-sm-12 col-md-3">
+                                                    <AssetSquareImage assetcode="@item.AssetAccessory?.AssetCode" /> @item.AssetAccessory?.AssetCode
+                                                </div>
+                                                <div class="col-sm-12 col-md-3">@item.AssetAccessory?.Model</div>
+                                                <div class="col-sm-12 col-md-3">@item.AssetAccessory?.Brand</div>
+                                                <div class="col-sm-12 col-md-2">@item.DateAdded?.ToString("MMM dd yyyy")</div>
+                                                <div class="col-sm-12 col-md-1">
+                                                    <button type="button" id="@id" class="btn btn-remove-asset" @onclick="@(()=>RemoveAccesorry(item.AssetAccessoryId))"><FluentIcon Value="@(new Icons.Filled.Size20.Subtract())" /></button>
+                                                    <FluentTooltip Anchor="@id" Delay="0" Position="TooltipPosition.Bottom">Remove</FluentTooltip>
+                                                </div>
+                                            </div>
+                                        }
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                        <div class="my-tab-content" style="margin-top: 24px;">
+                        </div>
+                    </Content>
+                </FluentTab>
+                <FluentTab Id="tab-3">
+                    <Header>
+                        <div class="tabnum"><FluentIcon Value="@(new Icons.Regular.Size24.CheckboxPerson())" /></div>
+                        Assigned To
+                    </Header>
+                    <Content>
+                        <div class="my-tab-content">
+                            <div class="d-flex justify-content-between align-items-center" style="margin: 8px 0px 12px 0px;">
+                                <span class="spantitle">Currently Assigned To</span>
+                                @if (Obj?.EmployeeId == null)
+                                {
+                                    <AuthorizeView Roles="CadAdmin, SysAdmin, GenAdmin,Technical, CshrAdmin">
+                                        <Authorized>
+                                            <button class="btn-update-expanding" @onclick="OpenAssignEmpPanel">
+                                                <div class="sign"><FluentIcon Value="@(new Icons.Filled.Size20.NotepadPerson())" /></div>
+                                                <div class="text">Assign</div>
+                                            </button>
+                                        </Authorized>
+                                    </AuthorizeView>
+                                }
+                                else
+                                {
+                                    <AuthorizeView Roles="CadAdmin, SysAdmin, GenAdmin,Technical, CshrAdmin">
+                                        <Authorized>
+                                            <button class="btn-update-expanding" @onclick="OpenAssignEmpReturnedPanel">
+                                                <div class="sign"><FluentIcon Value="@(new Icons.Filled.Size20.ArrowReset())" /></div>
+                                                <div class="text">Returned?</div>
+                                            </button>
+                                        </Authorized>
+                                    </AuthorizeView>
+                                }
+                            </div>
+                            <div class="row">
+                                @if (Obj?.EmployeeId == null)
+                                {
+                                    <span style="font-style: italic;">Not currently used</span>
+                                }
+                                else
+                                {
+                                    <div class="col-sm-12 col-md-10">
+                                        <div class="row" style="--bs-gutter-x: 1.0rem;margin-bottom:12px;">
+                                            <div class="col-sm-12">
+                                                <div class="d-flex flex-column my-details-box">
+                                                    <div class="my-labels">Employee Name</div>
+                                                    <div class="my-details">@Obj?.Employee?.FirstName @Obj?.Employee?.LastName</div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="row" style="--bs-gutter-x: 1.0rem;margin-bottom:12px;">
+                                            <div class="col-sm-12">
+                                                <div class="d-flex flex-column my-details-box">
+                                                    <div class="my-labels">Division / Department</div>
+                                                    <div class="my-details"> @Obj?.Employee?.Division?.Name / @Obj?.Employee?.Department?.Name</div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="row" style="--bs-gutter-x: 1.0rem;margin-bottom:12px;">
+                                            <div class="col-sm-12">
+                                                <div class="d-flex flex-column my-details-box">
+                                                    <div class="my-labels">Date Released</div>
+                                                    <div class="my-details">@Obj?.AssignedDateReleased?.ToString("MMM dd yyyy")</div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col">
+                                        <img class="emp-img" alt="employee image" src="@AssignEmpImg" style="width: 100%; height: 186px; object-fit: cover;border-radius: 10px;" />
+                                    </div>
+                                }
+                            </div>
+                        </div>
+                        <div class="my-tab-content" style="margin-top:24px;">
+                            <div class="d-flex justify-content-between align-items-center" style="margin: 8px 0px 12px 0px;">
+                                <span class="spantitle">Assigned History</span>
+                            </div>
+                            @if (AssetHistory.Where(e => e.EndDate != null).ToList().Count == 0)
+                            {
+                                <span style="font-style: italic;">Never been used.</span>
+                            }
+                            else
+                            {
+                                <div class="table-responsive" style="max-height: 350px; overflow-y: auto;">
+                                    <table class="table table-hover">
+                                        <thead>
+                                            <tr>
+                                                <th scope="col" style="background: #e9ecef !important;color: #424242;">Asset</th>
+                                                <th scope="col" style="background: #e9ecef !important;color: #424242;">Assigned To</th>
+                                                <th scope="col" style="background: #e9ecef !important;color: #424242;">Date Released</th>
+                                                <th scope="col" style="background: #e9ecef !important;color: #424242;">Date Returned</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            @foreach (var item in AssetHistory.Where(e => e.EndDate != null))
+                                            {
+                                                <tr>
+                                                    <th style="background: #e9ecef !important;color: #424242;align-content: center;">@item.MainAsset?.AssetCode</th>
+                                                    <td style="background: #e9ecef !important;color: #424242;align-content: center;">
+                                                        <AvatarNamePositionDefaultColor EMPID="@item.EmployeeId" />
+                                                    </td>
+                                                    <td style="background: #e9ecef !important;color: #424242;align-content: center;">@item.AssignedDateReleased?.ToString("MMM dd yyyy")</td>
+                                                    <td style="background: #e9ecef !important;color: #424242;align-content: center;">@item.EndDate?.ToString("MMM dd yyyy")</td>
+                                                </tr>
+                                            }
+                                        </tbody>
+                                    </table>
+                                </div>
+                            }
+                        </div>
+                    </Content>
+                </FluentTab>
+                <FluentTab Id="tab-4">
+                    <Header>
+                        <div class="tabnum"><FluentIcon Value="@(new Icons.Regular.Size24.WrenchSettings())" /></div>
+                        Maintenance
+                    </Header>
+                    <Content>
+                        <div class="my-tab-content" style="margin-top:24px;">
+                            <div class="d-flex justify-content-between align-items-center" style="margin: 8px 0px 12px 0px;">
+                                <span class="spantitle">Last Check On</span>
+                                <AuthorizeView Roles="CadAdmin, SysAdmin, GenAdmin,Technical, CshrAdmin">
+                                    <Authorized>
+                                        <button class="btn-update-expanding" @onclick="OpenLastCheckOn">
+                                            <div class="sign"><FluentIcon Value="@(new Icons.Filled.Size20.Checkmark())" /></div>
+                                            <div class="text">Checked?</div>
+                                        </button>
+                                    </Authorized>
+                                </AuthorizeView>
+                            </div>
+                            @if (AssetLastCheck.Count == 0)
+                            {
+                                <span style="font-style: italic;">No maintenance yet</span>
+                            }
+                            else
+                            {
+                                <div class="table-responsive" style="max-height: 350px; overflow-y: auto;">
+                                    <table class="table table-hover">
+                                        <thead>
+                                            <tr>
+                                                <th scope="col" style="background: #e9ecef !important;color: #424242;">Asset</th>
+                                                <th scope="col" style="background: #e9ecef !important;color: #424242;">Last Checked On</th>
+                                                <th scope="col" style="background: #e9ecef !important;color: #424242;">Remarks</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            @foreach (var item in AssetLastCheck)
+                                            {
+                                                <tr>
+                                                    <th style="background: #e9ecef !important;color: #424242;align-content: center;">@item.MainAsset?.AssetCode</th>
+                                                    <td style="background: #e9ecef !important;color: #424242;align-content: center;">@item.LastCheckDate?.ToString("MMM dd yyyy")</td>
+                                                    <td style="background: #e9ecef !important;color: #424242;align-content: center;">
+                                                        @if (item.Remarks.Length > 40)
+                                                        {
+                                                            <div class="ellipsis-clickable" data-remarks="@item.Remarks" data-max-length="40" style="cursor: pointer">@TruncateString(item.Remarks, 40)</div>
+                                                        }
+                                                        else
+                                                        {
+                                                            @item.Remarks
+                                                        }
+                                                    </td>
+                                                </tr>
+                                            }
+                                        </tbody>
+                                    </table>
+                                </div>
+                            }
+                        </div>
+                    </Content>
+                </FluentTab>
+                <FluentTab Id="tab-5">
+                    <Header>
+                        <div class="tabnum"><FluentIcon Value="@(new Icons.Regular.Size24.ImageMultiple())" /></div>
+                        Gallery
+                    </Header>
+                    <Content>
+
+                    </Content>
+                </FluentTab>
+                <FluentTab Id="tab-6">
+                    <Header>
+                        <div class="tabnum"><FluentIcon Value="@(new Icons.Regular.Size24.ChartMultiple())" /></div>
+                        Report
+                    </Header>
+                    <Content>
+
+                    </Content>
+                </FluentTab>
+            </FluentTabs>
+        </div>
+    </div>
+</div>
+
+<script>
+    $(document).ready(function () {
+        $(document).on('click', '.ellipsis-clickable', function () {
+            var $this = $(this);
+            var remarks = $this.data('remarks');
+            var maxLength = $this.data('maxLength');
+            var currentText = $this.text();
+
+            if (currentText === remarks) {
+                // Text is already full, truncate it
+                $this.text(truncateString(remarks, maxLength));
+            } else {
+                // Text is truncated, display full remarks
+                $this.text(remarks);
+            }
+        });
+
+        function truncateString(value, maxLength) {
+            return value.length <= maxLength ? value : value.substring(0, maxLength) + "...";
+        }
+    });
+</script>
+
 
 @code {
+    #region ASSETS
+    private async Task OpenAddAccessoryDialog()
+    {
+        _dialog = await DialogSvc.ShowDialogAsync<AddAccessDialog_MainAss>(Obj, new DialogParameters()
+            {
+                TrapFocus = true,
+                Modal = true,
+                Title = "Add Accessory",
+                Width = "500px",
+                Height = "auto",
+                PreventDismissOnOverlayClick = true
+            });
 
+        DialogResult? result = await _dialog.Result;
+        if (result.Cancelled)
+        {
+            AssetAccessories = await MainAssetSvc.GetAllMainAccessById(Obj.Id);
+            return;
+        }
+        if (result.Data is not null)
+        {
+            AssetAccessories = await MainAssetSvc.GetAllMainAccessById(Obj.Id);
+            ToastSvc.ShowSuccess("Added Successfully");
+        }
+    }
+
+    private async Task RemoveAccesorry(int id)
+    {
+        await ShowRemoveConfirmationBox();
+        if (canceled == false)
+        {
+            var assetacc = await AccessAssSvc.GetSingleObj(id);
+            assetacc.MainAssetId = null;
+            assetacc.MainAssetDateUpdated = null;
+            assetacc.AssetStatusId = 2;
+            await AccessAssSvc.UpdateObj(assetacc);
+
+            AssetAccessHistoryT newobj = new()
+                {
+                    AssetAccessoryId = id,
+                    MainAssetId = Obj.Id,
+                    UnassignedDateMainAss = DateTime.Now
+                };
+
+            await AccessAssSvc.UpdateHistoryDateUnassigned(newobj);
+
+            await MainAssetSvc.DeleteMainAccess(Obj.Id, id);
+            AssetAccessories = await MainAssetSvc.GetAllMainAccessById(Obj.Id);
+        }
+    }
+    #endregion
 }

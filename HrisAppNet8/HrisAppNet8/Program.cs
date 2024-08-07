@@ -97,6 +97,8 @@ builder.Services.AddScoped<IAssetSubCategory, AssetSubCategoryRepo>();
 builder.Services.AddScoped<IAssetSubCategory2, AssetSubCategory2Repo>();
 builder.Services.AddScoped<IAccessoryAsset, AccessoryAssetRepo>();
 
+builder.Services.AddScoped<IMainAsset, MainAssetRepo>();
+
 
 builder.Services.AddTransient<GClaimService>();
 builder.Services.AddTransient<GlobalConfService>();

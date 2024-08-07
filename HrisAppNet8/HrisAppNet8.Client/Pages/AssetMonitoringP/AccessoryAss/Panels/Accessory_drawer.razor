@@ -62,6 +62,30 @@
             <label class="form-label">End of Useful Life (Months)</label>
             <InputText @bind-Value="Content.EUF" class="form-control" />
         </div>
+
+        <div class="form-group mb-2">
+            <label class="form-label">Status</label>
+
+            <InputSelect @bind-Value="Content.AssetStatusId" class="form-select">
+                @foreach (var item in TblCons.ASSETSTATUS)
+                {
+                    <option value="@item.Id">@item.Name</option>
+                }
+            </InputSelect>
+            <ValidationMessage For="()=>Content.AssetStatusId" />
+        </div>
+
+        @if (Content.AssetStatusId != 1 && Content.AssetStatusId != 2)
+        {
+               <div class="form-group mb-2">
+                @{
+                    var tes = TblCons.ASSETSTATUS.Where(e => e.Id == Content.AssetStatusId).FirstOrDefault();
+                }
+                <label class="form-label"> @tes?.Name DATE</label>
+
+               <InputDate @bind-Value="Content.StatusDate" class="form-control" />
+            </div>
+        }
     </FluentDialogBody>
     <FluentDialogFooter>
         <div class="d-flex justify-content-center flex-grow-1">
@@ -76,6 +100,20 @@
 
     private async Task SaveButton()
     {
+        if (Content.AssetStatusId != 1 && Content.AssetStatusId != 2)
+        {
+            if (Content.StatusDate == null)
+            {
+                var tes = TblCons.ASSETSTATUS.Where(e => e.Id == Content.AssetStatusId).FirstOrDefault();
+                ToastSvc.ShowError(tes?.Name + " DATE IS REQUIRED.");
+                return;
+            }
+        }
+
+        if (Content.AssetStatusId == 2 || Content.AssetStatusId == 1)
+        {
+            Content.StatusDate = null;
+        }
         await AccessAssSvc.UpdateObj(Content);
         await Dialog.CloseAsync(Content);
     }

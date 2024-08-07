@@ -1,0 +1,146 @@
+﻿@implements IDialogContentComponent<AssetMasterT>
+<style>
+    fluent-text-field::part(root) {
+        font-size: 1rem;
+        font-weight: 400;
+        line-height: 1.5;
+        color: var(--bs-body-color);
+        appearance: none;
+        border: var(--bs-border-width) solid var(--bs-border-color);
+        background-color: var(--bs-body-bg);
+        background-clip: padding-box;
+        border-radius: var(--bs-border-radius);
+        transition: border-color .15s ease-in-out,box-shadow .15s ease-in-out;
+        height: 38px;
+    }
+</style>
+<FluentDialogBody Style="padding: 0px 4px;">
+    <div class="form-group mb-2">
+        <label class="form-label">Division</label>
+        <InputSelect @bind-Value="divid" class="form-select">
+            @foreach (var item in TblCons.DIVISIONS)
+            {
+                <option value="@item.Id">@item.Name</option>
+            }
+        </InputSelect>
+    </div>
+    <div class="form-group mb-2">
+        <label class="form-label">Department</label>
+        <InputSelect @bind-Value="depid" class="form-select">
+            @foreach (var item in TblCons.DEPARTMENTS)
+            {
+                <option value="@item.Id">@item.Name</option>
+            }
+        </InputSelect>
+    </div>
+
+    <div class="form-group mb-2">
+        <label class="form-label">Employee</label>
+        <FluentAutocomplete TOption="EmployeeT"
+                            AutoComplete="off"
+                            OnOptionsSearch="@OnSearchAsync"
+                            OptionText="@(item => $"{item.FirstName} {item.LastName}")"
+                            MaximumOptionsSearch="int.MaxValue"
+                            MaximumSelectedOptions="1"
+                            @bind-SelectedOptions="@SelectedItems"
+                            Appearance="FluentInputAppearance.Filled"
+                            Width="100%" />
+    </div>
+
+
+    <div class="form-group mb-2">
+        <label class="form-label">Date Released</label>
+        <InputDate @bind-Value="Content.AssignedDateReleased" class="form-control" />
+    </div>
+</FluentDialogBody>
+<FluentDialogFooter>
+    <div class="d-flex justify-content-center flex-grow-1">
+        <button type="button" @onclick="SaveButton" class="btn btn-panel-save">Save</button>
+    </div>
+</FluentDialogFooter>
+@code {
+
+    [CascadingParameter] public FluentDialog Dialog { get; set; } = default!;
+    [Parameter] public AssetMasterT Content { get; set; } = default!;
+
+    private List<EmployeeT> EmployeeList = [];
+    IEnumerable<EmployeeT> SelectedItems = Array.Empty<EmployeeT>();
+
+    private int divid;
+    private int depid;
+
+    protected override void OnParametersSet()
+    {
+        EmployeeList = TblCons.EMPLOYEES; 
+        Content.AssignedDateReleased = DateTime.Now;
+    }
+
+    private async Task SaveButton()
+    {
+        var selectedEmp = SelectedItems.FirstOrDefault();
+        if (selectedEmp == null)
+        {
+            ToastSvc.ShowError("Select employee first.");
+            return;
+        }
+        //UPDATE MAIN ASSET
+        Content.EmployeeId = selectedEmp.Id;
+        Content.AssetStatusId = 1;
+        Content.AssignedDate = DateTime.Now;
+        Content.InUseStatusDate = DateTime.Now;
+        await MainAssetSvc.UpdateObj(Content);
+
+        //CREATE MAIN ASSET HISTORY
+        AssetMasterHistoryT historyObj = new()
+            {
+                AssignedDateToReturn = Content.AssignedDateToReturn,
+                AssignedDateReleased = Content.AssignedDateReleased,
+                EmployeeId = selectedEmp.Id,
+                MainAssetId = Content.Id,
+                MainAssetCode = Content.JMCode,
+            };
+        await MainAssetSvc.CreateHistory(historyObj);
+
+        //UPDATE ALL ASSIGNED ACCESSORIES and HISTORY
+        foreach (var item in TblCons.ACCESSORIES.Where(e => e.MainAssetId == Content.Id))
+        {
+            if (item.AssetStatusId == 2)
+            {
+                item.AssetStatusId = 1;
+            }
+            await AccessAssSvc.UpdateObj(item);
+
+
+            var acchistory = await AccessAssSvc.GetHistoryByMAINandACCId(Content.Id, item.Id);
+            acchistory.EmployeeId = Content.EmployeeId;
+            await AccessAssSvc.UpdateHistory(acchistory);
+        }
+
+        await Dialog.CloseAsync(Content);
+    }
+
+
+    private void OnSearchAsync(OptionsSearchEventArgs<EmployeeT> e)
+    {
+        if (divid != 0 && depid != 0)
+        {
+            EmployeeList = TblCons.EMPLOYEES.Where(e => e.StatusId == 1 && e.DivisionId == divid && e.DepartmentId == depid).ToList();
+        }
+        else if (divid != 0 && depid == 0)
+        {
+            EmployeeList = TblCons.EMPLOYEES.Where(e => e.StatusId == 1 && e.DivisionId == divid).ToList();
+        }
+        else if (divid == 0 && depid != 0)
+        {
+            EmployeeList = TblCons.EMPLOYEES.Where(e => e.StatusId == 1 && e.DepartmentId == depid).ToList();
+        }
+        else
+        {
+            EmployeeList = TblCons.EMPLOYEES.Where(e => e.StatusId == 1).ToList();
+        }
+
+        e.Items = EmployeeList.Where(i => i.FirstName.Contains(e.Text, StringComparison.InvariantCultureIgnoreCase) ||
+                                            i.LastName.Contains(e.Text, StringComparison.InvariantCultureIgnoreCase))
+                              .OrderBy(i => i.FirstName);
+    }
+}

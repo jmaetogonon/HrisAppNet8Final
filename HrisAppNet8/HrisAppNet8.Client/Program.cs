@@ -3,6 +3,7 @@ global using ShareLibrary.Models.EmployeeM.DTOs;
 global using ShareLibrary.Models.UserM.AuditLogM;
 global using ShareLibrary.Models.AssetMonitoringM;
 global using ShareLibrary.Models.AssetMonitoringM.Accessory;
+global using ShareLibrary.Models.AssetMonitoringM.MainAss;
 using HrisAppNet8.Client.GlobalService;
 using HrisAppNet8.Client.Services.AnnouncementS;
 using HrisAppNet8.Client.Services.AssetMasterDataS;
@@ -63,6 +64,8 @@ builder.Services.AddScoped<IAssetCategory, AssetCategoryService>();
 builder.Services.AddScoped<IAssetSubCategory, AssetSubCategoryService>();
 builder.Services.AddScoped<IAssetSubCategory2, AssetSubCategory2Service>();
 builder.Services.AddScoped<IAccessoryAsset, AccessoryAssetService>();
+
+builder.Services.AddScoped<IMainAsset, MainAssetService>();
 
 builder.Services.AddScoped<IUserM, UserService>();
 

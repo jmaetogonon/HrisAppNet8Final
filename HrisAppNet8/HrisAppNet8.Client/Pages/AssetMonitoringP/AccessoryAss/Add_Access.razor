@@ -30,7 +30,6 @@
         </div>
     </div>
 
-
     <EditForm Model="@Obj" FormName="add_form" OnValidSubmit="SaveButton">
         <DataAnnotationsValidator />
         <div class="form-group mb-2">
@@ -66,7 +65,6 @@
             </InputSelect>
             <ValidationMessage For="()=>Obj.SubCategoryId" />
         </div>
-
 
         <div class="form-group mb-2">
             <label class="form-label">Sub Category 2</label>
@@ -147,7 +145,6 @@
                 <InputText @bind-Value="Obj.EUF" class="form-control" />
             </div>
 
-
             <div class="form-group mb-2">
                 <label class="form-label">Remarks</label>
                 <div style="display: flex;align-items: center;gap: 8px;">
@@ -168,13 +165,21 @@
                     }
                 </FluentStack>
             </div>
-
         }
-
         <!-- Footer -->
         <FluentDialogFooter>
             <button @onclick="CancelAsync" type="button" class="btn btn-dialog-cancel">Cancel</button>
-            <button type="submit" class="btn btn-dialog-save">Save</button>
+            @if (isSaving)
+            {
+                <button disabled type="button" class="btn btn-dialog-save">
+                    <FluentProgressRing></FluentProgressRing>
+                    Save
+                </button>
+            }
+            else
+            {
+                <button type="submit" class="btn btn-dialog-save">Save</button>
+            }
         </FluentDialogFooter>
     </EditForm>
 </FluentDialogBody>
@@ -185,6 +190,7 @@
 
     private AssetAccessoryT Obj { get; set; } = new();
     public List<AccessoryRemarksT> listOfRemarks = new();
+    private bool isSaving;
 
 
     private string ImgBase64 = "./images/icons/asset-holder.jpg";
@@ -193,6 +199,7 @@
     private string newRemark = "";
     private async Task SaveButton()
     {
+        isSaving = true;
         Obj.CreatedById = ClaimCons.Emp_Id;
         await AccessAssSvc.CreateObj(Obj);
 
@@ -249,7 +256,7 @@
         {
             item.AccAssetCode = code;
 
-            int isExistTech = await PositionSvc.GetExistTech(item.VerifyId);
+            int isExistTech = await AccessAssSvc.GetExistRemark(item.VerifyId);
             if (isExistTech == 0)
             {
                 await AccessAssSvc.CreateRemark(item);

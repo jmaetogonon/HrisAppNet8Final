@@ -84,6 +84,7 @@ namespace HrisAppNet8.Controllers.AssetMonitoringC
             var obj = await irepo.GetImageByte(jmcode);
             return Ok(obj);
         }
+
         [HttpGet("GetImageProfileByte")]
         public async Task<ActionResult<byte[]>> GetImageProfileByte([FromQuery] string jmcode)
         {
@@ -144,13 +145,13 @@ namespace HrisAppNet8.Controllers.AssetMonitoringC
             return Ok(obj);
         }
 
-
         [HttpDelete("DeleteAssetImage")]
         public async Task<ActionResult<AssetAccessImageT>> DeleteAssetImage([FromQuery] int id)
         {
             var obj = await irepo.DeleteAssetImage(id);
             return Ok(obj);
         }
+
         #endregion IMAGES
 
         #region REMARKS
@@ -192,56 +193,71 @@ namespace HrisAppNet8.Controllers.AssetMonitoringC
 
         #endregion REMARKS
 
-        #region ACCESS HISTORY
+        #region HISTORY
 
-        [HttpPost("Create-AccessHistory")]
-        public async Task<ActionResult> CreateAccessHistory(AssetAccessHistoryT model)
+        [HttpPost("Create-History")]
+        public async Task<ActionResult> CreateHistory(AssetAccessHistoryT model)
         {
-            await irepo.CreateAccessHistory(model);
+            await irepo.CreateHistory(model);
             return Ok();
         }
 
-        [HttpPut("Update-AccessHistory")]
-        public async Task<ActionResult<AssetAccessHistoryT>> UpdateAccessHistory(AssetAccessHistoryT model)
+        [HttpPut("Update-History")]
+        public async Task<ActionResult<AssetAccessHistoryT>> UpdateHistory(AssetAccessHistoryT model)
         {
-            var obj = await irepo.UpdateAccessHistory(model);
+            var obj = await irepo.UpdateHistory(model);
             return Ok(obj);
         }
 
-        [HttpDelete("Delete-AccessHistory")]
-        public async Task<ActionResult<AssetAccessHistoryT>> DeleteAccessHistory([FromQuery] int id)
+        [HttpPut("UpdateHistoryDateUnassigned")]
+        public async Task<ActionResult<AssetAccessHistoryT>> UpdateHistoryDateUnassigned(AssetAccessHistoryT model)
         {
-            var obj = await irepo.DeleteAccessHistory(id);
+            var obj = await irepo.UpdateHistoryDateUnassigned(model);
             return Ok(obj);
         }
 
-        [HttpGet("All-AccessHistory")]
-        public async Task<ActionResult<List<AssetAccessHistoryT>>> GetAllAccessHistory()
+        [HttpDelete("Delete-History")]
+        public async Task<ActionResult<AssetAccessHistoryT>> DeleteHistory([FromQuery] int id)
         {
-            var obj = await irepo.GetAllAccessHistory();
+            var obj = await irepo.DeleteHistory(id);
             return Ok(obj);
         }
 
-        [HttpGet("GetAccessHistoryByAccId")]
-        public async Task<ActionResult<List<AssetAccessHistoryT>>> GetAccessHistoryByAccId([FromQuery] int accid)
+        [HttpGet("All-History")]
+        public async Task<ActionResult<List<AssetAccessHistoryT>>> GetAllHistory()
         {
-            var obj = await irepo.GetAccessHistoryByAccId(accid);
+            var obj = await irepo.GetAllHistory();
             return Ok(obj);
         }
 
-        [HttpGet("Single-AccessHistory")]
-        public async Task<ActionResult<AssetAccessHistoryT>> GetSingleAccessHistory([FromQuery] int id)
+        [HttpGet("GetHistoryById")]
+        public async Task<ActionResult<List<AssetAccessHistoryT>>> GetHistoryById([FromQuery] int id)
         {
-            var obj = await irepo.GetSingleAccessHistory(id);
+            var obj = await irepo.GetHistoryById(id);
             return Ok(obj);
         }
 
-        #endregion ACCESS HISTORY
+        [HttpGet("GetHistoryByMAINandACCId")]
+        public async Task<ActionResult<AssetAccessHistoryT>> GetHistoryByMAINandACCId([FromQuery] int mainid, [FromQuery] int accid)
+        {
+            var obj = await irepo.GetHistoryByMAINandACCId(mainid, accid);
+            return Ok(obj);
+        }
+        
+
+        [HttpGet("Single-History")]
+        public async Task<ActionResult<AssetAccessHistoryT>> GetSingleHistory([FromQuery] int id)
+        {
+            var obj = await irepo.GetSingleHistory(id);
+            return Ok(obj);
+        }
+
+        #endregion HISTORY
 
         #region IMAGES / LOGS
 
         [HttpGet("IsLogFileNameExist")]
-        public async Task<ActionResult<int>> IsLogFileNameExist([FromQuery] string jmcode, [FromQuery] string fileName,[FromQuery] string remark)
+        public async Task<ActionResult<int>> IsLogFileNameExist([FromQuery] string jmcode, [FromQuery] string fileName, [FromQuery] string remark)
         {
             return await irepo.IsLogFileNameExist(jmcode, fileName, remark);
         }

@@ -19,7 +19,7 @@ namespace HrisAppNet8.Client.Pages.AssetMonitoringP.AccessoryAss
         private List<AccessImgLogT> SelectedAssetLogsImgs { get; set; } = [];
         private IDialogReference? _dialog;
 
-        private string AccessProfileImg = "";
+        private string AssetProfileImg = "";
         private string MainAssetImage { get; set; } = string.Format("images/asset-holder.jpg");
 
         protected override async Task OnParametersSetAsync()
@@ -33,13 +33,13 @@ namespace HrisAppNet8.Client.Pages.AssetMonitoringP.AccessoryAss
 
             Obj = await AccessAssSvc.GetSingleObj(Id);
             AssetRemarks = await AccessAssSvc.GetAllRemark(Obj.JMCode);
-            AssetHistory = await AccessAssSvc.GetAccessHistoryByAccId(Obj.Id);
+            AssetHistory = await AccessAssSvc.GetHistoryById(Obj.Id);
             AssetGalleryImgs = await AccessAssSvc.GetImagesModelByAsset(Obj.AssetCode);
             AssetLogsImgs = await AccessAssSvc.GetLogImagesModelByAsset(Obj.AssetCode);
             await GenerateQR(Obj.Id);
 
             var imgbyte = await AccessAssSvc.GetImageProfileByte(Obj.AssetCode);
-            AccessProfileImg = $"data:image/*;base64,{Convert.ToBase64String(imgbyte)}";
+            AssetProfileImg = $"data:image/*;base64,{Convert.ToBase64String(imgbyte)}";
 
             if (Obj.MainAssetId != null)
             {
@@ -301,7 +301,7 @@ namespace HrisAppNet8.Client.Pages.AssetMonitoringP.AccessoryAss
                     imgobj.Img_Data = NewImgBuffer;
 
                     await AccessAssSvc.UpdateAssetImage(imgobj);
-                    AccessProfileImg = $"data:image/*;base64,{Convert.ToBase64String(NewImgBuffer)}";
+                    AssetProfileImg = $"data:image/*;base64,{Convert.ToBase64String(NewImgBuffer)}";
                 }
                 else
                 {
@@ -319,7 +319,7 @@ namespace HrisAppNet8.Client.Pages.AssetMonitoringP.AccessoryAss
                         Remarks = "First image uploaded.",
                     };
                     await AccessAssSvc.CreateAssetImage(_model);
-                    AccessProfileImg = $"data:image/*;base64,{Convert.ToBase64String(NewImgBuffer)}";
+                    AssetProfileImg = $"data:image/*;base64,{Convert.ToBase64String(NewImgBuffer)}";
                 }
             }
         }

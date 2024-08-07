@@ -85,7 +85,7 @@
                             <div style="@style">@context.AssetStatus?.Name</div>
                         </TemplateColumn>
                         <TemplateColumn Width=".4fr" Title="Action" Align="@Align.End">
-                            <button type="button" class="btn btn-grid-update" @onclick="@(() => OpenEditDialog(context))"><FluentIcon Value="@(new Icons.Filled.Size20.Edit())" /></button>
+                            <button type="button" class="btn btn-grid-update" @onclick="@(() => OpenEditDialog(context))"><div style="color: #faf9f9;font-size: 12px;font-family: 'Sugoe';">i</div></button>
                         </TemplateColumn>
                     </ChildContent>
                     <EmptyContent>
@@ -95,7 +95,6 @@
                         </FluentStack>
                     </EmptyContent>
                 </FluentDataGrid>
-
                 <FluentPaginator State="@pagination" />
             </div>
         </FluentStack>

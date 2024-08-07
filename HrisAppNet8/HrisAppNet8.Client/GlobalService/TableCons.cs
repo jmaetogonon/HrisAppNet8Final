@@ -60,6 +60,7 @@ namespace HrisAppNet8.Client.GlobalService
         public List<SubPositionT> ALLSELECTEDSUBPOS = [];
         public string AnnouncementType = "Announcement";
         public List<AccessoryRemarksT> AccessoryRemarksParam = [];
+        public List<MainRemarksT> MainRemarksParam = [];
 
 
 

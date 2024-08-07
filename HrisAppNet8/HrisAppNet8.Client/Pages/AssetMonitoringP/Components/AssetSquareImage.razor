@@ -16,16 +16,16 @@
             switch (assettype)
             {
                 case "main":
-                    imagemodel = await AccessAssSvc.GetImageByte(assetcode);
+                    imagemodel = await MainAssetSvc.GetImageProfileByte(assetcode);
                     break;
                 case "consumable":
-                    imagemodel = await AccessAssSvc.GetImageByte(assetcode);
+                    imagemodel = await AccessAssSvc.GetImageProfileByte(assetcode);
                     break;
                 case "license":
-                    imagemodel = await AccessAssSvc.GetImageByte(assetcode);
+                    imagemodel = await AccessAssSvc.GetImageProfileByte(assetcode);
                     break;
                 default:
-                    imagemodel = await AccessAssSvc.GetImageByte(assetcode);
+                    imagemodel = await AccessAssSvc.GetImageProfileByte(assetcode);
                     break;
             }
             image = $"data:image/*;base64,{Convert.ToBase64String(imagemodel)}";

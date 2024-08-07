@@ -91,9 +91,15 @@
     height: 91vh;
 }
 
+    ::deep fluent-tabs.empDetails::part(tablist) {
+        column-gap: 8px !important;
+    }
+
 ::deep fluent-tabs::part(activeIndicator) {
-    width: 40% !important;
-    background-color: #0d47a1 !important;
+    width: 100% !important;
+    background-color: #27374d !important;
+    margin-top: 8px;
+    height: 2px !important;
 }
 
 ::deep .empDetails .my-tab-content {
@@ -107,28 +113,40 @@
 
 ::deep .empDetails fluent-tab {
     gap: 6px;
-    font-size: 16px;
-    color: #8296a0;
+    color: #78909c !important;
+    font-size: medium;
 }
 
-    ::deep .empDetails fluent-tab .fluent-tab-icon {
-        min-width: 20px;
-        max-width: 20px;
-        fill: #8296a0 !important;
-    }
-
     ::deep .empDetails fluent-tab[aria-selected="true"] {
-        color: #0d47a1;
+        color: #27374d !important;
+        font-weight: 700;
     }
 
-        ::deep .empDetails fluent-tab[aria-selected="true"] .fluent-tab-icon {
-            fill: #0d47a1 !important;
-        }
+fluent-tab[aria-selected="true"] .tabnum {
+    background-color: #27374d !important;
+}
 
 ::deep .empDetails fluent-tab-panel { /*TABCONTENT*/
     padding: 20px 12px 10px 20px;
 }
 
+/*WITH CIRCLE*/
+.tabnum {
+    background-color: #c5cfd2;
+    width: 30px;
+    height: 30px;
+    border-radius: 20px;
+    align-items: center;
+    display: flex;
+    justify-content: center;
+    color: #faf9f9;
+    margin-right: 8px;
+}
+
+::deep .tabnum svg {
+    width: 18px !important;
+    fill: #faf9f9 !important;
+}
 /*#endregion */
 
 /*#region DETAILS PANEL */
@@ -145,6 +163,7 @@
     transition-duration: .3s;
     background-color: #27374d;
     box-shadow: -5px -5px 10px #ffffff, 5px 5px 10px #cacdcf;
+    border: none;
 }
 
     /* plus sign */
@@ -176,6 +195,7 @@
     width: 140px;
     border-radius: 40px;
     transition-duration: .3s;
+    border: none;
     box-shadow: 0 0 0 .25rem rgba(13,110,253,.25) !important;
 }
 

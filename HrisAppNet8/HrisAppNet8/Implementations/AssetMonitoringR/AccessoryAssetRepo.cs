@@ -153,24 +153,38 @@ namespace HrisAppNet8.Implementations.AssetMonitoringR
             _memory.Position = 0;
             return _memory.ToArray();
         }
-        
+
         public async Task<byte[]> GetImageProfileByte(string jmcode)
         {
             var _model = context.AssetAccessImageT.FirstOrDefault(d => d.JM_Code == jmcode && d.Remarks.Equals("First image uploaded."));
             if (_model == null)
             {
-                var _nullurl = "C:\\Users\\jmabasa\\source\\repos\\01 Mae Main Projects\\HrisAppNet8\\HrisAppNet8\\HrisAppNet8\\wwwroot\\images\\icons";
-                string _nullfilename = "asset-holder.jpg";
-
-                var _nullpath = Path.Combine(_evs.ContentRootPath, _nullurl, _nullfilename);
-
-                var _nullmemory = new MemoryStream();
-                using (var _stream = new FileStream(_nullpath, FileMode.Open, FileAccess.Read, FileShare.Read))
+                var _model2 = context.AssetAccessImageT.FirstOrDefault(d => d.JM_Code == jmcode);
+                if (_model2 == null)
                 {
-                    await _stream.CopyToAsync(_nullmemory);
+                    var _nullurl = "C:\\Users\\jmabasa\\source\\repos\\01 Mae Main Projects\\HrisAppNet8\\HrisAppNet8\\HrisAppNet8\\wwwroot\\images\\icons";
+                    string _nullfilename = "asset-holder.jpg";
+
+                    var _nullpath = Path.Combine(_evs.ContentRootPath, _nullurl, _nullfilename);
+
+                    var _nullmemory = new MemoryStream();
+                    using (var _stream = new FileStream(_nullpath, FileMode.Open, FileAccess.Read, FileShare.Read))
+                    {
+                        await _stream.CopyToAsync(_nullmemory);
+                    }
+                    _nullmemory.Position = 0;
+                    return _nullmemory.ToArray();
                 }
-                _nullmemory.Position = 0;
-                return _nullmemory.ToArray();
+
+                var _path2 = Path.Combine(_evs.ContentRootPath, _model2.Img_URL, _model2.Img_Filename);
+
+                var _memory2 = new MemoryStream();
+                using (var _stream = new FileStream(_path2, FileMode.Open, FileAccess.Read, FileShare.Read))
+                {
+                    await _stream.CopyToAsync(_memory2);
+                }
+                _memory2.Position = 0;
+                return _memory2.ToArray();
             }
 
             var _path = Path.Combine(_evs.ContentRootPath, _model.Img_URL, _model.Img_Filename);
@@ -281,7 +295,6 @@ namespace HrisAppNet8.Implementations.AssetMonitoringR
             return obj;
         }
 
-
         #endregion IMAGES
 
         #region REMARKS
@@ -326,15 +339,15 @@ namespace HrisAppNet8.Implementations.AssetMonitoringR
 
         #endregion REMARKS
 
-        #region ACCESSORY HISTORY
+        #region HISTORY
 
-        public async Task CreateAccessHistory(AssetAccessHistoryT model)
+        public async Task CreateHistory(AssetAccessHistoryT model)
         {
             context.AssetAccessHistoryT.Add(model);
             await context.SaveChangesAsync();
         }
 
-        public async Task<AssetAccessHistoryT> DeleteAccessHistory(int id)
+        public async Task<AssetAccessHistoryT> DeleteHistory(int id)
         {
             var obj = await context.AssetAccessHistoryT.FirstOrDefaultAsync(x => x.Id == id);
             if (obj is null) return null!;
@@ -344,22 +357,32 @@ namespace HrisAppNet8.Implementations.AssetMonitoringR
             return obj;
         }
 
-        public async Task<List<AssetAccessHistoryT>> GetAllAccessHistory() => await context.AssetAccessHistoryT
+        public async Task<List<AssetAccessHistoryT>> GetAllHistory() => await context.AssetAccessHistoryT
                 .Include(e => e.MainAsset)
                 .Include(e => e.AssetAccessory)
                 .Include(e => e.Employee)
                 .OrderByDescending(e => e.AssignedDateMainAss)
             .ToListAsync();
 
-        public async Task<List<AssetAccessHistoryT>> GetAccessHistoryByAccId(int accid) => await context.AssetAccessHistoryT
+        public async Task<List<AssetAccessHistoryT>> GetHistoryById(int id) => await context.AssetAccessHistoryT
                 .Include(e => e.MainAsset)
                 .Include(e => e.AssetAccessory)
                 .Include(e => e.Employee)
-                .Where(e => e.AssetAccessoryId == accid && e.UnassignedDateMainAss != null)
+                .Where(e => e.AssetAccessoryId == id && e.UnassignedDateMainAss != null)
                 .OrderByDescending(e => e.AssignedDateMainAss)
                 .ToListAsync();
 
-        public async Task<AssetAccessHistoryT> GetSingleAccessHistory(int id)
+        public async Task<AssetAccessHistoryT> GetHistoryByMAINandACCId(int mainid, int accid)
+        {
+            var obj = await context.AssetAccessHistoryT
+                .FirstOrDefaultAsync(e => e.AssetAccessoryId == accid && e.MainAssetId == mainid);
+            if (obj == null)
+                return null!;
+
+            return obj;
+        }
+
+        public async Task<AssetAccessHistoryT> GetSingleHistory(int id)
         {
             var obj = await context.AssetAccessHistoryT
                 .Include(e => e.MainAsset)
@@ -371,7 +394,7 @@ namespace HrisAppNet8.Implementations.AssetMonitoringR
             return obj;
         }
 
-        public async Task<AssetAccessHistoryT> UpdateAccessHistory(AssetAccessHistoryT model)
+        public async Task<AssetAccessHistoryT> UpdateHistory(AssetAccessHistoryT model)
         {
             var obj = await context.AssetAccessHistoryT.FirstOrDefaultAsync(x => x.Id == model.Id);
             if (obj is null) return null!;
@@ -383,7 +406,19 @@ namespace HrisAppNet8.Implementations.AssetMonitoringR
             return returnobj!;
         }
 
-        #endregion ACCESSORY HISTORY
+        public async Task<AssetAccessHistoryT> UpdateHistoryDateUnassigned(AssetAccessHistoryT model)
+        {
+            var obj = await context.AssetAccessHistoryT.FirstOrDefaultAsync(x => x.AssetAccessoryId == model.AssetAccessoryId && x.MainAssetId == model.MainAssetId);
+            if (obj is null) return null!;
+
+            obj.UnassignedDateMainAss = model.UnassignedDateMainAss;
+
+            await context.SaveChangesAsync();
+            var returnobj = await context.AssetAccessHistoryT.FirstOrDefaultAsync(x => x.Id == model.Id);
+            return returnobj!;
+        }
+
+        #endregion HISTORY
 
         #region ASSET IMAGES / LOGS
 
@@ -459,7 +494,6 @@ namespace HrisAppNet8.Implementations.AssetMonitoringR
 
             return "Success";
         }
-
 
         #endregion ASSET IMAGES / LOGS
     }

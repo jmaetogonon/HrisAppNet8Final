@@ -2,6 +2,7 @@
 using ShareLibrary.Models.EmployeeM;
 using ShareLibrary.Models.MasterDataM;
 using ShareLibrary.Models.StaticDataM;
+using ShareLibrary.Models.ValidationsJm;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 
@@ -21,12 +22,15 @@ namespace ShareLibrary.Models.AssetMonitoringM.MainAss
         public string Description { get; set; } = string.Empty;
 
         public AssetTypesT? Type { get; set; }
-        public int TypeId { get; set; }
+        [IsZeroValidation]
+        public int TypeId { get; set; } = 1;
 
         public AssetCategoryT? Category { get; set; }
+        [IsZeroValidation]
         public int CategoryId { get; set; }
 
         public AssetSubCategoryT? SubCategory { get; set; }
+        [IsZeroValidation]
         public int SubCategoryId { get; set; }
 
         public AssetSubCategory2T? SubCategory2 { get; set; }
@@ -34,6 +38,7 @@ namespace ShareLibrary.Models.AssetMonitoringM.MainAss
 
 
         public AreaT? Area { get; set; }
+        [IsZeroValidation]
         public int AreaId { get; set; }
 
         public int Quantity { get; set; } = 1;
@@ -44,7 +49,7 @@ namespace ShareLibrary.Models.AssetMonitoringM.MainAss
         public string Processor { get; set; } = string.Empty;
         public string RAM { get; set; } = string.Empty;
         public string Storage { get; set; } = string.Empty;
-        public string StorageType { get; set; } = string.Empty;
+        public string StorageType { get; set; } = "SSD";
         public string MacAddress { get; set; } = string.Empty;
         public DateTime? PurchaseDate { get; set; }
         public string PurchaseAmount { get; set; } = string.Empty;
@@ -53,11 +58,11 @@ namespace ShareLibrary.Models.AssetMonitoringM.MainAss
         public EmployeeT? Employee { get; set; }
         public int? EmployeeId { get; set; }
         public DateTime? AssignedDate { get; set; }
-        public DateTime? AssignedDateReleased { get; set; } = DateTime.Now;
+        public DateTime? AssignedDateReleased { get; set; }
         public DateTime? AssignedDateToReturn { get; set; }
 
         public AssetStatusT? AssetStatus { get; set; }
-        public int AssetStatusId { get; set; }
+        public int AssetStatusId { get; set; } = 2;
 
         public DateTime? InUseStatusDate { get; set; }
         public DateTime? StatusDate { get; set; }

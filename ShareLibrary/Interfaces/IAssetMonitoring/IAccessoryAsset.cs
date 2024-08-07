@@ -34,21 +34,23 @@ namespace ShareLibrary.Interfaces.IAssetMonitoring
 
         #endregion REMARKS
 
-        #region ACCESSORY HISTORY
+        #region HISTORY
 
-        Task CreateAccessHistory(AssetAccessHistoryT model);
+        Task CreateHistory(AssetAccessHistoryT model);
 
-        Task<AssetAccessHistoryT> UpdateAccessHistory(AssetAccessHistoryT model);
+        Task<AssetAccessHistoryT> UpdateHistory(AssetAccessHistoryT model);
+        Task<AssetAccessHistoryT> UpdateHistoryDateUnassigned(AssetAccessHistoryT model);
 
-        Task<AssetAccessHistoryT> DeleteAccessHistory(int id);
+        Task<AssetAccessHistoryT> DeleteHistory(int id);
 
-        Task<List<AssetAccessHistoryT>> GetAllAccessHistory();
+        Task<List<AssetAccessHistoryT>> GetAllHistory();
 
-        Task<List<AssetAccessHistoryT>> GetAccessHistoryByAccId(int accid);
+        Task<List<AssetAccessHistoryT>> GetHistoryById(int id);
+        Task<AssetAccessHistoryT> GetHistoryByMAINandACCId(int mainid, int accid);
 
-        Task<AssetAccessHistoryT> GetSingleAccessHistory(int id);
+        Task<AssetAccessHistoryT> GetSingleHistory(int id);
 
-        #endregion ACCESSORY HISTORY
+        #endregion HISTORY
 
         #region IMAGES
 
@@ -59,6 +61,7 @@ namespace ShareLibrary.Interfaces.IAssetMonitoring
         Task<List<AssetAccessImageT>> GetImagesModelByAsset(string jmcode);
 
         Task<byte[]> GetImageByte(string jmcode);
+
         Task<byte[]> GetImageProfileByte(string jmcode);
 
         Task<byte[]> GetImageByteByFilename(string jmcode, string filename);
@@ -66,7 +69,9 @@ namespace ShareLibrary.Interfaces.IAssetMonitoring
         Task<string> CreateAssetImage(AssetAccessImageT model);
 
         Task<AssetAccessImageT> UpdateAssetImage(AssetAccessImageT model);
+
         Task<AssetAccessImageT> DeleteAssetImage(int id);
+
         #endregion IMAGES
 
         #region ASSET IMAGES / LOGS

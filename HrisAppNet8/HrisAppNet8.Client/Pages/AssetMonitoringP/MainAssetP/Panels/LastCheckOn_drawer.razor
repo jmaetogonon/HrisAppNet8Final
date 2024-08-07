@@ -1,0 +1,43 @@
+﻿@implements IDialogContentComponent<AssetMasterT>
+
+<FluentDialogBody Style="padding: 0px 4px;">
+
+    <div class="form-group mb-2">
+        <label class="form-label">Last Checked On</label>
+        <InputDate @bind-Value="Content.LastCheckDate" class="form-control" />
+    </div>
+    <div class="form-group mb-2">
+        <label class="form-label">Remarks</label>
+        <InputTextArea @bind-Value="remarks" class="form-control" />
+    </div>
+</FluentDialogBody>
+<FluentDialogFooter>
+    <div class="d-flex justify-content-center flex-grow-1">
+        <button type="button" @onclick="SaveButton" class="btn btn-panel-save">Save</button>
+    </div>
+</FluentDialogFooter>
+
+@code {
+
+    [CascadingParameter] public FluentDialog Dialog { get; set; } = default!;
+    [Parameter] public AssetMasterT Content { get; set; } = default!;
+
+    protected override void OnParametersSet()
+    {
+        Content.LastCheckDate = DateTime.Now;
+    }
+
+    private string remarks = "";
+    private async Task SaveButton()
+    {
+        AssetLastCheckT model = new()
+        {
+            MainAssetId = Content.Id,
+            Remarks = remarks,
+            LastCheckDate = Content.LastCheckDate
+        };
+        await MainAssetSvc.CreateLastCheck(model);
+
+        await Dialog.CloseAsync(Content);
+    }
+}

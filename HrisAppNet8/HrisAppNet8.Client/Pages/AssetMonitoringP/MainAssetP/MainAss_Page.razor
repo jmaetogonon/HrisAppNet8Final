@@ -60,7 +60,7 @@
                 <FluentDataGrid Items="@FilteredList" Pagination="@pagination" ShowHover="true" GenerateHeader="GenerateHeaderOption.Sticky">
                     <ChildContent>
                         <TemplateColumn Title="Code" Width="1.1fr">
-                            <AssetSquareImage assetcode="@context.AssetCode" assettype="access" /> <span style="font-weight:600;margin-left: 6px;">@context.AssetCode</span>
+                            <AssetSquareImage assetcode="@context.AssetCode" assettype="main" /> <span style="font-weight:600;margin-left: 6px;">@context.AssetCode</span>
                         </TemplateColumn>
                         <PropertyColumn Property="@(p => string.IsNullOrEmpty(p.Name) ? "-" : p.Name)" Title="Name" Sortable="true" Width=".8fr" />
                         <PropertyColumn Property="@(p => string.IsNullOrEmpty(p.Model) ? "-" : p.Model)" Title="Model" Sortable="true" Width=".8fr" />
@@ -85,7 +85,7 @@
                             <div style="@style">@context.AssetStatus?.Name</div>
                         </TemplateColumn>
                         <TemplateColumn Width=".4fr" Title="Action" Align="@Align.End">
-                            <button type="button" class="btn btn-grid-update" @onclick="@(() => OpenEditDialog(context))"><FluentIcon Value="@(new Icons.Filled.Size20.Edit())" /></button>
+                            <button type="button" class="btn btn-grid-update" @onclick="@(() => OpenEditDialog(context))"><div style="color: #faf9f9;font-size: 12px;font-family: 'Sugoe';">i</div></button>
                         </TemplateColumn>
                     </ChildContent>
                     <EmptyContent>
@@ -104,10 +104,10 @@
 
 
 @code {
-    IQueryable<AssetAccessoryT>? FilteredList;
+    IQueryable<AssetMasterT>? FilteredList;
     PaginationState pagination = new PaginationState { ItemsPerPage = 15 };
     FluentSearch? searchTest;
-    GridSort<AssetAccessoryT> sortStatus = GridSort<AssetAccessoryT>.ByAscending(x => x.AssetStatus!.Name).ThenAscending(x => x.AssetStatus!.Name);
+    GridSort<AssetMasterT> sortStatus = GridSort<AssetMasterT>.ByAscending(x => x.AssetStatus!.Name).ThenAscending(x => x.AssetStatus!.Name);
 
     string? searchValue = string.Empty;
 
@@ -125,13 +125,14 @@
         }
         #endregion
         TblCons.ASSETSTATUS = await StaticDataSvc.GetAllAssetStatus();
-        TblCons.ACCESSORIES = await AccessAssSvc.GetAllObj();
-        FilteredList = TblCons.ACCESSORIES.AsQueryable();
+        TblCons.MAINASSETS = await MainAssetSvc.GetAllObj();
+        FilteredList = TblCons.MAINASSETS.AsQueryable();
 
         TblCons.ASSTYPES = await AssetTypeSvc.GetAllObj();
         TblCons.ASSCATEGORIES = await CatAssetSvc.GetAllObj();
         TblCons.ASSSUBCATEGORIES = await SubCatAssetSvc.GetAllObj();
         TblCons.ASSSUBCATEGORIES2 = await SubCat2AssetSvc.GetAllObj();
+        TblCons.AREAS = await AreaSvc.GetAllObj();
 
     }
 
@@ -139,7 +140,7 @@
     {
         if (string.IsNullOrWhiteSpace(searchValue))
         {
-            FilteredList = TblCons.ACCESSORIES.AsQueryable();
+            FilteredList = TblCons.MAINASSETS.AsQueryable();
             searchValue = string.Empty;
         }
         else
@@ -148,7 +149,7 @@
 
             if (searchTerm.Length > 0)
             {
-                IQueryable<AssetAccessoryT> temp = TblCons.ACCESSORIES.Where(str =>
+                IQueryable<AssetMasterT> temp = TblCons.MAINASSETS.Where(str =>
                     str.Name.ToLower().Contains(searchTerm) ||
                     str.Model.ToLower().Contains(searchTerm)
                     ).AsQueryable();
@@ -191,19 +192,19 @@
     {
         if (cmbCatText == "All Category" && cmbStatusText == "All Status")
         {
-            FilteredList = TblCons.ACCESSORIES.AsQueryable();
+            FilteredList = TblCons.MAINASSETS.AsQueryable();
         }
         if (cmbCatText == "All Category" && cmbStatusText != "All Status")
         {
-            FilteredList = TblCons.ACCESSORIES.Where(e => e.AssetStatusId == selectedcmbIdStatus).AsQueryable();
+            FilteredList = TblCons.MAINASSETS.Where(e => e.AssetStatusId == selectedcmbIdStatus).AsQueryable();
         }
         if (cmbCatText != "All Category" && cmbStatusText == "All Status")
         {
-            FilteredList = TblCons.ACCESSORIES.Where(e => e.CategoryId == selectedcmbIdCat).AsQueryable();
+            FilteredList = TblCons.MAINASSETS.Where(e => e.CategoryId == selectedcmbIdCat).AsQueryable();
         }
         if (cmbCatText != "All Category" && cmbStatusText != "All Status")
         {
-            FilteredList = TblCons.ACCESSORIES.Where(e => e.CategoryId == selectedcmbIdCat && e.AssetStatusId == selectedcmbIdStatus).AsQueryable();
+            FilteredList = TblCons.MAINASSETS.Where(e => e.CategoryId == selectedcmbIdCat && e.AssetStatusId == selectedcmbIdStatus).AsQueryable();
         }
     }
     #endregion
@@ -214,10 +215,10 @@
 
     private async Task OpenAddDialog()
     {
-        var dialog = await DialogSvc.ShowDialogAsync<Add_Access>(null!, new DialogParameters()
+        var dialog = await DialogSvc.ShowDialogAsync<Add_MainAss>(null!, new DialogParameters()
             {
                 Modal = true,
-                Width = "600px",
+                Width = "750px",
                 Height = "auto",
                 PreventDismissOnOverlayClick = true,
                 TrapFocus = false
@@ -226,12 +227,12 @@
         DialogResult? result = await dialog.Result;
         if (result.Data is not null)
         {
-            TblCons.ACCESSORIES = await AccessAssSvc.GetAllObj();
-            FilteredList = TblCons.ACCESSORIES.AsQueryable();
+            TblCons.MAINASSETS = await MainAssetSvc.GetAllObj();
+            FilteredList = TblCons.MAINASSETS.AsQueryable();
             ToastSvc.ShowSuccess("Added Successfully");
         }
     }
 
-    private void OpenEditDialog(AssetAccessoryT obj) => NavManager.NavigateTo($"/asset-accessories/details/{obj.Id}");
+    private void OpenEditDialog(AssetMasterT obj) => NavManager.NavigateTo($"/main-asset/details/{obj.Id}");
 
 }

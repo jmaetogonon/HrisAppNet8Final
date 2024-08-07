@@ -1,0 +1,50 @@
+﻿@implements IDialogContentComponent<AssetMasterT>
+
+<FluentDialogBody Style="padding: 0px 4px;">
+
+    <div class="form-group mb-2">
+        <label class="form-label">Date Returned</label>
+        <InputDate @bind-Value="Content.AssignedDateToReturn" class="form-control" />
+    </div>
+</FluentDialogBody>
+<FluentDialogFooter>
+    <div class="d-flex justify-content-center flex-grow-1">
+        <button type="button" @onclick="SaveButton" class="btn btn-panel-save">Save</button>
+    </div>
+</FluentDialogFooter>
+@code {
+
+    [CascadingParameter] public FluentDialog Dialog { get; set; } = default!;
+    [Parameter] public AssetMasterT Content { get; set; } = default!;
+
+    protected override void OnParametersSet()
+    {
+        Content.AssignedDateToReturn = DateTime.Now;
+    }
+
+    private async Task SaveButton()
+    {
+        //update main history
+        await MainAssetSvc.UpdateHistoryDateReturned(Content.EmployeeId, Content.Id, Content.AssignedDateReleased, Content.AssignedDateToReturn);
+
+        //UPDATE MAIN ASSET OBJ
+        Content.EmployeeId = null;
+        Content.AssetStatusId = 2;
+        Content.AssignedDate = null;
+        Content.InUseStatusDate = null;
+        Content.AssignedDateReleased = null;
+        Content.AssignedDateToReturn = null;
+        await MainAssetSvc.UpdateObj(Content);
+
+        foreach (var item in TblCons.ACCESSORIES.Where(e => e.MainAssetId == Content.Id))
+        {
+            if (item.AssetStatusId == 1)
+            {
+                item.AssetStatusId = 2;
+            }
+            item.InUseStatusDate = null;
+            await AccessAssSvc.UpdateObj(item);
+        }
+        await Dialog.CloseAsync(Content);
+    }
+}
