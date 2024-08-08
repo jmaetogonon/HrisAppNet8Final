@@ -2154,7 +2154,10 @@ namespace HrisAppNet8.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
-                    b.Property<int>("DivisionId")
+                    b.Property<int?>("DivisionId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("MyId")
                         .HasColumnType("int");
 
                     b.Property<string>("Name")
@@ -3466,9 +3469,7 @@ namespace HrisAppNet8.Migrations
                 {
                     b.HasOne("ShareLibrary.Models.MasterDataM.DivisionT", "Division")
                         .WithMany()
-                        .HasForeignKey("DivisionId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .HasForeignKey("DivisionId");
 
                     b.Navigation("Division");
                 });

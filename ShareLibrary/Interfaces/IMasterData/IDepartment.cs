@@ -8,6 +8,7 @@ namespace ShareLibrary.Interfaces.IMasterData
         Task<DepartmentT> UpdateObj(DepartmentT model);
         Task<DepartmentT> DeleteObj(int id);
         Task<List<DepartmentT>> GetAllObj();
-        Task<DepartmentT> GetSingleObj(int id);
+        Task<DepartmentT> GetSingleObj(int id); 
+        Task<int> GetNextInsertId();
     }
 }

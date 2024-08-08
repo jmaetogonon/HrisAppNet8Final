@@ -32,6 +32,7 @@
             <div style="width: 100%;border-radius: 12px;">
                 <FluentDataGrid Items="@FilteredList" Pagination="@pagination" ShowHover="true" GenerateHeader="GenerateHeaderOption.Sticky">
                     <ChildContent>
+                        <PropertyColumn Property="@(p => p.MyId)" Title="Id" Width=".2fr" Sortable="true" />
                         <PropertyColumn Property="@(p => p.Name)" Sortable="true" />
                         <TemplateColumn Title="Actions" Align="@Align.End">
                             <button type="button" class="btn btn-grid-update" @onclick="@(() => OpenEditDialog(context))"><FluentIcon Value="@(new Icons.Filled.Size20.Edit())" /></button>
@@ -87,8 +88,6 @@
         DialogResult? result = await dialog.Result;
         if (result.Cancelled)
         {
-            TblCons.DIVISIONS = await DivisionSvc.GetAllObj();
-            FilteredList = TblCons.DIVISIONS.AsQueryable();
             return;
         }
         if (result.Data is not null)

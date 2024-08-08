@@ -12,8 +12,8 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace HrisAppNet8.Migrations
 {
     [DbContext(typeof(DataContext))]
-    [Migration("20240808080645_MG080820240406")]
-    partial class MG080820240406
+    [Migration("20240808082720_MG080820240427")]
+    partial class MG080820240427
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)

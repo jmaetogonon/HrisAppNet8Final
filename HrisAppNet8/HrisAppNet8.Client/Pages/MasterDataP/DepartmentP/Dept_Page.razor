@@ -46,6 +46,7 @@
             <div style="width: 100%;border-radius: 12px;">
                 <FluentDataGrid Items="@FilteredList" Pagination="@pagination" ShowHover="true" GenerateHeader="GenerateHeaderOption.Sticky">
                     <ChildContent>
+                        <PropertyColumn Property="@(p => p.MyId)" Title="Id" Width=".2fr" Sortable="true" />
                         <PropertyColumn Property="@(p => p.Division!.Name)" Title="Division" Sortable="true" />
                         <PropertyColumn Property="@(p => p.Name)" Title="Department" Sortable="true" Style="color: #264487;font-weight:600;" />
                         <TemplateColumn Title="Actions" Align="@Align.End">
