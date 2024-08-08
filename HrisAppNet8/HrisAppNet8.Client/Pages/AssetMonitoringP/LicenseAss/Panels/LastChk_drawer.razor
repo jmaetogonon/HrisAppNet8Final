@@ -1,0 +1,27 @@
+﻿@implements IDialogContentComponent<AssetLicenseT>
+
+<EditForm Model="@Content" FormName="update_form" OnValidSubmit="SaveButton">
+    <DataAnnotationsValidator />
+    <FluentDialogBody Style="padding: 0px 4px;">
+        <div class="form-group mb-2">
+            <label class="form-label">Last Check On</label>
+            <InputDate @bind-Value="Content.LastCheckDate" class="form-control" />
+        </div>
+    </FluentDialogBody>
+    <FluentDialogFooter>
+        <div class="d-flex justify-content-center flex-grow-1">
+            <button type="submit" class="btn btn-panel-save">Save</button>
+        </div>
+    </FluentDialogFooter>
+</EditForm>
+
+@code {
+    [Parameter] public AssetLicenseT Content { get; set; } = default!;
+    [CascadingParameter] public FluentDialog Dialog { get; set; } = default!;
+
+    private async Task SaveButton()
+    {
+        await LicenseAssSvc.UpdateObj(Content);
+        await Dialog.CloseAsync(Content);
+    }
+}

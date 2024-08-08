@@ -22,9 +22,9 @@
                     imagemodel = await AccessAssSvc.GetImageProfileByte(assetcode);
                     break;
                 case "license":
-                    imagemodel = await AccessAssSvc.GetImageProfileByte(assetcode);
+                    imagemodel = await LicenseAssSvc.GetImageProfileByte(assetcode);
                     break;
-                default:
+                default: //access
                     imagemodel = await AccessAssSvc.GetImageProfileByte(assetcode);
                     break;
             }

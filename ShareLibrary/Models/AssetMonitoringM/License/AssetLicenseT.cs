@@ -2,6 +2,7 @@
 using ShareLibrary.Models.AssetMonitoringM.MainAss;
 using ShareLibrary.Models.EmployeeM;
 using ShareLibrary.Models.StaticDataM;
+using ShareLibrary.Models.ValidationsJm;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 
@@ -21,12 +22,15 @@ namespace ShareLibrary.Models.AssetMonitoringM.License
         public string Description { get; set; } = string.Empty;
 
         public AssetTypesT? Type { get; set; }
-        public int TypeId { get; set; }
+        [IsZeroValidation]
+        public int TypeId { get; set; } = 3;
 
         public AssetCategoryT? Category { get; set; }
+        [IsZeroValidation]
         public int CategoryId { get; set; }
 
         public AssetSubCategoryT? SubCategory { get; set; }
+        [IsZeroValidation]
         public int SubCategoryId { get; set; }
 
         public AssetSubCategory2T? SubCategory2 { get; set; }

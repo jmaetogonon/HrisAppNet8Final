@@ -23,20 +23,18 @@
         }
 
         public async Task<List<PositionT>> GetAllObj() => await context.PositionT
-            //.Include(x=>x.Division)
-            //.Include(x=>x.Department)
-            //.Include(x=>x.Section)
-            //.Include(x=>x.Area)
+            .Include(e => e.Division)
+            .Include(e => e.Department)
+            .Include(e => e.Area)
             //.Include(x=>x.PosMPExternal)
             .ToListAsync();
 
         public async Task<PositionT> GetSingleObj(int id)
         {
             var obj = await context.PositionT
-            //.Include(x => x.Division)
-            //.Include(x => x.Department)
-            //.Include(x => x.Section)
-            //.Include(x => x.Area)
+            .Include(e => e.Division)
+            .Include(e => e.Department)
+            .Include(e => e.Area)
             //.Include(x => x.PosMPExternal)
             .FirstOrDefaultAsync(x => x.Id == id);
             if (obj is null) return null!;
@@ -109,6 +107,7 @@
         #endregion MP EXTERNAL
 
         #region EDUC
+
         public async Task CreateEduc(PositionEducT model)
         {
             context.PositionEducT.Add(model);
@@ -125,7 +124,7 @@
             return obj;
         }
 
-        public async Task<List<PositionEducT>> GetAllEduc(string poscode) => await context.PositionEducT.Where(x=>x.PosCode.Equals(poscode))
+        public async Task<List<PositionEducT>> GetAllEduc(string poscode) => await context.PositionEducT.Where(x => x.PosCode.Equals(poscode))
             .ToListAsync();
 
         public async Task<PositionEducT> UpdateEduc(PositionEducT model)
@@ -139,15 +138,18 @@
             var returnobj = await context.PositionEducT.FirstOrDefaultAsync(x => x.Id == model.Id);
             return returnobj!;
         }
+
         public async Task<int> GetExistEduc(string vercode)
         {
             var obj = await context.PositionEducT.Where(x => x.VerifyId == vercode).ToListAsync();
             if (obj is null) return 0;
             return obj.Count;
         }
-        #endregion
+
+        #endregion EDUC
 
         #region WORK EXP
+
         public async Task CreateWorkExp(PositionWorkExpT model)
         {
             context.PositionWorkExpT.Add(model);
@@ -178,16 +180,18 @@
             var returnobj = await context.PositionWorkExpT.FirstOrDefaultAsync(x => x.Id == model.Id);
             return returnobj!;
         }
+
         public async Task<int> GetExistWorkExp(string vercode)
         {
             var obj = await context.PositionWorkExpT.Where(x => x.VerifyId == vercode).ToListAsync();
             if (obj is null) return 0;
             return obj.Count;
         }
-        #endregion
 
+        #endregion WORK EXP
 
         #region TECH
+
         public async Task CreateTech(PositionTechSkillT model)
         {
             context.PositionTechSkillT.Add(model);
@@ -218,17 +222,18 @@
             var returnobj = await context.PositionTechSkillT.FirstOrDefaultAsync(x => x.Id == model.Id);
             return returnobj!;
         }
+
         public async Task<int> GetExistTech(string vercode)
         {
             var obj = await context.PositionTechSkillT.Where(x => x.VerifyId == vercode).ToListAsync();
             if (obj is null) return 0;
             return obj.Count;
         }
-        #endregion
 
-
+        #endregion TECH
 
         #region KNOWLEDGE
+
         public async Task CreateKnow(PositionKnowledgeT model)
         {
             context.PositionKnowledgeT.Add(model);
@@ -259,16 +264,18 @@
             var returnobj = await context.PositionKnowledgeT.FirstOrDefaultAsync(x => x.Id == model.Id);
             return returnobj!;
         }
+
         public async Task<int> GetExistKnow(string vercode)
         {
             var obj = await context.PositionKnowledgeT.Where(x => x.VerifyId == vercode).ToListAsync();
             if (obj is null) return 0;
             return obj.Count;
         }
-        #endregion
 
+        #endregion KNOWLEDGE
 
         #region APP
+
         public async Task CreateApp(PositionComAppT model)
         {
             context.PositionComAppT.Add(model);
@@ -299,15 +306,15 @@
             var returnobj = await context.PositionComAppT.FirstOrDefaultAsync(x => x.Id == model.Id);
             return returnobj!;
         }
+
         public async Task<int> GetExistApp(string vercode)
         {
             var obj = await context.PositionComAppT.Where(x => x.VerifyId == vercode).ToListAsync();
             if (obj is null) return 0;
             return obj.Count;
         }
-        #endregion
 
-
+        #endregion APP
 
         #region SUB POSITION
 
@@ -328,9 +335,15 @@
         }
 
         public async Task<List<SubPositionT>> GetAllSubPos() => await context.SubPositionT
+            .Include(e=>e.Division)
+            .Include(e=>e.Department)
+            .Include(e=>e.Area)
             .ToListAsync();
 
-        public async Task<List<SubPositionT>> GetAllSubPosByPos(string code) => await context.SubPositionT.Where(x=> x.PosCode == code)
+        public async Task<List<SubPositionT>> GetAllSubPosByPos(string code) => await context.SubPositionT
+            .Include(e => e.Division)
+            .Include(e => e.Department)
+            .Include(e => e.Area).Where(x => x.PosCode == code)
             .ToListAsync();
 
         public async Task<int> GetExistingSubPosCount(string poscode)
@@ -344,7 +357,10 @@
         public async Task<SubPositionT> GetSingleSubPos(int id)
         {
             await Task.Delay(0);
-            var obj =  context.SubPositionT.FirstOrDefault(x => x.Id == id);
+            var obj = context.SubPositionT
+            .Include(e => e.Division)
+            .Include(e => e.Department)
+            .Include(e => e.Area).FirstOrDefault(x => x.Id == id);
             if (obj is null) return null!;
 
             return obj;
@@ -373,6 +389,6 @@
             return returnobj!;
         }
 
-        #endregion POSITION/JOB INFO
+        #endregion SUB POSITION
     }
 }

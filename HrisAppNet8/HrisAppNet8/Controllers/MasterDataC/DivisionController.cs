@@ -42,5 +42,12 @@ namespace HrisAppNet8.Controllers.MasterDataC
             var obj = await irepo.GetSingleObj(id);
             return Ok(obj);
         }
+
+        [HttpGet("GetNextInsertId")]
+        public async Task<ActionResult<int>> GetNextInsertId()
+        {
+            var obj = await irepo.GetNextInsertId();
+            return Ok(obj);
+        }
     }
 }

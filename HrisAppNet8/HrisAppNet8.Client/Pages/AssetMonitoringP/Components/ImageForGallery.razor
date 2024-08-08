@@ -32,7 +32,7 @@
 </style>
 <div style="height: 155px;">
     <div style="position: relative;top: 5px;left: 84%;z-index: 1;height: max-content;width: max-content;">
-        @if (imgobj?.Remarks != "First image uploaded.")
+        @if (remarks != "First image uploaded.")
         {
             <button class="btn deleteimggallery" @onclick="RemoveImg">
                 <FluentIcon Value="@(new Icons.Filled.Size20.Subtract())" />
@@ -44,15 +44,15 @@
             </button>
         }
     </div>
-    <div style="width: 195px;height: 155px;position: relative;top: -25px;" class="img-gallery-div" data-remark="@imgobj?.Remarks" data-datetime="@imgobj?.Img_Date.ToString("hh:dd tt")" data-date="@imgobj?.Img_Date.ToString("MMM dd yyyy")">
-        <img src="@image" class="img-gallery-div-img" alt="@imgobj?.Remarks" style="object-fit: cover;border-radius: 8px;height: inherit;width: inherit;border: 1px solid #ced4da;" />
+    <div style="width: 195px;height: 155px;position: relative;top: -25px;" class="img-gallery-div" data-remark="@remarks" data-datetime="@mydatetime.ToString("hh:dd tt")" data-date="@mydatetime.ToString("MMM dd yyyy")">
+        <img src="@image" class="img-gallery-div-img" alt="@remarks" style="object-fit: cover;border-radius: 8px;height: inherit;width: inherit;border: 1px solid #ced4da;" />
         <div style="position: relative;bottom: 40px;background: rgba(49, 50, 52, 0.7);color: #faf9f9;padding: 0px 4px;border-bottom-left-radius: 8px;border-bottom-right-radius: 8px;">
             <div class="d-flex flex-column">
                 <div style="font-size: 12px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;">
-                    @imgobj?.Remarks
+                    @remarks
                 </div>
                 <div style="font-size: 10px;">
-                    @imgobj?.Img_Date.ToString("MMM dd yyyy")
+                    @mydatetime.ToString("MMM dd yyyy")
                 </div>
             </div>
         </div>
@@ -63,7 +63,9 @@
     [Parameter] public string assetcode { get; set; } = "";
     [Parameter] public string assettype { get; set; } = "";
     [Parameter] public string filename { get; set; } = "";
-    [Parameter] public AssetAccessImageT? imgobj { get; set; }
+    [Parameter] public string remarks { get; set; } = "";
+    [Parameter] public DateTime mydatetime { get; set; } 
+    [Parameter] public int idtodelete { get; set; } 
 
     private string image = "./images/icons/asset-holder.jpg";
 
@@ -76,15 +78,15 @@
             switch (assettype)
             {
                 case "main":
-                    imagemodel = await AccessAssSvc.GetImageByte(assetcode);
+                    imagemodel = await MainAssetSvc.GetImageByteByFilename(assetcode, filename);
                     break;
                 case "consumable":
                     imagemodel = await AccessAssSvc.GetImageByte(assetcode);
                     break;
                 case "license":
-                    imagemodel = await AccessAssSvc.GetImageByte(assetcode);
+                    imagemodel = await LicenseAssSvc.GetImageByteByFilename(assetcode, filename);
                     break;
-                default:
+                default: //access
                     imagemodel = await AccessAssSvc.GetImageByteByFilename(assetcode, filename);
                     break;
             }
@@ -97,7 +99,26 @@
 
     private async Task RemoveImg()
     {
-        await AccessAssSvc.DeleteAssetImage(imgobj!.Id);
-        ToastSvc.ShowSuccess("Removed successfully. Please refresh the page.");
+        switch (assettype)
+        {
+            case "main":
+                await MainAssetSvc.DeleteAssetImage(idtodelete);
+                ToastSvc.ShowSuccess("Removed successfully. Please refresh the page.");
+                break;
+            case "consumable":
+
+                await AccessAssSvc.DeleteAssetImage(idtodelete);
+                ToastSvc.ShowSuccess("Removed successfully. Please refresh the page.");
+                break;
+            case "license":
+
+                await LicenseAssSvc.DeleteAssetImage(idtodelete);
+                ToastSvc.ShowSuccess("Removed successfully. Please refresh the page.");
+                break;
+            default: //access
+                await AccessAssSvc.DeleteAssetImage(idtodelete);
+                ToastSvc.ShowSuccess("Removed successfully. Please refresh the page.");
+                break;
+        }
     }
 }

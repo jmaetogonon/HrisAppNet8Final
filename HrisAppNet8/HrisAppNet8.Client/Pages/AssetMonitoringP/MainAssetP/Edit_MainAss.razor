@@ -397,11 +397,11 @@
 
                                             <div class="row acc-details-asset">
                                                 <div class="col-sm-12 col-md-3">
-                                                    <AssetSquareImage assetcode="@item.AssetAccessory?.AssetCode" /> @item.AssetAccessory?.AssetCode
+                                                    <AssetSquareImage assetcode="@item.AssetAccessory?.AssetCode" /> <span style="font-weight: 600;margin-left: 6px;">@item.AssetAccessory?.AssetCode</span>
                                                 </div>
-                                                <div class="col-sm-12 col-md-3">@item.AssetAccessory?.Model</div>
-                                                <div class="col-sm-12 col-md-3">@item.AssetAccessory?.Brand</div>
-                                                <div class="col-sm-12 col-md-2">@item.DateAdded?.ToString("MMM dd yyyy")</div>
+                                                <div class="col-sm-12 col-md-3" style="color: #6A707D;">@item.AssetAccessory?.Model</div>
+                                                <div class="col-sm-12 col-md-3" style="color: #6A707D;">@item.AssetAccessory?.Brand</div>
+                                                <div class="col-sm-12 col-md-2" style="color: #6A707D;">@item.DateAdded?.ToString("MMM dd yyyy")</div>
                                                 <div class="col-sm-12 col-md-1">
                                                     <button type="button" id="@id" class="btn btn-remove-asset" @onclick="@(()=>RemoveAccesorry(item.AssetAccessoryId))"><FluentIcon Value="@(new Icons.Filled.Size20.Subtract())" /></button>
                                                     <FluentTooltip Anchor="@id" Delay="0" Position="TooltipPosition.Bottom">Remove</FluentTooltip>
@@ -554,18 +554,18 @@
                                     <table class="table table-hover">
                                         <thead>
                                             <tr>
-                                                <th scope="col" style="background: #e9ecef !important;color: #424242;">Asset</th>
-                                                <th scope="col" style="background: #e9ecef !important;color: #424242;">Last Checked On</th>
-                                                <th scope="col" style="background: #e9ecef !important;color: #424242;">Remarks</th>
+                                                <th scope="col" style="background: #e9ecef !important;color: #424242;font-weight: 600;">Asset</th>
+                                                <th scope="col" style="background: #e9ecef !important;color: #424242;font-weight: 600;">Last Checked On</th>
+                                                <th scope="col" style="background: #e9ecef !important;color: #424242;font-weight: 600;">Remarks</th>
                                             </tr>
                                         </thead>
                                         <tbody>
                                             @foreach (var item in AssetLastCheck)
                                             {
                                                 <tr>
-                                                    <th style="background: #e9ecef !important;color: #424242;align-content: center;">@item.MainAsset?.AssetCode</th>
-                                                    <td style="background: #e9ecef !important;color: #424242;align-content: center;">@item.LastCheckDate?.ToString("MMM dd yyyy")</td>
-                                                    <td style="background: #e9ecef !important;color: #424242;align-content: center;">
+                                                    <th style="background: #e9ecef !important;color: #6A707D;align-content: center;font-weight: 600;">@item.MainAsset?.AssetCode</th>
+                                                    <td style="background: #e9ecef !important;color: #6A707D;align-content: center;">@item.LastCheckDate?.ToString("MMM dd yyyy")</td>
+                                                    <td style="background: #e9ecef !important;color: #6A707D;align-content: center;">
                                                         @if (item.Remarks.Length > 40)
                                                         {
                                                             <div class="ellipsis-clickable" data-remarks="@item.Remarks" data-max-length="40" style="cursor: pointer">@TruncateString(item.Remarks, 40)</div>
@@ -590,7 +590,99 @@
                         Gallery
                     </Header>
                     <Content>
+                        <div class="my-tab-content">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <span class="spantitle">Images</span>
 
+                                <button id="MyUploadStream" class="btn btn-upload-img" @onclick="OpenUploadGalleryImgDialog" style="display: flex;align-items: center;padding: 8px 16px;"><FluentIcon Value="@(new Icons.Regular.Size20.ImageAdd())" Style="fill: #faf9f9;margin-right: 4px;" />Upload Image</button>
+                            </div>
+
+                            @if (AssetGalleryImgs.Count == 0)
+                            {
+                                <span style="font-style: italic;">No images uploaded.</span>
+                            }
+                            else
+                            {
+                                <div class="d-flex gap-3 justify-content-center flex-wrap" style="padding: 8px 6px;max-height: 350px;overflow-y: auto;overflow-x: hidden;">
+                                    @foreach (var item in AssetGalleryImgs.Take(limitDisplayGalleryList))
+                                    {
+                                        <ImageForGallery assetcode="@item.AssetCode" filename="@item.Img_Filename" assettype="main" remarks="@item.Remarks" mydatetime="@item.Img_Date" idtodelete="@item.Id" />
+                                    }
+                                </div>
+
+                                @if (AssetGalleryImgs.Count > 10 && limitDisplayGalleryList! < AssetGalleryImgs.Count)
+                                {
+                                    <div style="padding: 8px 0px 4px 6px;">
+                                        <button type="button" class="btn seemorebutton" @onclick="UpdateLimitGalleryList">
+                                            See more
+                                        </button>
+                                    </div>
+                                }
+                            }
+                        </div>
+
+                        <div class="my-tab-content" style="margin-top: 24px;">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <span class="spantitle">Asset Images</span>
+
+                                @if (string.IsNullOrEmpty(selectedFolder))
+                                {
+                                    <button id="MyUploadStream" class="btn btn-upload-img" @onclick="OpenUploadGalleryImgLogDialog" style="display: flex;align-items: center;padding: 8px 16px;"><FluentIcon Value="@(new Icons.Regular.Size20.FolderAdd())" Style="fill: #faf9f9;margin-right: 4px;" />Add New Folder</button>
+                                }
+                            </div>
+
+                            @if (AssetLogsImgs.Count == 0)
+                            {
+                                <span style="font-style: italic;">No images uploaded.</span>
+                            }
+                            else
+                            {
+                                @* LIST OF IMAGES SA FOLDER *@
+                                <div style="@isdisplayimglogs">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <div class="d-flex gap-2 align-items-center">
+                                            <button id="btn-bck-imglogs" class="btn btn-bck-imglogs" @onclick="OnCancelFolderLog"><FluentIcon Value="@(new Icons.Filled.Size20.ArrowLeft())" /> </button>
+                                            <span style="font-size: 16px;font-weight: 600;">@selectedFolder</span>
+                                            <FluentTooltip Anchor="btn-bck-imglogs" Delay="0" Position="TooltipPosition.Bottom">Back</FluentTooltip>
+                                        </div>
+                                        <div>
+                                            <FluentInputFile OnInputFileChange="@UploadAdditionImgLogToFolder" AnchorId="MyUploadStreamAddImgLog" DragDropZoneVisible="false" Mode="InputFileMode.Stream" Multiple="true" Accept="image/*" />
+                                            <button id="MyUploadStreamAddImgLog" class="btn btn-upload-img" style="display: flex;align-items: center;padding: 8px 16px;"><FluentIcon Value="@(new Icons.Regular.Size20.ImageAdd())" Style="fill: #faf9f9;margin-right: 4px;" />Add Image</button>
+                                        </div>
+                                    </div>
+                                    <div class="d-flex gap-3 justify-content-start flex-wrap" style="padding: 8px 6px;max-height: 350px;overflow-y: auto;overflow-x: hidden;">
+                                        @if (!string.IsNullOrEmpty(selectedFolder))
+                                        {
+                                            @foreach (var item in SelectedAssetLogsImgs.Take(limitDisplayLogsList))
+                                            {
+                                                <ImageForLogs assetcode="@item.AssetCode" verid="@item.ImgVerifyId" assettype="main" filename="@item.Img_Filename" foldertitle="@item.FolderTitle" mydatetime="@item.Img_Date" />
+                                            }
+                                        }
+                                    </div>
+
+                                    @if (SelectedAssetLogsImgs.Count > 10 && limitDisplayLogsList! < SelectedAssetLogsImgs.Count)
+                                    {
+                                        <div style="padding: 8px 0px 4px 6px;">
+                                            <button type="button" class="btn seemorebutton" @onclick="UpdateLimitLogsList">
+                                                See more
+                                            </button>
+                                        </div>
+                                    }
+                                </div>
+                                @* LIST OF FOLDERS *@
+                                <div style=" @isdisplayimglogsfolder">
+                                    <div class="d-flex flex-wrap" style="padding: 8px 6px;max-height: 350px;overflow-y: auto;overflow-x: hidden;">
+                                        @foreach (var item in groupedAssetLogsImgs.Values)
+                                        {
+                                            <div class="asset-imgllog-folder" @onclick="@(() => OnOpenFolderLog(item.FolderTitle,item.FolderTitleVerId))">
+                                                <img src="./images/icons/folder.png" alt="folder" />
+                                                <div style="font-size: 13px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;text-align: center;">@item.FolderTitle</div>
+                                            </div>
+                                        }
+                                    </div>
+                                </div>
+                            }
+                        </div>
                     </Content>
                 </FluentTab>
                 <FluentTab Id="tab-6">
@@ -599,7 +691,86 @@
                         Report
                     </Header>
                     <Content>
-
+                        <div class="my-tab-content">
+                            <div class="d-flex justify-content-between align-items-center" style="margin: 8px 0px 12px 0px;">
+                                <span class="spantitle">Report</span>
+                                <AuthorizeView Roles="CadAdmin, SysAdmin, GenAdmin,Technical, CshrAdmin">
+                                    <Authorized>
+                                        <button class="btn-update-expanding" @onclick="OpenLastCheckOn">
+                                            <div class="sign"><FluentIcon Value="@(new Icons.Filled.Size20.ArrowDownload())" /></div>
+                                            <div class="text">Export</div>
+                                        </button>
+                                    </Authorized>
+                                </AuthorizeView>
+                            </div>
+                            <div class="d-flex align-items-center justify-content-end" style="margin-top: 16px; margin-right: 4px;">
+                                <div class="" style="font-size: 16px;font-weight: 600;color: #264487;">Total Amount: <span style="color: #3b6ad4;">@TOTALAMOUNT.ToString("N2")</span></div>
+                            </div>
+                            <div style="margin-top: 16px;">
+                                <div style="font-weight: 600;color: #27374d;">Accessories (Current&Old)</div>
+                                <div style="margin: 8px 0px 0px 16px;">
+                                    @foreach (var item in AssetAccessories)
+                                    {
+                                        <div class="row report-row">
+                                            <div class="col-sm-12 col-md-4">
+                                                <div class="d-flex flex-column">
+                                                    <div style="color: #757A90;font-weight: 600;">@(string.IsNullOrEmpty(item.AssetAccessory?.Name) ? "-" : @item.AssetAccessory?.Name)</div>
+                                                    <div style="color: #6A707D;font-size:12px">@item.AssetAccessory?.JMCode</div>
+                                                </div>
+                                            </div>
+                                            <div class="col-sm-12 col-md-4">
+                                                <div class="d-flex flex-column">
+                                                    <div style="color: #6A707D;font-size:8px">Purchased On</div>
+                                                    <div style="color: #757A90;">@item.AssetAccessory?.PurchaseDate?.ToString("MMM dd yyyy")</div>
+                                                </div>
+                                            </div>
+                                            <div class="col-sm-12 col-md-4">
+                                                <span style="color: #757A90;">@ConvertToDouble(item.AssetAccessory!.PurchaseAmount).ToString("N2")</span>
+                                            </div>
+                                        </div>
+                                    }
+                                    <div class="row report-row">
+                                        <div class="col-sm-12 col-md-4"></div>
+                                        <div class="col-sm-12 col-md-4"></div>
+                                        <div class="col-sm-12 col-md-4">
+                                            <span style="color: #757A90;"><span>Total: <span style="color: #757A90;font-weight: 600;">@TOTALACCESSORIESAMOUNT.ToString("N2")</span> </span></span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div style="margin-top: 16px;">
+                                <div style="font-weight: 600;color: #27374d;">Licenses (Current&Old)</div>
+                                <div style="margin: 8px 0px 0px 16px;">
+                                    @foreach (var item in AssetLicenses)
+                                    {
+                                        <div class="row report-row">
+                                            <div class="col-sm-12 col-md-4">
+                                                <div class="d-flex flex-column">
+                                                    <div style="color: #757A90;font-weight: 600;">@(string.IsNullOrEmpty(item.AssetLicense?.Name) ? "-" : @item.AssetLicense?.Name)</div>
+                                                    <div style="color: #6A707D;font-size:12px">@item.AssetLicense?.JMCode</div>
+                                                </div>
+                                            </div>
+                                            <div class="col-sm-12 col-md-4">
+                                                <div class="d-flex flex-column">
+                                                    <div style="color: #6A707D;font-size:8px">Purchased On</div>
+                                                    <div style="color: #757A90;">@item.AssetLicense?.PurchaseDate?.ToString("MMM dd yyyy")</div>
+                                                </div>
+                                            </div>
+                                            <div class="col-sm-12 col-md-4">
+                                                <span style="color: #757A90;">@ConvertToDouble(item.AssetLicense!.PurchaseAmount).ToString("N2")</span>
+                                            </div>
+                                        </div>
+                                    }
+                                    <div class="row report-row">
+                                        <div class="col-sm-12 col-md-4"></div>
+                                        <div class="col-sm-12 col-md-4"></div>
+                                        <div class="col-sm-12 col-md-4">
+                                            <span style="color: #757A90;"><span>Total: <span style="color: #757A90;font-weight: 600;">@TOTALLICENSESAMOUNT.ToString("N2")</span> </span></span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
                     </Content>
                 </FluentTab>
             </FluentTabs>
@@ -607,80 +778,45 @@
     </div>
 </div>
 
-<script>
-    $(document).ready(function () {
-        $(document).on('click', '.ellipsis-clickable', function () {
-            var $this = $(this);
-            var remarks = $this.data('remarks');
-            var maxLength = $this.data('maxLength');
-            var currentText = $this.text();
-
-            if (currentText === remarks) {
-                // Text is already full, truncate it
-                $this.text(truncateString(remarks, maxLength));
-            } else {
-                // Text is truncated, display full remarks
-                $this.text(remarks);
-            }
-        });
-
-        function truncateString(value, maxLength) {
-            return value.length <= maxLength ? value : value.substring(0, maxLength) + "...";
-        }
-    });
-</script>
-
 
 @code {
-    #region ASSETS
-    private async Task OpenAddAccessoryDialog()
-    {
-        _dialog = await DialogSvc.ShowDialogAsync<AddAccessDialog_MainAss>(Obj, new DialogParameters()
-            {
-                TrapFocus = true,
-                Modal = true,
-                Title = "Add Accessory",
-                Width = "500px",
-                Height = "auto",
-                PreventDismissOnOverlayClick = true
-            });
+    #region REPORTS
 
-        DialogResult? result = await _dialog.Result;
-        if (result.Cancelled)
-        {
-            AssetAccessories = await MainAssetSvc.GetAllMainAccessById(Obj.Id);
-            return;
-        }
-        if (result.Data is not null)
-        {
-            AssetAccessories = await MainAssetSvc.GetAllMainAccessById(Obj.Id);
-            ToastSvc.ShowSuccess("Added Successfully");
-        }
+    private double TOTALACCESSORIESAMOUNT = 0;
+    private double TOTALLICENSESAMOUNT = 0;
+    private double TOTALAMOUNT = 0;
+
+    private void LoadReportTabData()
+    {
+        TOTALACCESSORIESAMOUNT = AssetAccessories
+                    .Select(e => ConvertToDouble(e.AssetAccessory!.PurchaseAmount))
+                    .Sum();
+
+        TOTALLICENSESAMOUNT = AssetLicenses
+                    .Select(e => ConvertToDouble(e.AssetLicense!.PurchaseAmount))
+                    .Sum();
+
+        TOTALAMOUNT = TOTALACCESSORIESAMOUNT + TOTALLICENSESAMOUNT + ConvertToDouble(Obj.PurchaseAmount);
     }
 
-    private async Task RemoveAccesorry(int id)
+    private double ConvertToDouble(string purchaseAmount)
     {
-        await ShowRemoveConfirmationBox();
-        if (canceled == false)
+        if (string.IsNullOrEmpty(purchaseAmount))
         {
-            var assetacc = await AccessAssSvc.GetSingleObj(id);
-            assetacc.MainAssetId = null;
-            assetacc.MainAssetDateUpdated = null;
-            assetacc.AssetStatusId = 2;
-            await AccessAssSvc.UpdateObj(assetacc);
+            // Return 0 if the purchase amount is null or empty
+            return 0;
+        }
 
-            AssetAccessHistoryT newobj = new()
-                {
-                    AssetAccessoryId = id,
-                    MainAssetId = Obj.Id,
-                    UnassignedDateMainAss = DateTime.Now
-                };
-
-            await AccessAssSvc.UpdateHistoryDateUnassigned(newobj);
-
-            await MainAssetSvc.DeleteMainAccess(Obj.Id, id);
-            AssetAccessories = await MainAssetSvc.GetAllMainAccessById(Obj.Id);
+        // Remove commas and parse the string to double
+        if (double.TryParse(purchaseAmount.Replace(",", ""), out double result))
+        {
+            return result;
+        }
+        else
+        {
+            return 0;
         }
     }
     #endregion
+
 }

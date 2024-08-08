@@ -9,5 +9,6 @@ namespace ShareLibrary.Interfaces.IMasterData
         Task<DivisionT> DeleteObj(int id);
         Task<List<DivisionT>> GetAllObj();
         Task<DivisionT> GetSingleObj(int id);
+        Task<int> GetNextInsertId();
     }
 }

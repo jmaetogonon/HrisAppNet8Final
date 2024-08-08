@@ -92,6 +92,25 @@
                     $('#zoom-image-modal').css("display", "none");
                 }
             });
+
+            $(document).on('click', '.ellipsis-clickable', function () {
+                var $this = $(this);
+                var remarks = $this.data('remarks');
+                var maxLength = $this.data('maxLength');
+                var currentText = $this.text();
+
+                if (currentText === remarks) {
+                    // Text is already full, truncate it
+                    $this.text(truncateString(remarks, maxLength));
+                } else {
+                    // Text is truncated, display full remarks
+                    $this.text(remarks);
+                }
+            });
+
+            function truncateString(value, maxLength) {
+                return value.length <= maxLength ? value : value.substring(0, maxLength) + "...";
+            }
         });
 
 

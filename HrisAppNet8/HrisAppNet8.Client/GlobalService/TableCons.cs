@@ -1,6 +1,7 @@
 ﻿using ShareLibrary.Models.AnnouncementM;
 using ShareLibrary.Models.AssetMasterDataM;
 using ShareLibrary.Models.AssetMonitoringM.Accessory;
+using ShareLibrary.Models.AssetMonitoringM.License;
 using ShareLibrary.Models.AssetMonitoringM.MainAss;
 using ShareLibrary.Models.EmployeeM;
 using ShareLibrary.Models.MasterDataM;
@@ -54,6 +55,7 @@ namespace HrisAppNet8.Client.GlobalService
 
         public List<AssetAccessoryT> ACCESSORIES { get; set; } = [];
         public List<AssetMasterT> MAINASSETS { get; set; } = [];
+        public List<AssetLicenseT> LICENSES { get; set; } = [];
 
 
         //PARAMETERS
@@ -61,6 +63,7 @@ namespace HrisAppNet8.Client.GlobalService
         public string AnnouncementType = "Announcement";
         public List<AccessoryRemarksT> AccessoryRemarksParam = [];
         public List<MainRemarksT> MainRemarksParam = [];
+        public List<AssetLicenseRemarksT> LicenseRemarksParam = [];
 
 
 

@@ -41,5 +41,12 @@
             var returnobj = await context.DivisionT.FirstOrDefaultAsync(x => x.Id == model.Id);
             return returnobj!;
         }
+
+        public async Task<int> GetNextInsertId()
+        {
+            var obj = await context.DivisionT.ToListAsync();
+
+            return (obj.Count + 1);
+        }
     }
 }

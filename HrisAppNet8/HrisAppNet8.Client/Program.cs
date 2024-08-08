@@ -64,6 +64,7 @@ builder.Services.AddScoped<IAssetCategory, AssetCategoryService>();
 builder.Services.AddScoped<IAssetSubCategory, AssetSubCategoryService>();
 builder.Services.AddScoped<IAssetSubCategory2, AssetSubCategory2Service>();
 builder.Services.AddScoped<IAccessoryAsset, AccessoryAssetService>();
+builder.Services.AddScoped<ILicenseAsset, LicenseAssetService>();
 
 builder.Services.AddScoped<IMainAsset, MainAssetService>();
 

@@ -34,6 +34,13 @@ namespace HrisAppNet8.Client.Services.MasterDataS
             return response!;
         }
 
+        public async Task<int> GetNextInsertId()
+        {
+            var obj = await http.GetAsync($"api/Division/GetNextInsertId");
+            var response = await obj.Content.ReadFromJsonAsync<int>();
+            return response!;
+        }
+
         public async Task<DivisionT> UpdateObj(DivisionT model)
         {
             var obj = await http.PutAsJsonAsync($"api/Division/Update-Obj", model);

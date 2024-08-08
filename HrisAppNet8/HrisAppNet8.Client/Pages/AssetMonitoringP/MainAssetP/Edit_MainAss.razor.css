@@ -368,3 +368,22 @@ fluent-tab[aria-selected="true"] .tabnum {
     }
 
 /*#endregion */
+
+
+/*#region REPORT TAB */
+.report-row {
+    background-color: rgba(0, 0, 0, 0.0196078431372549);
+    padding: 4px 4px;
+    align-items: center;
+    border-radius: 6px;
+    margin-bottom: 5px;
+    margin-left: 5px;
+    margin-right: 4px;
+}
+
+    .report-row:hover {
+        background-color: #e0e3e6;
+    }
+
+
+/*#endregion */

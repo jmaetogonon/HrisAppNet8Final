@@ -17,18 +17,18 @@ namespace ShareLibrary.Models.MasterDataM
 
         public string VerifyId { get; set; } = string.Empty;
 
-        //public DivisionT? Division { get; set; }
+        public DivisionT? Division { get; set; }
         [IsZeroValidation]
         public int DivisionId { get; set; } = 0;//FK
 
-        //public DepartmentT? Department { get; set; }
+        public DepartmentT? Department { get; set; }
         [IsZeroValidation]
         public int DepartmentId { get; set; } = 0;//FK
 
         //public SectionT? Section { get; set; }
         public int SectionId { get; set; } //FK
 
-        //public AreaT? Area { get; set; }
+        public AreaT? Area { get; set; }
         [IsZeroValidation]
         public int AreaId { get; set; } = 0;// FK
 

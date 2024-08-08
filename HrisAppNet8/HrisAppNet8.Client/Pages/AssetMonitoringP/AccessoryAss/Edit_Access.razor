@@ -406,7 +406,7 @@
                                 <div class="d-flex gap-3 justify-content-center flex-wrap" style="padding: 8px 6px;max-height: 350px;overflow-y: auto;overflow-x: hidden;">
                                     @foreach (var item in AssetGalleryImgs.Take(limitDisplayGalleryList))
                                     {
-                                        <ImageForGallery assetcode="@item.AssetCode" filename="@item.Img_Filename" assettype="access" imgobj="@item" />
+                                        <ImageForGallery assetcode="@item.AssetCode" filename="@item.Img_Filename" assettype="access" remarks="@item.Remarks" mydatetime="@item.Img_Date" idtodelete="@item.Id"/>
                                     }
                                 </div>
 
@@ -455,7 +455,7 @@
                                         {
                                             @foreach (var item in SelectedAssetLogsImgs.Take(limitDisplayLogsList))
                                             {
-                                                <ImageForLogs assetcode="@item.AssetCode" verid="@item.ImgVerifyId" assettype="access" imgobj="@item" />
+                                                <ImageForLogs assetcode="@item.AssetCode" verid="@item.ImgVerifyId" assettype="access" filename="@item.Img_Filename" foldertitle="@item.FolderTitle" mydatetime="@item.Img_Date" />
                                             }
                                         }
                                     </div>

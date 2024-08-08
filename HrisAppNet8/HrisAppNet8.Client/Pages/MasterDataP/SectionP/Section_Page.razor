@@ -26,7 +26,7 @@
                         </button>
                         <ul class="dropdown-menu">
                             <li><button class="dropdown-item" type="button" @onclick="@(() => SearchDivisions(0))">All Division</button></li>
-                            @foreach (var item in DIVISIONS)
+                            @foreach (var item in TblCons.DIVISIONS)
                             {
                                 <li><button class="dropdown-item" type="button" @onclick="@(() => SearchDivisions(item.Id))">@item.Name</button></li>
                             }
@@ -40,7 +40,7 @@
                             </button>
                             <ul class="dropdown-menu">
                                 <li><button class="dropdown-item" type="button" @onclick="@(() => SearchDept(0))">All Department</button></li>
-                                @foreach (var item in DEPARTMENTS.Where(x => x.DivisionId == selectedcmbIdDiv))
+                                @foreach (var item in TblCons.DEPARTMENTS.Where(x => x.DivisionId == selectedcmbIdDiv))
                                 {
                                     <li><button class="dropdown-item" type="button" @onclick="@(() => SearchDept(item.Id))">@item.Name</button></li>
                                 }
@@ -84,9 +84,6 @@
 
 @code {
     private IQueryable<SectionT>? FilteredList;
-
-    private List<DivisionT> DIVISIONS = [];
-    private List<DepartmentT> DEPARTMENTS = [];
 
     PaginationState pagination = new PaginationState { ItemsPerPage = 15 };
     FluentSearch? searchTest;
@@ -192,14 +189,14 @@
         {
             selectedcmbIdDept = 0; cmbDeptText = "All Department";
         }
-        cmbDivisionText = id == 0 ? "All Division" : DIVISIONS.Where(_ => _.Id == id).FirstOrDefault()!.Name;
+        cmbDivisionText = id == 0 ? "All Division" : TblCons.DIVISIONS.Where(_ => _.Id == id).FirstOrDefault()!.Name;
         FilterCmbs();
     }
 
     private void SearchDept(int id)
     {
         selectedcmbIdDept = id;
-        cmbDeptText = id == 0 ? "All Department" : DEPARTMENTS.Where(_ => _.Id == id).FirstOrDefault()!.Name;
+        cmbDeptText = id == 0 ? "All Department" : TblCons.DEPARTMENTS.Where(_ => _.Id == id).FirstOrDefault()!.Name;
         FilterCmbs();
     }
 

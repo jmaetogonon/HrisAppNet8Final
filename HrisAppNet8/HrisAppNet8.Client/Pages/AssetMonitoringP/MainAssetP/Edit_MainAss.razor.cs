@@ -57,6 +57,8 @@ namespace HrisAppNet8.Client.Pages.AssetMonitoringP.MainAssetP
             }
 
             GroupImagesByFolderTitleVerId();
+
+            LoadReportTabData();
         }
 
         #region FUNCTIONS
@@ -164,6 +166,7 @@ namespace HrisAppNet8.Client.Pages.AssetMonitoringP.MainAssetP
                 ToastSvc.ShowSuccess("Assigned Successfully.");
             }
         }
+
         private async Task OpenLastCheckOn()
         {
             TblCons.MainRemarksParam.Clear();
@@ -193,6 +196,7 @@ namespace HrisAppNet8.Client.Pages.AssetMonitoringP.MainAssetP
                 ToastSvc.ShowSuccess("Returned Successfully.");
             }
         }
+
         private async Task OpenAssignEmpReturnedPanel()
         {
             TblCons.MainRemarksParam.Clear();
@@ -225,6 +229,60 @@ namespace HrisAppNet8.Client.Pages.AssetMonitoringP.MainAssetP
         }
 
         #endregion PANELS
+
+        #region ASSETS TAB
+
+        private async Task OpenAddAccessoryDialog()
+        {
+            _dialog = await DialogSvc.ShowDialogAsync<AddAccessDialog_MainAss>(Obj, new DialogParameters()
+            {
+                TrapFocus = true,
+                Modal = true,
+                Title = "Add Accessory",
+                Width = "500px",
+                Height = "auto",
+                PreventDismissOnOverlayClick = true
+            });
+
+            DialogResult? result = await _dialog.Result;
+            if (result.Cancelled)
+            {
+                AssetAccessories = await MainAssetSvc.GetAllMainAccessById(Obj.Id);
+                return;
+            }
+            if (result.Data is not null)
+            {
+                AssetAccessories = await MainAssetSvc.GetAllMainAccessById(Obj.Id);
+                ToastSvc.ShowSuccess("Added Successfully");
+            }
+        }
+
+        private async Task RemoveAccesorry(int id)
+        {
+            await ShowRemoveConfirmationBox();
+            if (canceled == false)
+            {
+                var assetacc = await AccessAssSvc.GetSingleObj(id);
+                assetacc.MainAssetId = null;
+                assetacc.MainAssetDateUpdated = null;
+                assetacc.AssetStatusId = 2;
+                await AccessAssSvc.UpdateObj(assetacc);
+
+                AssetAccessHistoryT newobj = new()
+                {
+                    AssetAccessoryId = id,
+                    MainAssetId = Obj.Id,
+                    UnassignedDateMainAss = DateTime.Now
+                };
+
+                await AccessAssSvc.UpdateHistoryDateUnassigned(newobj);
+
+                await MainAssetSvc.DeleteMainAccess(Obj.Id, id);
+                AssetAccessories = await MainAssetSvc.GetAllMainAccessById(Obj.Id);
+            }
+        }
+
+        #endregion ASSETS TAB
 
         #region CONFIRMATION BOX
 
@@ -395,5 +453,203 @@ namespace HrisAppNet8.Client.Pages.AssetMonitoringP.MainAssetP
         }
 
         #endregion SHOW PASSWORD
+
+        #region IMAGE LOGS
+
+        private string isdisplayimglogs = "display: none !important;";
+        private string isdisplayimglogsfolder = "display: block  !important;";
+        private string selectedFolder = "";
+        private string selectedFolderVerid = "";
+
+        private void OnOpenFolderLog(string title, string verid)
+        {
+            isdisplayimglogs = "display: block !important;";
+            isdisplayimglogsfolder = "display: none  !important;";
+
+            selectedFolder = title;
+            selectedFolderVerid = verid;
+            SelectedAssetLogsImgs = AssetLogsImgs.Where(e => e.FolderTitleVerId == verid).ToList();
+        }
+
+        private void OnCancelFolderLog()
+        {
+            isdisplayimglogs = "display: none !important;";
+            isdisplayimglogsfolder = "display: block  !important;";
+            selectedFolder = "";
+            selectedFolderVerid = "";
+            SelectedAssetLogsImgs.Clear();
+        }
+
+        private async Task UploadAdditionImgLogToFolder(InputFileChangeEventArgs e)
+        {
+            List<MainAssetImgLogT> ImageListToUpload = [];
+            MultipartFormDataContent StoreImage = [];
+            int checkexist = 0;
+            foreach (var itembrw in e.GetMultipleFiles())
+            {
+                long imgSize = long.MaxValue;
+                var IBrows = itembrw;
+                var ImgFileName = itembrw.Name;
+                var ImgContentType = itembrw.ContentType;
+
+                byte[] ImgBuffer;
+                string ImageUrl;
+
+                using (var stream = IBrows.OpenReadStream(imgSize))
+                using (var memoryStream = new MemoryStream())
+                {
+                    await stream.CopyToAsync(memoryStream);
+                    ImgBuffer = memoryStream.ToArray();
+                }
+
+                ImageUrl = $"data:{ImgContentType};base64,{Convert.ToBase64String(ImgBuffer)}";
+
+                if (itembrw.Name is null)
+                {
+                    return;
+                }
+                else
+                {
+                    // Check if the filename already exists on the server
+                    var isFilenameexist = await MainAssetSvc.IsLogFileNameExist(Obj.JMCode, ImgFileName, selectedFolder);
+                    if (isFilenameexist != 0)
+                    {
+                        checkexist++;
+                        continue; // Skip this file and move to the next one
+                    }
+
+                    using var content = new MultipartFormDataContent();
+                    var fileContent = new ByteArrayContent(ImgBuffer);
+                    fileContent.Headers.ContentType = new System.Net.Http.Headers.MediaTypeHeaderValue(ImgContentType);
+
+                    StoreImage.Add(content: fileContent, name: "\"files\"", fileName: ImgFileName);
+
+                    var verifyCode = DateTime.Now.ToString("yyyyMMddhhmmssfff");
+
+                    MainAssetImgLogT _model = new()
+                    {
+                        ImgVerifyId = verifyCode,
+                        AssetCode = Obj.AssetCode,
+                        Img_Filename = ImgFileName,
+                        Img_Contenttype = ImgContentType,
+                        Img_URL = ImageUrl,
+                        CategoryId = Obj.CategoryId,
+                        SubCategoryId = Obj.SubCategoryId,
+                        Img_Data = ImgBuffer,
+                        JM_Code = Obj.JMCode,
+                        FolderTitle = selectedFolder,
+                        FolderTitleVerId = selectedFolderVerid
+                    };
+
+                    ImageListToUpload.Add(_model);
+
+                    fileContent.Dispose();
+                }
+            }
+
+            await ShowConfirmationBox();
+
+            if (canceled == false)
+            {
+                foreach (var item in ImageListToUpload)
+                {
+                    await MainAssetSvc.CreateAssetLogImage(item);
+                }
+                if (checkexist == 1)
+                {
+                    ToastSvc.ShowError("Filename already exist.");
+                }
+                else if (checkexist > 1)
+                {
+                    ToastSvc.ShowError("Some filenames already exist.");
+                }
+                AssetLogsImgs = await MainAssetSvc.GetLogImagesModelByAsset(Obj.AssetCode);
+                SelectedAssetLogsImgs = AssetLogsImgs.Where(e => e.FolderTitleVerId == selectedFolderVerid).ToList();
+            }
+        }
+
+        #endregion IMAGE LOGS
+
+        #region OPEN DIALOG BUTTONS
+
+        private async Task OpenUploadGalleryImgDialog()
+        {
+            _dialog = await DialogSvc.ShowDialogAsync<UploadImgGallDialog_MainAss>(Obj, new DialogParameters<AssetMasterT>()
+            {
+                Content = Obj,
+                Title = $"Upload Image",
+                Modal = true,
+                Width = "500px",
+                Height = "auto",
+                PreventDismissOnOverlayClick = true,
+                TrapFocus = false
+            });
+
+            DialogResult result = await _dialog.Result;
+
+            if (result.Cancelled)
+            {
+                Obj = await MainAssetSvc.GetSingleObj(Id);
+
+                StateHasChanged();
+                return;
+            }
+
+            if (result.Data is not null)
+            {
+                AssetGalleryImgs = await MainAssetSvc.GetImagesModelByAsset(Obj.AssetCode);
+                ToastSvc.ShowSuccess("Added Successfully.");
+            }
+        }
+
+        private async Task OpenUploadGalleryImgLogDialog()
+        {
+            _dialog = await DialogSvc.ShowDialogAsync<UploadImgLogsDialog_MainAss>(Obj, new DialogParameters<AssetMasterT>()
+            {
+                Content = Obj,
+                Title = $"Upload Folder",
+                Modal = true,
+                Width = "500px",
+                Height = "auto",
+                PreventDismissOnOverlayClick = true,
+                TrapFocus = false
+            });
+
+            DialogResult result = await _dialog.Result;
+
+            if (result.Cancelled)
+            {
+                Obj = await MainAssetSvc.GetSingleObj(Id);
+
+                StateHasChanged();
+                return;
+            }
+
+            if (result.Data is not null)
+            {
+                AssetLogsImgs = await MainAssetSvc.GetLogImagesModelByAsset(Obj.AssetCode);
+                GroupImagesByFolderTitleVerId();
+                ToastSvc.ShowSuccess("Added Successfully.");
+            }
+        }
+
+        #endregion OPEN DIALOG BUTTONS
+
+        #region IMG GALLERY / LOGS LIMIT VALUE
+
+        private int limitDisplayGalleryList = 10;
+        private int limitDisplayLogsList = 10;
+
+        private void UpdateLimitGalleryList()
+        {
+            limitDisplayGalleryList += 10;
+        }
+
+        private void UpdateLimitLogsList()
+        {
+            limitDisplayLogsList += 10;
+        }
+
+        #endregion IMG GALLERY / LOGS LIMIT VALUE
     }
 }
