@@ -115,3 +115,25 @@
 
 
 /*#endregion */
+
+
+
+/*#region CONFIMATION DIALOG NI FLUINT */
+
+fluent-dialog[aria-label="Confirmation"]::part(positioning-region) {
+    background: rgba(0, 0, 0, 0.3);
+}
+
+fluent-dialog[aria-label="Confirmation"] .icon {
+    height: auto;
+}
+
+
+fluent-dialog[aria-label="Error"] .icon {
+    height: auto;
+}
+
+
+
+
+/*#endregion */

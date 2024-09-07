@@ -54,7 +54,23 @@
 
     private async Task SaveButton()
     {
-        await DeptSvc.CreateObj(Obj);
-        await Dialog.CloseAsync(Obj);
+        if (Obj.Name == "Shared")
+        {
+            var isExist = await DeptSvc.IsSharedExist(Obj.DivisionId);
+            if (isExist == 0)
+            {
+                await DeptSvc.CreateObj(Obj);
+                await Dialog.CloseAsync(Obj);
+            }
+            else
+            {
+                ToastSvc.ShowError("Shared already exists.");
+            }
+        }
+        else
+        {
+            await DeptSvc.CreateObj(Obj);
+            await Dialog.CloseAsync(Obj);
+        }
     }
 }

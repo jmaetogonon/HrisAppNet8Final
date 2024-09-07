@@ -1,7 +1,6 @@
-﻿using HrisAppNet8.Client.Pages.AssetMonitoringP.MainAssetP.Panels;
-using Microsoft.AspNetCore.Components;
-using Microsoft.AspNetCore.Components.Forms;
-using Microsoft.FluentUI.AspNetCore.Components;
+﻿using HrisAppNet8.Client.Pages.AssetMonitoringP.AccessoryAss;
+using HrisAppNet8.Client.Pages.AssetMonitoringP.LicenseAss;
+using HrisAppNet8.Client.Pages.AssetMonitoringP.MainAssetP.Panels;
 using QRCoder;
 
 namespace HrisAppNet8.Client.Pages.AssetMonitoringP.MainAssetP
@@ -34,10 +33,16 @@ namespace HrisAppNet8.Client.Pages.AssetMonitoringP.MainAssetP
             TblCons.ASSSUBCATEGORIES = await SubCatAssetSvc.GetAllObj();
             TblCons.ASSSUBCATEGORIES2 = await SubCat2AssetSvc.GetAllObj();
             TblCons.ACCESSORIES = await AccessAssSvc.GetAllObj();
+            TblCons.LICENSES = await LicenseAssSvc.GetAllObj();
             TblCons.DIVISIONS = await DivisionSvc.GetAllObj();
             TblCons.DEPARTMENTS = await DeptSvc.GetAllObj();
 
-            Obj = await MainAssetSvc.GetSingleObj(Id);
+            await LoadAssetDetails(Id);
+        }
+
+        private async Task LoadAssetDetails(int id)
+        {
+            Obj = await MainAssetSvc.GetSingleObj(id);
             AssetRemarks = await MainAssetSvc.GetAllRemark(Obj.JMCode);
             AssetHistory = await MainAssetSvc.GetHistoryById(Obj.Id);
             AssetGalleryImgs = await MainAssetSvc.GetImagesModelByAsset(Obj.AssetCode);
@@ -70,15 +75,54 @@ namespace HrisAppNet8.Client.Pages.AssetMonitoringP.MainAssetP
                 .ToDictionary(g => g.Key, g => g.First());
         }
 
-        private string TruncateString(string value, int maxLength)
+        private static string TruncateString(string value, int maxLength)
         {
             return value.Length <= maxLength ? value : value[..maxLength] + "...";
         }
+        private async Task NEXTOBJ()
+        {
+            try
+            {
+                var nextId = await MainAssetSvc.GetNextNavObjId(Obj.Id);
+                if (nextId != 0)
+                {
+                    Id = nextId;
+                    await LoadAssetDetails(nextId);
+                    StateHasChanged();
+                }
+            }
+            catch (Exception)
+            {
+                ToastSvc.ShowInfo("This is the last item.");
+                StateHasChanged();
+            }
+        }
 
+        private async Task PREVIOUSOBJ()
+        {
+            try
+            {
+                var prevId = await MainAssetSvc.GetPreviousNavObjId(Obj.Id);
+                if (prevId != 0)
+                {
+                    Id = prevId;
+                    await LoadAssetDetails(prevId);
+                    StateHasChanged();
+                }
+            }
+            catch (Exception)
+            {
+                ToastSvc.ShowInfo("This is the last item.");
+                StateHasChanged();
+            }
+        }
         #endregion FUNCTIONS
 
         #region PANELS
-
+        private async Task GenerateReport()
+        {
+            await Task.Delay(1000);
+        }
         private async Task OpenDetailsPanel()
         {
             _dialog = await DialogSvc.ShowPanelAsync<Details_drawer>(Obj, new DialogParameters<AssetMasterT>()
@@ -282,6 +326,56 @@ namespace HrisAppNet8.Client.Pages.AssetMonitoringP.MainAssetP
             }
         }
 
+        private async Task OpenAddLicenseDialog()
+        {
+            _dialog = await DialogSvc.ShowDialogAsync<AddLicenseDialog_MainAss>(Obj, new DialogParameters()
+            {
+                TrapFocus = true,
+                Modal = true,
+                Title = "Add License",
+                Width = "500px",
+                Height = "auto",
+                PreventDismissOnOverlayClick = true
+            });
+
+            DialogResult? result = await _dialog.Result;
+            if (result.Cancelled)
+            {
+                return;
+            }
+            if (result.Data is not null)
+            {
+                AssetLicenses = await MainAssetSvc.GetAllMainLicenseById(Obj.Id);
+                ToastSvc.ShowSuccess("Added Successfully");
+            }
+        }
+
+        private async Task RemoveLIcense(int id)
+        {
+            await ShowRemoveConfirmationBox();
+            if (canceled == false)
+            {
+                var assetacc = await LicenseAssSvc.GetSingleObj(id);
+                assetacc.MainAssetId = null;
+                assetacc.MainAssetDateUpdated = null;
+                assetacc.AssetStatusId = 2;
+                await LicenseAssSvc.UpdateObj(assetacc);
+
+                AssetLicenseHistoryT newobj = new()
+                {
+                    AssetLicenseId = id,
+                    MainAssetId = Obj.Id,
+                    UnassignedDateMainAss = DateTime.Now
+                };
+
+                await LicenseAssSvc.UpdateHistoryDateUnassigned(newobj);
+
+                await MainAssetSvc.DeleteMainLicense(Obj.Id, id);
+                AssetLicenses = await MainAssetSvc.GetAllMainLicenseById(Obj.Id);
+            }
+        }
+
+
         #endregion ASSETS TAB
 
         #region CONFIRMATION BOX
@@ -295,9 +389,9 @@ namespace HrisAppNet8.Client.Pages.AssetMonitoringP.MainAssetP
                 Content = new()
                 {
                     Title = "Confirmation",
-                    MarkupMessage = new MarkupString($"<div style='font-weight: 600;'>Are you sure you want to do this action?</div><div style='color: #de322e;font-size: 12px;'>You can't undo this action.</div>"),
+                    MarkupMessage = new MarkupString($"<div style='font-weight: 600;'>Are you sure you want to do this action?</div><div style='color: #ed213a;font-size: 12px;'>You can't undo this action.</div>"),
                     Icon = new Icons.Regular.Size24.QuestionCircle(),
-                    IconColor = Color.Warning
+                    IconColor = Color.Error
                 },
                 PrimaryAction = "Confirm",
                 SecondaryAction = "Cancel",
@@ -317,9 +411,9 @@ namespace HrisAppNet8.Client.Pages.AssetMonitoringP.MainAssetP
                 Content = new()
                 {
                     Title = "Confirmation",
-                    MarkupMessage = new MarkupString($"<div style='font-weight: 600;'>Are you sure you want to remove this?</div><div style='color: #de322e;font-size: 12px;'>You can't undo this action.</div>"),
+                    MarkupMessage = new MarkupString($"<div style='font-weight: 600;'>Are you sure you want to remove this?</div><div style='color: #ed213a;font-size: 12px;'>You can't undo this action.</div>"),
                     Icon = new Icons.Regular.Size24.QuestionCircle(),
-                    IconColor = Color.Warning
+                    IconColor = Color.Error
                 },
                 PrimaryAction = "Confirm",
                 SecondaryAction = "Cancel",
@@ -434,7 +528,7 @@ namespace HrisAppNet8.Client.Pages.AssetMonitoringP.MainAssetP
 
         private bool _isShowPass;
         private string PasswordHolder = "●●●●●●●●●";
-        private Icon _passwordDisplayIcon = new Icons.Filled.Size20.Eye();
+        private Icon _passwordDisplayIcon = new Icons.Filled.Size20.EyeOff();
 
         private void DisplayPassword()
         {
@@ -633,6 +727,35 @@ namespace HrisAppNet8.Client.Pages.AssetMonitoringP.MainAssetP
             }
         }
 
+        private async Task OpenAccessDetailsDialog(AssetAccessoryT obj)
+        {
+            TblCons.AccessoryRemarksParam.Clear();
+            TblCons.AccessoryRemarksParam = await AccessAssSvc.GetAllRemark(obj.JMCode);
+
+            await DialogSvc.ShowDialogAsync<ViewDetailsDialog_Access>(obj, new DialogParameters()
+            {
+                TrapFocus = true,
+                Modal = true,
+                Width = "960px",
+                Height = "auto",
+                PreventDismissOnOverlayClick = true,
+            });
+        }
+        private async Task OpenLicenseDetailsDialog(AssetLicenseT obj)
+        {
+            TblCons.AccessoryRemarksParam.Clear();
+            TblCons.LicenseRemarksParam = await LicenseAssSvc.GetAllRemark(obj.JMCode);
+
+            await DialogSvc.ShowDialogAsync<ViewDetailsDialog_License>(obj, new DialogParameters()
+            {
+                TrapFocus = true,
+                Modal = true,
+                Width = "960px",
+                Height = "auto",
+                PreventDismissOnOverlayClick = true,
+            });
+        }
+
         #endregion OPEN DIALOG BUTTONS
 
         #region IMG GALLERY / LOGS LIMIT VALUE
@@ -651,5 +774,44 @@ namespace HrisAppNet8.Client.Pages.AssetMonitoringP.MainAssetP
         }
 
         #endregion IMG GALLERY / LOGS LIMIT VALUE
+
+        #region REPORTS
+
+        private double TOTALACCESSORIESAMOUNT = 0;
+        private double TOTALLICENSESAMOUNT = 0;
+        private double TOTALAMOUNT = 0;
+
+        private void LoadReportTabData()
+        {
+            TOTALACCESSORIESAMOUNT = AssetAccessories
+                        .Select(e => ConvertToDouble(e.AssetAccessory!.PurchaseAmount))
+                        .Sum();
+
+            TOTALLICENSESAMOUNT = AssetLicenses
+                        .Select(e => ConvertToDouble(e.AssetLicense!.PurchaseAmount))
+                        .Sum();
+
+            TOTALAMOUNT = TOTALACCESSORIESAMOUNT + TOTALLICENSESAMOUNT + ConvertToDouble(Obj.PurchaseAmount);
+        }
+
+        private double ConvertToDouble(string purchaseAmount)
+        {
+            if (string.IsNullOrEmpty(purchaseAmount))
+            {
+                // Return 0 if the purchase amount is null or empty
+                return 0;
+            }
+
+            // Remove commas and parse the string to double
+            if (double.TryParse(purchaseAmount.Replace(",", ""), out double result))
+            {
+                return result;
+            }
+            else
+            {
+                return 0;
+            }
+        }
+        #endregion
     }
 }

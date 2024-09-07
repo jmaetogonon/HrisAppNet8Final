@@ -27,7 +27,7 @@
             {
                 <div style="font-weight: 500;margin-left: 12px;">Menu</div>
             }
-            <FluentNavLink Href="/home" Match="NavLinkMatch.All" Icon="@(new Icons.Regular.Size20.Home())" IconColor="Color.Accent">Home</FluentNavLink>
+            <FluentNavLink Href="/dashboard" Match="NavLinkMatch.All" Icon="@(new Icons.Regular.Size20.Home())" IconColor="Color.Accent">Dashboard</FluentNavLink>
             <FluentNavLink Href="/announcements" Match="NavLinkMatch.All" Icon="@(new Icons.Regular.Size20.MegaphoneLoud())" IconColor="Color.Accent">Announcement</FluentNavLink>
             <FluentNavGroup Id="Employee" Title="Employee" Icon="@(new Icons.Regular.Size20.DatabasePerson())">
                 <FluentNavLink Href="/employees" Icon="@(new Icons.Regular.Size20.PeopleList())">Employees</FluentNavLink>
@@ -55,6 +55,11 @@
                 <FluentNavLink Href="/main-asset" Icon="@(new Icons.Regular.Size20.PhoneLaptop())">Main Asset</FluentNavLink>
                 <FluentNavLink Href="/asset-accessories" Icon="@(new Icons.Regular.Size20.Keyboard())">Accessory</FluentNavLink>
                 <FluentNavLink Href="/asset-licenses" Icon="@(new Icons.Regular.Size20.DocumentKey())">License</FluentNavLink>
+                <FluentNavLink Href="/asset-consumables" Icon="@(new Icons.Regular.Size20.ShoppingBag())">Consumables</FluentNavLink>
+            </FluentNavGroup>
+            <FluentNavGroup Id="Report" Title="Reports" Icon="@(new Icons.Regular.Size20.ArrowTrendingLines())">
+                <FluentNavLink Href="/headcount-report" Icon="@(new Icons.Regular.Size20.LayerDiagonalPerson())">Headcount Report</FluentNavLink>
+                <FluentNavLink Href="/payroll-assist-report" Icon="@(new Icons.Regular.Size20.ReceiptMoney())">201 File for Payroll Assist</FluentNavLink>
             </FluentNavGroup>
         </FluentNavMenu>
     </nav>

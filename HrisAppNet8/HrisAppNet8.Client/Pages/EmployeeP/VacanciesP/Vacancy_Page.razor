@@ -1,0 +1,99 @@
+﻿@page "/vacancies"
+@rendermode InteractiveAuto
+@attribute [Authorize(Roles = "CadAdmin, SysAdmin, GenAdmin, HR")]
+<PageTitle>Vacancies</PageTitle>
+
+<FluentStack Orientation="Orientation.Vertical" VerticalGap="16">
+    <div style="width: 100%;">
+        <FluentGrid Justify="JustifyContent.SpaceBetween">
+            <FluentGridItem>
+                <FluentLabel Typo="Typography.H3"> Vacancies as of Today : <span style="color: #E38D0F;">@_totalVacancy</span> </FluentLabel>
+            </FluentGridItem>
+            <FluentGridItem>
+                <span style="font-size: x-large;">@DateTime.Now.ToString("dddd, dd MMMM yyyy")</span>
+            </FluentGridItem>
+        </FluentGrid>
+    </div>
+    <div class="main-page-box" style="width: 100%;">
+        <FluentStack Orientation="Orientation.Vertical" VerticalGap="10">
+            <div>
+                <div class="dropdown table-filters">
+                    <button class="btn dropdown-toggle cmbFilters" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                        @cmbDivisionText
+                    </button>
+                    <ul class="dropdown-menu">
+                        <li><button class="dropdown-item" type="button" @onclick="@(() => SearchDivisions(0))">All Divisions</button></li>
+                        @foreach (var item in TblCons.DIVISIONS)
+                        {
+                            <li><button class="dropdown-item" type="button" @onclick="@(() => SearchDivisions(item.Id))">@item.Name</button></li>
+                        }
+                    </ul>
+                </div>
+            </div>
+            <div style="width: 100%;border-radius: 12px;">
+                <FluentDataGrid Items="@FilteredList" ShowHover="true" GenerateHeader="GenerateHeaderOption.Sticky">
+                    <ChildContent>
+                        <PropertyColumn Property="@(p => p.Division!.Name)" Title="Division" Sortable="true" />
+                        <PropertyColumn Property="@(p => p.Department!.Name)" Title="Department" Sortable="true" />
+                        <PropertyColumn Property="@(p => p.SectionId == 0 ? "-" : TblCons.SECTIONS.FirstOrDefault(e => e.Id == p.SectionId)!.Name)" Title="Section" Sortable="true" />
+                        <PropertyColumn Property="@(p => p.Position!.Name)" Title="Position" Sortable="true" />
+                        <TemplateColumn Title="Vacancy" Align="@Align.Center">
+                            <b> @(TblCons.SUBPOSITIONS.Where(e => e.Status.Equals("Vacant") && e.PositionId.Equals(context.PositionId)).Count()) </b>
+                        </TemplateColumn>
+                    </ChildContent>
+                    <EmptyContent>
+                        <FluentStack Orientation="Orientation.Vertical" HorizontalAlignment="HorizontalAlignment.Center">
+                            <img src="./images/displays/nodata.png" alt="no data image" style="width: 220px;" />
+                            <div> No Data Found.</div>
+                        </FluentStack>
+                    </EmptyContent>
+                </FluentDataGrid>
+            </div>
+        </FluentStack>
+    </div>
+</FluentStack>
+
+
+@code {
+    IQueryable<SubPositionT>? FilteredList;
+
+    private int _totalVacancy = 0;
+    private string cmbDivisionText { get; set; } = "All Divisions";
+
+    protected override async Task OnInitializedAsync()
+    {
+
+        TblCons.SUBPOSITIONS = await PositionSvc.GetAllSubPos();
+        TblCons.SECTIONS = await SectionSvc.GetAllObj(); 
+        TblCons.DIVISIONS = await DivisionSvc.GetAllObj();
+
+        FilteredList = TblCons.SUBPOSITIONS
+            .Where(e => e.Status.Equals("Vacant"))
+                    .GroupBy(e => e.PositionId) // Group by position code
+                    .Select(g => g.First()) // Select the first item of each group
+                    .AsQueryable();
+
+        _totalVacancy = TblCons.SUBPOSITIONS.Where(e => e.Status.Equals("Vacant")).Count();
+    }
+    private void SearchDivisions(int id)
+    {
+        if (id == 0)
+        {
+            cmbDivisionText = "All Divisions";
+            FilteredList = TblCons.SUBPOSITIONS
+                    .Where(e => e.Status.Equals("Vacant"))
+                    .GroupBy(e => e.PositionId) // Group by position code
+                    .Select(g => g.First()) // Select the first item of each group
+                    .AsQueryable();
+        }
+        else
+        {
+            cmbDivisionText = TblCons.DIVISIONS.Where(_ => _.Id == id).FirstOrDefault()!.Name;
+            FilteredList = TblCons.SUBPOSITIONS
+            .Where(e => e.Status.Equals("Vacant") && e.DivisionId == id)
+                    .GroupBy(e => e.PositionId) // Group by position code
+                    .Select(g => g.First()) // Select the first item of each group
+                    .AsQueryable();
+        }
+    }
+}

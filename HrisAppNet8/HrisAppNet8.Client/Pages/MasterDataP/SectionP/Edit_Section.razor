@@ -20,7 +20,7 @@
         <FluentDialogBody>
             <div class="form-group mb-3">
                 <label class="form-label">Division</label>
-                <InputSelect @bind-Value="Content.DivisionId" class="form-select">
+                <InputSelect @bind-Value="Content.DivisionId" @bind-Value:after="()=> Content.DepartmentId=0" class="form-select">
                     @foreach (var item in TblCons.DIVISIONS)
                     {
                         <option value="@item.Id">@item.Name</option>
@@ -32,9 +32,9 @@
             @if (Content.DivisionId != 0)
             {
                 <div class="form-group mb-3">
-                    <label class="form-label">Division</label>
+                    <label class="form-label">Department</label>
                     <InputSelect @bind-Value="Content.DepartmentId" class="form-select">
-                        <option style="color: #c4c4c4" value="">-- Select</option>
+                        <option style="color: #c4c4c4" value="0"></option>
                         @foreach (var item in TblCons.DEPARTMENTS.Where(x => x.DivisionId == Content.DivisionId))
                         {
                             <option value="@item.Id">@item.Name</option>
@@ -44,14 +44,12 @@
                 </div>
             }
 
-            @if (Content.DepartmentId != 0)
-            {
                 <div class="form-group mb-3">
                     <label class="form-label">Name</label>
                     <InputText @bind-Value="Content.Name" class="form-control" style="font-weight:500;" />
                     <ValidationMessage For="()=>Content.Name" />
                 </div>
-            }
+            
         </FluentDialogBody>
 
     </FluentDialogBody>

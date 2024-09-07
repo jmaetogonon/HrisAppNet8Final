@@ -451,6 +451,242 @@ namespace HrisAppNet8.Migrations
                     b.ToTable("AssetAccessoryT");
                 });
 
+            modelBuilder.Entity("ShareLibrary.Models.AssetMonitoringM.Consumable.Cons_TransactionT", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("ConsumableCode")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("ConsumableId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("CreatedById")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("CreatedOn")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("DepartmentId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("EmployeeId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("InvoiceNo")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<decimal?>("PricePerUOM")
+                        .HasColumnType("decimal(18,4)");
+
+                    b.Property<decimal?>("PurchaseAmount")
+                        .HasColumnType("decimal(18,4)");
+
+                    b.Property<DateTime?>("PurchasedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("Total_Qty")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Transact_Code")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("Transact_Qty")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Transact_Type")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int?>("VendorId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ConsumableId");
+
+                    b.HasIndex("CreatedById");
+
+                    b.HasIndex("DepartmentId");
+
+                    b.HasIndex("EmployeeId");
+
+                    b.HasIndex("VendorId");
+
+                    b.ToTable("Cons_TransactionT");
+                });
+
+            modelBuilder.Entity("ShareLibrary.Models.AssetMonitoringM.Consumable.ConsumableImageT", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("AssetCode")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("CategoryId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Img_Contenttype")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<byte[]>("Img_Data")
+                        .HasColumnType("varbinary(max)");
+
+                    b.Property<DateTime>("Img_Date")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Img_Filename")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Img_URL")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("JM_Code")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Remarks")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("SubCategoryId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CategoryId");
+
+                    b.HasIndex("SubCategoryId");
+
+                    b.ToTable("ConsumableImageT");
+                });
+
+            modelBuilder.Entity("ShareLibrary.Models.AssetMonitoringM.Consumable.ConsumableRemarksT", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("ConsumableCode")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("CreatedOn")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Remark")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("VerifyId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("ConsumableRemarksT");
+                });
+
+            modelBuilder.Entity("ShareLibrary.Models.AssetMonitoringM.Consumable.ConsumablesT", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("AreaId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("AssetCode")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("CategoryId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Cons_Desc")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Cons_Name")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("CreatedById")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("DateCreated")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("JMCode")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<decimal?>("PricePerUOM")
+                        .HasColumnType("decimal(18,4)");
+
+                    b.Property<string>("ProductID")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("PurchaseDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("Quantity")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("SubCategory2Id")
+                        .HasColumnType("int");
+
+                    b.Property<int>("SubCategoryId")
+                        .HasColumnType("int");
+
+                    b.Property<decimal>("TotalPurchaseAmount")
+                        .HasColumnType("decimal(18,4)");
+
+                    b.Property<int>("TypeId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("UOMId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AreaId");
+
+                    b.HasIndex("CategoryId");
+
+                    b.HasIndex("CreatedById");
+
+                    b.HasIndex("SubCategory2Id");
+
+                    b.HasIndex("SubCategoryId");
+
+                    b.HasIndex("TypeId");
+
+                    b.HasIndex("UOMId");
+
+                    b.ToTable("ConsumablesT");
+                });
+
             modelBuilder.Entity("ShareLibrary.Models.AssetMonitoringM.License.AssLicenseImageT", b =>
                 {
                     b.Property<int>("Id")
@@ -2154,10 +2390,7 @@ namespace HrisAppNet8.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
-                    b.Property<int?>("DivisionId")
-                        .HasColumnType("int");
-
-                    b.Property<int>("MyId")
+                    b.Property<int>("DivisionId")
                         .HasColumnType("int");
 
                     b.Property<string>("Name")
@@ -2178,9 +2411,6 @@ namespace HrisAppNet8.Migrations
                         .HasColumnType("int");
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
-
-                    b.Property<int>("MyId")
-                        .HasColumnType("int");
 
                     b.Property<string>("Name")
                         .IsRequired()
@@ -2509,6 +2739,9 @@ namespace HrisAppNet8.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<int?>("PositionId")
+                        .HasColumnType("int");
+
                     b.Property<string>("ReportingTo")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
@@ -2534,6 +2767,8 @@ namespace HrisAppNet8.Migrations
                     b.HasIndex("DepartmentId");
 
                     b.HasIndex("DivisionId");
+
+                    b.HasIndex("PositionId");
 
                     b.ToTable("SubPositionT");
                 });
@@ -2997,6 +3232,117 @@ namespace HrisAppNet8.Migrations
                     b.Navigation("SubCategory2");
 
                     b.Navigation("Type");
+                });
+
+            modelBuilder.Entity("ShareLibrary.Models.AssetMonitoringM.Consumable.Cons_TransactionT", b =>
+                {
+                    b.HasOne("ShareLibrary.Models.AssetMonitoringM.Consumable.ConsumablesT", "Consumable")
+                        .WithMany()
+                        .HasForeignKey("ConsumableId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("ShareLibrary.Models.EmployeeM.EmployeeT", "CreatedBy")
+                        .WithMany()
+                        .HasForeignKey("CreatedById")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("ShareLibrary.Models.MasterDataM.DepartmentT", "Department")
+                        .WithMany()
+                        .HasForeignKey("DepartmentId");
+
+                    b.HasOne("ShareLibrary.Models.EmployeeM.EmployeeT", "Employee")
+                        .WithMany()
+                        .HasForeignKey("EmployeeId");
+
+                    b.HasOne("ShareLibrary.Models.MasterDataM.VendorT", "Vendor")
+                        .WithMany()
+                        .HasForeignKey("VendorId");
+
+                    b.Navigation("Consumable");
+
+                    b.Navigation("CreatedBy");
+
+                    b.Navigation("Department");
+
+                    b.Navigation("Employee");
+
+                    b.Navigation("Vendor");
+                });
+
+            modelBuilder.Entity("ShareLibrary.Models.AssetMonitoringM.Consumable.ConsumableImageT", b =>
+                {
+                    b.HasOne("ShareLibrary.Models.AssetMasterDataM.AssetCategoryT", "Category")
+                        .WithMany()
+                        .HasForeignKey("CategoryId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("ShareLibrary.Models.AssetMasterDataM.AssetSubCategoryT", "SubCategory")
+                        .WithMany()
+                        .HasForeignKey("SubCategoryId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Category");
+
+                    b.Navigation("SubCategory");
+                });
+
+            modelBuilder.Entity("ShareLibrary.Models.AssetMonitoringM.Consumable.ConsumablesT", b =>
+                {
+                    b.HasOne("ShareLibrary.Models.MasterDataM.AreaT", "Area")
+                        .WithMany()
+                        .HasForeignKey("AreaId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("ShareLibrary.Models.AssetMasterDataM.AssetCategoryT", "Category")
+                        .WithMany()
+                        .HasForeignKey("CategoryId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("ShareLibrary.Models.EmployeeM.EmployeeT", "CreatedBy")
+                        .WithMany()
+                        .HasForeignKey("CreatedById")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("ShareLibrary.Models.AssetMasterDataM.AssetSubCategory2T", "SubCategory2")
+                        .WithMany()
+                        .HasForeignKey("SubCategory2Id");
+
+                    b.HasOne("ShareLibrary.Models.AssetMasterDataM.AssetSubCategoryT", "SubCategory")
+                        .WithMany()
+                        .HasForeignKey("SubCategoryId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("ShareLibrary.Models.AssetMasterDataM.AssetTypesT", "Type")
+                        .WithMany()
+                        .HasForeignKey("TypeId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("ShareLibrary.Models.MasterDataM.UOMT", "UOM")
+                        .WithMany()
+                        .HasForeignKey("UOMId");
+
+                    b.Navigation("Area");
+
+                    b.Navigation("Category");
+
+                    b.Navigation("CreatedBy");
+
+                    b.Navigation("SubCategory");
+
+                    b.Navigation("SubCategory2");
+
+                    b.Navigation("Type");
+
+                    b.Navigation("UOM");
                 });
 
             modelBuilder.Entity("ShareLibrary.Models.AssetMonitoringM.License.AssLicenseImageT", b =>
@@ -3469,7 +3815,9 @@ namespace HrisAppNet8.Migrations
                 {
                     b.HasOne("ShareLibrary.Models.MasterDataM.DivisionT", "Division")
                         .WithMany()
-                        .HasForeignKey("DivisionId");
+                        .HasForeignKey("DivisionId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
 
                     b.Navigation("Division");
                 });
@@ -3540,11 +3888,17 @@ namespace HrisAppNet8.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
+                    b.HasOne("ShareLibrary.Models.MasterDataM.PositionT", "Position")
+                        .WithMany()
+                        .HasForeignKey("PositionId");
+
                     b.Navigation("Area");
 
                     b.Navigation("Department");
 
                     b.Navigation("Division");
+
+                    b.Navigation("Position");
                 });
 
             modelBuilder.Entity("ShareLibrary.Models.UserM.AuditLogM.AuditlogsT", b =>

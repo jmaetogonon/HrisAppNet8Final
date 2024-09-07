@@ -1,0 +1,272 @@
+﻿@implements IDialogContentComponent<Emp_WorkDetailsDTO>
+
+
+<EditForm Model="@Content" FormName="update_form" OnValidSubmit="SaveButton">
+    <DataAnnotationsValidator />
+    <FluentDialogBody Style="overflow-x: hidden;padding: 0px 4px;">
+        <div class="span-title" style="color: #0d47a1;font-weight: 600;font-size: 15px;margin-bottom: 4px;">Work Information</div>
+
+        <div class="form-group mb-2">
+            <label class="form-label">Company ID No.</label>
+            <InputText @bind-Value="Content.EmployeeNo" class="form-control" />
+            <ValidationMessage For="()=>Content.EmployeeNo" />
+        </div>
+        <div class="form-group mb-2">
+            <label class="form-label">Biometric Id No.</label>
+            <InputText @bind-Value="Content.BiometricID" class="form-control" />
+            <ValidationMessage For="()=>Content.BiometricID" />
+        </div>
+
+        <div class="row">
+            <div class="col-sm-12 col-md-6">
+                <div class="form-group mb-2">
+                    <label class="form-label">Area of Assignment</label>
+                    <InputSelect @bind-Value="Content.AreaId" class="form-select">
+                        @foreach (var item in TblCons.AREAS)
+                        {
+                            <option value="@item.Id">@item.Name</option>
+                        }
+                    </InputSelect>
+                    <ValidationMessage For="()=>Content.AreaId" />
+                </div>
+            </div>
+            <div class="col-sm-12 col-md-6">
+                <div class="form-group mb-2">
+                    <label class="form-label">Status</label>
+                    <InputSelect @bind-Value="Content.StatusId" class="form-select">
+                        @foreach (var item in TblCons.EMPSTATUS)
+                        {
+                            <option value="@item.Id">@item.Name</option>
+                        }
+                    </InputSelect>
+                    <ValidationMessage For="()=>Content.StatusId" />
+                </div>
+            </div>
+        </div>
+
+        @if (Content.StatusId != 1)
+        {
+            <div class="form-group mb-2">
+                <label class="form-label">@TblCons.EMPSTATUS.FirstOrDefault(e => e.Id == Content.StatusId)?.Name Date (mm/dd/yyyy)</label>
+                <InputDate class="form-control" required @bind-Value="Content.DateInactiveStatus" />
+            </div>
+        }
+
+        <div class="row">
+            <div class="col-sm-12 col-md-6">
+                <div class="form-group mb-2">
+                    <label class="form-label">Employment Status</label>
+                    <InputSelect @bind-Value="Content.EmploymentStatusId" class="form-select">
+                        @foreach (var item in TblCons.EMPLOYMENTSTATUS)
+                        {
+                            <option value="@item.Id">@item.Name</option>
+                        }
+                    </InputSelect>
+                    <ValidationMessage For="()=>Content.EmploymentStatusId" />
+                </div>
+            </div>
+            <div class="col-sm-12 col-md-6">
+                <div class="form-group mb-2">
+                    <label class="form-label">Date Hired (mm/dd/yyyy)</label>
+                    <InputDate class="form-control" @bind-Value="Content.DateHired" />
+                    <ValidationMessage For="()=>Content.DateHired" />
+                </div>
+            </div>
+        </div>
+
+        @if (Content.EmploymentStatusId == 1)
+        {
+            <div class="form-group mb-2">
+                <label class="form-label">Regularization Date</label>
+                <InputDate class="form-control" @bind-Value="Content.RegularizationDate" />
+            </div>
+        }
+        @if (Content.EmploymentStatusId == 2)
+        {
+            <div class="row">
+                <div class="col-sm-12 col-md-6">
+                    <div class="form-group mb-2">
+                        <label class="form-label">Probation Start Date</label>
+                        <InputDate class="form-control" @bind-Value="Content.ProbationStartDate" />
+                    </div>
+                </div>
+                <div class="col-sm-12 col-md-6">
+                    <div class="form-group mb-2">
+                        <label class="form-label">Probation End Date</label>
+                        <InputDate class="form-control" @bind-Value="Content.ProbationEndDate" />
+                    </div>
+                </div>
+            </div>
+        }
+        @if (Content.EmploymentStatusId == 3)
+        {
+            <div class="row">
+                <div class="col-sm-12 col-md-6">
+                    <div class="form-group mb-2">
+                        <label class="form-label">Casual Start Date</label>
+                        <InputDate class="form-control" @bind-Value="Content.CasualStartDate" />
+                    </div>
+                </div>
+                <div class="col-sm-12 col-md-6">
+                    <div class="form-group mb-2">
+                        <label class="form-label">Casual End Date</label>
+                        <InputDate class="form-control" @bind-Value="Content.CasualStartDate" />
+                    </div>
+                </div>
+            </div>
+        }
+        @if (Content.EmploymentStatusId == 4)
+        {
+            <div class="row">
+                <div class="col-sm-12 col-md-6">
+                    <div class="form-group mb-2">
+                        <label class="form-label">Fixed Start Date</label>
+                        <InputDate class="form-control" @bind-Value="Content.FixedStartDate" />
+                    </div>
+                </div>
+                <div class="col-sm-12 col-md-6">
+                    <div class="form-group mb-2">
+                        <label class="form-label">Fixed End Date</label>
+                        <InputDate class="form-control" @bind-Value="Content.FixedEndDate" />
+                    </div>
+                </div>
+            </div>
+        }
+        @if (Content.EmploymentStatusId == 5)
+        {
+            <div class="row">
+                <div class="col-sm-12 col-md-6">
+                    <div class="form-group mb-2">
+                        <label class="form-label">Project Based Start Date</label>
+                        <InputDate class="form-control" @bind-Value="Content.ProjStartDate" />
+                    </div>
+                </div>
+                <div class="col-sm-12 col-md-6">
+                    <div class="form-group mb-2">
+                        <label class="form-label">Project Based End Date</label>
+                        <InputDate class="form-control" @bind-Value="Content.ProjEndDate" />
+                    </div>
+                </div>
+            </div>
+        }
+
+        <div class="form-group mb-2">
+            <label class="form-label">Division</label>
+            <InputSelect @bind-Value="Content.DivisionId" class="form-select">
+                @foreach (var item in TblCons.DIVISIONS)
+                {
+                    <option value="@item.Id">@item.Name</option>
+                }
+            </InputSelect>
+            <ValidationMessage For="()=>Content.DivisionId" />
+        </div>
+
+        <div class="form-group mb-2">
+            <label class="form-label">Department</label>
+            <InputSelect @bind-Value="Content.DepartmentId" class="form-select">
+                @foreach (var item in TblCons.DEPARTMENTS.Where(e => e.DivisionId == Content.DivisionId))
+                {
+                    <option value="@item.Id">@item.Name</option>
+                }
+            </InputSelect>
+            <ValidationMessage For="()=>Content.DepartmentId" />
+        </div>
+
+        @{
+            var isDeptHasSections = TblCons.SECTIONS.Any(e => e.DepartmentId == Content.DepartmentId);
+        }
+
+        @if (isDeptHasSections) // IF NAAY SECTION
+        {
+            <div class="form-group mb-2">
+                <label class="form-label">Section</label>
+                <InputSelect @bind-Value="Content.SectionId" class="form-select">
+                    @foreach (var item in TblCons.SECTIONS.Where(e => e.DivisionId == Content.DivisionId && e.DepartmentId == Content.DepartmentId))
+                    {
+                        <option value="@item.Id">@item.Name</option>
+                    }
+                </InputSelect>
+                <ValidationMessage For="()=>Content.SectionId" />
+            </div>
+            <div class="form-group mb-2">
+                <label class="form-label">Position</label>
+                <InputSelect @bind-Value="Content.PositionId" class="form-select">
+                    @foreach (var item in TblCons.SUBPOSITIONS.Where(e => e.DivisionId == Content.DivisionId && e.DepartmentId == Content.DepartmentId && e.SectionId == Content.SectionId && e.Status == "Vacant" || (e.Emp_VerifyId == Content.Verify_Id && e.Status == "Active")))
+                    {
+                        <option value="@item.Id">@item.Position?.Name (@item.SubPosCode)</option>
+                    }
+                </InputSelect>
+                <ValidationMessage For="()=>Content.PositionId" />
+            </div>
+        }
+        else //IF WAY SECTION
+        {
+            <div class="form-group mb-2">
+                <label class="form-label">Position</label>
+                <InputSelect @bind-Value="Content.PositionId" class="form-select">
+                    @foreach (var item in TblCons.SUBPOSITIONS.Where(e => e.DivisionId == Content.DivisionId && e.DepartmentId == Content.DepartmentId && e.Status == "Vacant" || (e.Emp_VerifyId == Content.Verify_Id && e.Status == "Active")))
+                    {
+                        <option value="@item.Id">@item.Position?.Name (@item.SubPosCode)</option>
+                    }
+                </InputSelect>
+                <ValidationMessage For="()=>Content.PositionId" />
+            </div>
+        }
+    </FluentDialogBody>
+
+    <FluentDialogFooter>
+        <div class="d-flex justify-content-center flex-grow-1">
+            @if (isSaving)
+            {
+                <button type="button" disabled class="btn btn-panel-save" style="display: flex;align-items: center;justify-content: center;gap: 6px;">
+                    <FluentProgressRing Width="16px"></FluentProgressRing> Saving
+                </button>
+            }
+            else
+            {
+                <button type="submit" class="btn btn-panel-save">Save</button>
+            }
+        </div>
+    </FluentDialogFooter>
+</EditForm>
+
+@code {
+    [Parameter] public Emp_WorkDetailsDTO Content { get; set; } = default!;
+    [CascadingParameter] public FluentDialog Dialog { get; set; } = default!;
+
+    private bool isSaving;
+
+    private async Task SaveButton()
+    {
+        isSaving = true;
+        await EmpSvc.UpdateWorkInfo(Content);
+
+        var lastHistory = await EmpSvc.GetLastEmpPosHistory(Content.Verify_Id);
+
+        //UPDATE THE LAST EMPLOYEE HISTORY END and MODIFIED DATE
+        if (lastHistory!.NewAreaId != Content.AreaId || lastHistory.NewDivisionId != Content.DivisionId || lastHistory.NewDepartmentId != Content.DepartmentId || lastHistory.NewSectionId != Content.SectionId || lastHistory.NewPositionId != Content.PositionId)
+        {
+            lastHistory.DateModified = DateTime.Now;
+            lastHistory.DateEnded = DateTime.Now;
+
+            //create new history
+            Emp_PosHistoryT newHistory = new()
+                {
+                    Id = 0,
+                    Verify_Id = Content.Verify_Id,
+                    DateStarted = DateTime.Now,
+                    NewAreaId = Content.AreaId,
+                    NewDivisionId = Content.DivisionId,
+                    NewDepartmentId = Content.DepartmentId,
+                    NewSectionId = Content.SectionId,
+                    NewPositionId = Content.PositionId,
+                    EmploymentStatusId = Content.EmploymentStatusId,
+                };
+            await EmpSvc.CreatePosHistory(newHistory);
+        }
+
+
+        await Dialog.CloseAsync(Content);
+        isSaving = false;
+    }
+}

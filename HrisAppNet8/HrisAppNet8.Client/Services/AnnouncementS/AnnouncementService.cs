@@ -26,6 +26,12 @@ namespace HrisAppNet8.Client.Services.AnnouncementS
             var response = await obj.Content.ReadFromJsonAsync<List<AnnouncementT>>();
             return response!;
         }
+        public async Task<List<AnnouncementT>> GetActiveObj()
+        {
+            var obj = await http.GetAsync("api/Announcement/GetActiveObj");
+            var response = await obj.Content.ReadFromJsonAsync<List<AnnouncementT>>();
+            return response!;
+        }
 
         public async Task<AnnouncementT> GetSingleObj(int id)
         {

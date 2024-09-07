@@ -50,5 +50,11 @@ namespace HrisAppNet8.Controllers.MasterDataC
             var obj = await irepo.GetNextInsertId();
             return Ok(obj);
         }
+        [HttpGet("IsSharedExist")]
+        public async Task<ActionResult<int>> IsSharedExist([FromQuery]int divid)
+        {
+            var obj = await irepo.IsSharedExist(divid);
+            return Ok(obj);
+        }
     }
 }

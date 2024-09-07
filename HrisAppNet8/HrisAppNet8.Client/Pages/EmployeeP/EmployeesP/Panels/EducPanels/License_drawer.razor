@@ -1,0 +1,53 @@
+﻿@implements IDialogContentComponent<EmployeeT>
+
+<EditForm Model="@Content" FormName="update_form" OnValidSubmit="SaveButton">
+    <DataAnnotationsValidator />
+    <FluentDialogBody Style="padding: 0px 4px;">
+        <div class="span-title" style="color: #0d47a1;font-weight: 600;font-size: 15px;margin-bottom: 4px;">License</div>
+
+        <div class="form-group mb-3">
+            <label class="form-label">Professional Licenses/Board Examinations Taken</label>
+            <InputText @bind-Value="Obj.Examination" class="form-control" />
+        </div>
+        <div class="form-group mb-3">
+            <label class="form-label">Date(mm/dd/yyyy)</label>
+            <InputDate @bind-Value="Obj.Date" class="form-control" />
+        </div>
+        <div class="form-group mb-3">
+            <label class="form-label">License No.</label>
+            <InputText @bind-Value="Obj.LicenseNo" class="form-control" />
+        </div>
+        <div class="form-group mb-3">
+            <label class="form-label">Rating %</label>
+            <InputText @bind-Value="Obj.Rating" class="form-control" />
+        </div>
+    </FluentDialogBody>
+
+    <FluentDialogFooter>
+        <div class="d-flex justify-content-center flex-grow-1">
+            <button type="submit" class="btn btn-panel-save">Save</button>
+        </div>
+    </FluentDialogFooter>
+</EditForm>
+
+@code {
+
+    [CascadingParameter] public FluentDialog Dialog { get; set; } = default!;
+    [Parameter] public EmployeeT Content { get; set; } = default!;
+
+    private Emp_LicenseT Obj = new();
+
+    private async Task SaveButton()
+    {
+        if (Obj.Examination == "")
+        {
+            ToastSvc.ShowError("Please fill in company name.");
+        }
+        else
+        {
+            Obj.Verify_Id = Content.Verify_Id;
+            await EducEmpSvc.CreateLicense (Obj);
+            await Dialog.CloseAsync(Content);
+        }
+    }
+}

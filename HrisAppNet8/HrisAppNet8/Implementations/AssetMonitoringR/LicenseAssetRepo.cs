@@ -7,7 +7,7 @@ namespace HrisAppNet8.Implementations.AssetMonitoringR
         private readonly DataContext context = context;
         private readonly IWebHostEnvironment _evs = evs ?? throw new ArgumentNullException(nameof(evs));
 
-        #region ACCESSORY
+        #region LICENSE
 
         public async Task CreateObj(AssetLicenseT model)
         {
@@ -34,6 +34,18 @@ namespace HrisAppNet8.Implementations.AssetMonitoringR
                 .Include(e => e.MainAsset)
                 .Include(e => e.MainAsset!.Employee)
                 .Include(e => e.CreatedBy)
+                .OrderByDescending(x => x.DateCreated)
+            .ToListAsync();
+        public async Task<List<AssetLicenseT>> GetAssetsByEmployee(int empid) => await context.AssetLicenseT
+                .Include(e => e.AssetStatus)
+                .Include(e => e.Category)
+                .Include(e => e.SubCategory)
+                .Include(e => e.SubCategory2)
+                .Include(e => e.Type)
+                .Include(e => e.MainAsset)
+                .Include(e => e.MainAsset!.Employee)
+                .Include(e => e.CreatedBy)
+                .Where(e => e.MainAsset!.EmployeeId == empid)
                 .OrderByDescending(x => x.DateCreated)
             .ToListAsync();
 
@@ -104,7 +116,7 @@ namespace HrisAppNet8.Implementations.AssetMonitoringR
             return 0;
         }
 
-        #endregion ACCESSORY
+        #endregion LICENSE
 
         #region IMAGES
 

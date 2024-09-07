@@ -115,12 +115,12 @@
                         <TemplateColumn Title="Full Name" Sortable="true" SortBy="sortFullName" Width="300px">
                             <NameEmailWithBordersImg VERIFYID="@context.Verify_Id" />
                         </TemplateColumn>
-                        <PropertyColumn Property="@(p => p.EmployeeNo)" Title="ID No" Sortable="true" Style="font-size:13px;" />
-                        <PropertyColumn Property="@(p => TblCons.SUBPOSITIONS.FirstOrDefault(x=> x.Id == p.PositionId)!.Description)" Title="Position" Sortable="true" Style="font-size:13px;" />
+                        <PropertyColumn Property="@(p => p.EmployeeNo)" Title="ID No" Width=".5fr" Sortable="true" Style="font-size:13px;" />
+                        <PropertyColumn Property="@(p => p.SubPosition!.Position!.Name)" Title="Position" Sortable="true" Style="font-size:13px;" />
                         <PropertyColumn Property="@(p => p.Division!.Name)" Title="Division" Sortable="true" Style="font-size:13px;" />
                         <PropertyColumn Property="@(p => p.Department!.Name)" Title="Department" Sortable="true" Style="font-size:13px;" />
                         <PropertyColumn Property="@(p => $"{p.DateHired.ToString("MM/dd/yyyy")}")" Title="Hired On" Sortable="true" Style="font-size:13px;" Width=".6fr" Align="@Align.Center" />
-                        <TemplateColumn Title="Status" Align="@Align.Center" Sortable="true" SortBy="sortStatus">
+                        <TemplateColumn Title="Status" Align="@Align.Center" Sortable="true" SortBy="sortStatus" Width=".5fr">
                             <div class="@StatusChipColor(context.Status!.Name)">@context.Status?.Name</div>
                         </TemplateColumn>
 
@@ -157,17 +157,6 @@
 
     protected override async Task OnInitializedAsync()
     {
-        #region CURRENT USER
-        if (TblCons.EMPLOYEES.Count == 0)
-        {
-            TblCons.EMPLOYEES = await EmpSvc.GetAllObj();
-            TblCons.CURRENTUSER = TblCons.EMPLOYEES.FirstOrDefault(x => x.Id == ClaimCons.Emp_Id);
-
-            var imgbyte = await EmpSvc.GetImageByte(TblCons.CURRENTUSER!.Verify_Id, TblCons.CURRENTUSER.GenderId);
-            TblCons.CURRENTUSERPICTURE = $"data:image/*;base64,{Convert.ToBase64String(imgbyte)}";
-            await InvokeAsync(StateHasChanged);
-        }
-        #endregion
         TblCons.EMPLOYEES = await EmpSvc.GetAllObj();
         TblCons.EMPSTATUS = await StaticDataSvc.GetAllEmpStatus();
         TblCons.DIVISIONS = await DivisionSvc.GetAllObj();

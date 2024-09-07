@@ -289,9 +289,9 @@ namespace HrisAppNet8.Client.Services.MasterDataS
             return response!;
         }
 
-        public async Task<int> GetExistingSubPosCount(string poscode)
+        public async Task<int> GetExistingSubPosCount(int posid)
         {
-            var obj = await http.GetAsync($"api/Position/GetExistingSubPosCount?poscode={poscode}");
+            var obj = await http.GetAsync($"api/Position/GetExistingSubPosCount?posid={posid}");
             var response = await obj.Content.ReadFromJsonAsync<int>();
             return response!;
         }

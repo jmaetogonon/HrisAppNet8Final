@@ -1,4 +1,6 @@
-﻿using ShareLibrary.Models.EmployeeM;
+﻿using ShareLibrary.Models.AssetMonitoringM.MainAss;
+using ShareLibrary.Models.EmployeeM;
+using ShareLibrary.Models.EmployeeM.DTOs;
 
 namespace ShareLibrary.Interfaces.IEmployee
 {
@@ -9,10 +11,17 @@ namespace ShareLibrary.Interfaces.IEmployee
         Task<string> CreateObj(EmployeeT model);
 
         Task<EmployeeT> UpdateObj(EmployeeT model);
+        Task<EmployeeT> UpdatePersonalDetails(Emp_PersonalDetailsDTO model);
+        Task<EmployeeT> UpdateWorkInfo(Emp_WorkDetailsDTO model);
+        Task<EmployeeT> UpdateCompensation(Emp_WorkDetailsDTO model);
+        Task<EmployeeT> UpdateAddress(Emp_AddressDTO model);
+        Task<EmployeeT> UpdateEmerContact(Emp_AddressDTO model);
+        Task<EmployeeT> UpdateRateHistoryDTO(Emp_RateHistoryDTO model);
 
         Task<EmployeeT> DeleteObj(int id);
 
         Task<List<EmployeeT>> GetAllObj();
+        Task<List<EmployeeT>> GetAllActiveEmployees();
 
         Task<EmployeeT> GetSingleObj(int id);
 
@@ -48,6 +57,8 @@ namespace ShareLibrary.Interfaces.IEmployee
 
         Task<Emp_EmploymentDateT> GetAllEmploymentDateByEmp(string verid);
 
+        Task<List<Emp_EmploymentDateT>> GetAllEmploymentDateList();
+
         Task<Emp_EmploymentDateT> GetSingleEmploymentDate(int id);
 
         #endregion EMPLOYMENT DATE
@@ -63,6 +74,7 @@ namespace ShareLibrary.Interfaces.IEmployee
         Task<Emp_PayrollT> DeletePayroll(int id);
 
         Task<Emp_PayrollT> GetAllPayrollByEmp(string verid);
+        Task<List<Emp_PayrollT>> GetAllPayrollList();
 
         Task<Emp_PayrollT> GetSinglePayroll(int id);
 
@@ -78,9 +90,10 @@ namespace ShareLibrary.Interfaces.IEmployee
 
         Task<Emp_PosHistoryT> DeletePosHistory(int id);
 
-        Task<Emp_PosHistoryT> GetAllPosHistoryByEmp(string verid);
+        Task<List<Emp_PosHistoryT>> GetAllPosHistoryByEmp(string verid);
 
         Task<Emp_PosHistoryT> GetSinglePosHistory(int id);
+        Task<Emp_PosHistoryT> GetLastEmpPosHistory(string verid);
 
         Task<List<Emp_PosHistoryT>> GetEmpPosHistoryDateEndedIsNotNullByPosCode(string poscode);
 
@@ -96,7 +109,7 @@ namespace ShareLibrary.Interfaces.IEmployee
 
         Task<Emp_RateHistoryT> DeleteRateHistory(int id);
 
-        Task<Emp_RateHistoryT> GetAllRateHistoryByEmp(int id);
+        Task<List<Emp_RateHistoryT>> GetAllRateHistoryByEmp(int id);
 
         Task<Emp_RateHistoryT> GetSingleRateHistory(int id);
         Task<Emp_RateHistoryT> GetLastHistoryWithoutDateEnded(int empid);
@@ -133,9 +146,10 @@ namespace ShareLibrary.Interfaces.IEmployee
         //====================================================================================================================================================================
 
         #region EMP IMAGE
-
+        Task<EmpPictureT> GetImageProfileModel(string verCode);
         Task<byte[]> GetImageByte(string verCode, int gender);
         Task<string> CreateEmpImage(EmpPictureT model);
+        Task<EmpPictureT> UpdateEmpImage(EmpPictureT model);
         #endregion EMP IMAGE
 
         //====================================================================================================================================================================
@@ -143,7 +157,11 @@ namespace ShareLibrary.Interfaces.IEmployee
 
         #region EMP PDFS
         Task<string> CreateEmpDocument(DocumentT model);
+        Task<List<DocumentT>> GetAllDocuments(string verifyid);
 
+        Task<byte[]> GetDocumentByte(string verCode, string filename);
+        Task<int> IsDocuFileNameExist(string verCode, string fileName);
+        
         #endregion
     }
 }

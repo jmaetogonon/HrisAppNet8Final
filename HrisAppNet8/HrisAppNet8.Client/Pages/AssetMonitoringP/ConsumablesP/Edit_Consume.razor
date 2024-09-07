@@ -1,0 +1,312 @@
+﻿@page "/asset-consumables/details/{id:int}"
+@attribute [Authorize(Roles = "CadAdmin, SysAdmin, GenAdmin, Technical, CshrAdmin")]
+<PageTitle>Asset Details</PageTitle>
+
+@using HrisAppNet8.Client.Pages.AssetMonitoringP.ConsumablesP.Panels
+@using QRCoder
+@rendermode InteractiveAuto
+
+<div>
+    <div class="row">
+        @* LEFT PANEL *@
+        <div class="col-sm-12 col-md-3">
+            <div class="d-flex flex-column left-panel gap-3">
+                <div class="d-flex align-items-center">
+                    <i class="bi bi-chevron-left btn-back-tomainpage" id="btnbckfortooltip" @onclick="@(() => NavManager.NavigateTo("/asset-consumables"))"></i>
+                    <FluentTooltip Anchor="btnbckfortooltip" Delay="0" Position="TooltipPosition.Bottom">Back</FluentTooltip>
+                    <span class="spantitle">Asset Consumable</span>
+                </div>
+                <div class="d-flex justify-content-center">
+                    <div class="view-img-div">
+                        <FluentInputFile OnInputFileChange="@UpdateAssetImage" AnchorId="MyUpdateImg" DragDropZoneVisible="false" Mode="InputFileMode.Stream" Multiple="false" Accept="image/*" />
+                        <button id="MyUpdateImg" class="btn"><i class="bi bi-pencil-fill"></i></button>
+                        <FluentTooltip Anchor="MyUpdateImg" Delay="0" Position="TooltipPosition.Bottom">Change Image</FluentTooltip>
+                        <img id="myImg" src="@AssetProfileImg" class="view-image" alt="Consumable Image" data-date="" data-datetime="" />
+                        <div class="view-img-div-middle">
+                            <div class="view-img-div-text">
+                                <FluentIcon Value="@(new Icons.Regular.Size20.ZoomIn())" Style="width: 45px;" />
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="d-flex flex-column align-items-center gap-1">
+                    <div class="left-panel-name">@Obj?.AssetCode</div>
+                    <div style="color: #757A90;">@Obj?.Cons_Name</div>
+                </div>
+                <div class="d-flex flex-column gap-2">
+                    <div class="d-flex flex-column my-details-box">
+                        <div class="my-labels">Type</div>
+                        <div class="my-details">@Obj?.Type?.AType_Name</div>
+                    </div>
+                    <div class="d-flex flex-column my-details-box">
+                        <div class="my-labels">Category</div>
+                        <div class="my-details">@Obj?.Category?.ACat_Name</div>
+                    </div>
+                    <div class="d-flex flex-column my-details-box">
+                        <div class="my-labels">Sub Category</div>
+                        <div class="my-details">@Obj?.SubCategory?.ASubCat_Name</div>
+                    </div>
+
+                    <div class="d-flex flex-column my-details-box">
+                        <div class="my-labels">Location</div>
+                        <div class="my-details">@Obj?.Area?.Name</div>
+                    </div>
+                    <div class="d-flex flex-column my-details-box">
+                        <div class="my-labels">Quantity</div>
+                        <div class="my-details">@Obj?.Quantity @Obj?.UOM?.Code</div>
+                    </div>
+                    <div class="d-flex flex-column my-details-box">
+                        <div class="my-labels">Created By</div>
+                        <AvatarNamePosition EMPID="@Obj?.CreatedById" />
+                    </div>
+                </div>
+            </div>
+        </div>
+        @* DETAILS PANEL *@
+        <div class="col">
+            <FluentTabs Class="empDetails">
+                <FluentTab Id="tab-1">
+                    <Header>
+                        <div class="tabnum"><FluentIcon Value="@(new Icons.Regular.Size24.PhoneLaptop())" /></div>
+                        Consumable
+                    </Header>
+                    <Content>
+                        <div class="my-tab-content">
+                            <div class="d-flex justify-content-between align-items-center" style="margin: 8px 0px 12px 0px;">
+                                <span class="spantitle">License</span>
+                                <AuthorizeView Roles="CadAdmin, SysAdmin, GenAdmin,Technical, CshrAdmin">
+                                    <Authorized>
+                                        <button class="btn-update-expanding" @onclick="OpenAccessoryPanel">
+                                            <div class="sign"><FluentIcon Value="@(new Icons.Filled.Size20.Edit())" /></div>
+                                            <div class="text">Update</div>
+                                        </button>
+                                    </Authorized>
+                                </AuthorizeView>
+                            </div>
+                            <div class="row" style="--bs-gutter-x: 1.0rem;">
+                                <div class="row" style="--bs-gutter-x: 1.0rem;margin-bottom: 12px;">
+                                    <div class="col-sm-12 col-md-4">
+                                        <div class="d-flex flex-column my-details-box">
+                                            <div class="my-labels">Asset</div>
+                                            <div class="my-details">@Obj?.JMCode</div>
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-12 col-md-4">
+                                        <div class="d-flex flex-column my-details-box">
+                                            <div class="my-labels">Location</div>
+                                            <div class="my-details">@Obj?.Area?.Name</div>
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-12 col-md-4">
+                                        <div class="d-flex flex-column my-details-box">
+                                            <div class="my-labels">Type</div>
+                                            <div class="my-details">@Obj?.Type?.AType_Name</div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="row" style="--bs-gutter-x: 1.0rem;margin-bottom: 12px;">
+                                    <div class="col-sm-12 col-md-4">
+                                        <div class="d-flex flex-column my-details-box">
+                                            <div class="my-labels">Category</div>
+                                            <div class="my-details">@Obj?.Category?.ACat_Name</div>
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-12 col-md-4">
+                                        <div class="d-flex flex-column my-details-box">
+                                            <div class="my-labels">Sub Category</div>
+                                            <div class="my-details">@Obj?.SubCategory?.ASubCat_Name</div>
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-12 col-md-4">
+                                        <div class="d-flex flex-column my-details-box">
+                                            <div class="my-labels">Sub Category 2</div>
+                                            <div class="my-details">@(Obj?.SubCategory2Id == null ? "Others" : Obj?.SubCategory2?.ASubCat2_Name)</div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="row" style="--bs-gutter-x: 1.0rem;margin-bottom: 12px;">
+                                    <div class="col-sm-12 col-md-6">
+                                        <div class="d-flex flex-column my-details-box">
+                                            <div class="my-labels">Name</div>
+                                            <div class="my-details">@(Obj?.Cons_Name == "" ? "-" : Obj?.Cons_Name)</div>
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-12 col-md-6">
+                                        <div class="d-flex flex-column my-details-box">
+                                            <div class="my-labels">Description</div>
+                                            <div class="my-details">@(Obj?.Cons_Desc == "" ? "-" : Obj?.Cons_Desc)</div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="row" style="--bs-gutter-x: 1.0rem;margin-bottom: 12px;">
+                                    <div class="col-sm-12 col-md-6">
+                                        <div class="d-flex flex-column my-details-box">
+                                            <div class="my-labels">Product ID</div>
+                                            <div class="my-details">@(Obj?.ProductID == "" ? "-" : Obj?.ProductID)</div>
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-12 col-md-6">
+                                        <div class="d-flex flex-column my-details-box">
+                                            <div class="my-labels">Quantity</div>
+                                            <div class="my-details">@Obj?.Quantity @Obj?.UOM?.Code</div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="row" style="--bs-gutter-x: 1.0rem;margin-bottom: 12px;">
+                                    <div class="col-sm-12">
+                                        <div class="d-flex flex-column my-details-box">
+                                            <div class="my-labels">Remarks</div>
+                                            @if (AssetRemarks.Count == 0)
+                                            {
+                                                <span style="font-style: italic;">No Remarks.</span>
+                                            }
+                                            else
+                                            {
+                                                <div class="d-flex gap-2">
+                                                    @foreach (var item in AssetRemarks)
+                                                    {
+                                                        <div class="btn-chip-skills" style="background: padding-box linear-gradient(#d9dcdf,#d9dcdf),border-box var(--neutral-stroke-control-rest);color: #757a90;">@item.Remark</div>
+                                                    }
+                                                </div>
+                                            }
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </Content>
+                </FluentTab>
+                <FluentTab Id="tab-2">
+                    <Header>
+                        <div class="tabnum"><FluentIcon Value="@(new Icons.Regular.Size24.ReceiptMoney())" /></div>
+                        Transactions
+                    </Header>
+                    <Content>
+                        <div class="my-tab-content">
+                            <div class="d-flex justify-content-between align-items-center" style="margin: 8px 0px 12px 0px;">
+                                <span class="spantitle">Transactions</span>
+                                <AuthorizeView Roles="CadAdmin, SysAdmin, GenAdmin,Technical, CshrAdmin">
+                                    <Authorized>
+                                        <button class="btn-update-expanding" @onclick="AddTransaction">
+                                            <div class="sign"><FluentIcon Value="@(new Icons.Filled.Size20.Add())" /></div>
+                                            <div class="text">Add</div>
+                                        </button>
+                                    </Authorized>
+                                </AuthorizeView>
+                            </div>
+                            <div>
+                                <div class="dropdown table-filters">
+                                    <button class="btn dropdown-toggle cmbFilters" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                        @cmbStatusText
+                                    </button>
+                                    <ul class="dropdown-menu">
+                                        <li><button class="dropdown-item" type="button" @onclick="@(() => SearchStatus("all"))">All Types</button></li>
+                                        <li><button class="dropdown-item" type="button" @onclick="@(() => SearchStatus("Issue"))">Issue</button></li>
+                                        <li><button class="dropdown-item" type="button" @onclick="@(() => SearchStatus("Purchase"))">Purchase</button></li>
+                                    </ul>
+                                </div>
+                            </div>
+                            <div style="width: 100%;border-radius: 12px;">
+                                <FluentDataGrid Items="@AssetTransaction.AsQueryable()" Pagination="@pagination" Class="transactionsDG" ShowHover="true" GenerateHeader="GenerateHeaderOption.Sticky">
+                                    <ChildContent>
+                                        <PropertyColumn Property="@(p => p.Transact_Code)" Title="Code" Sortable="true" Style="font-weight: 600;" />
+                                        <TemplateColumn Title="Type">
+                                            @if (context.Transact_Type.Equals("Issue"))
+                                            {
+                                                <span style="color: #be1313;">@context.Transact_Type</span>
+                                            }
+                                            else
+                                            {
+                                                <span style="color: #397763;">@context.Transact_Type</span>
+                                            }
+                                        </TemplateColumn>
+                                        <TemplateColumn Title="Assigned To" Width="2fr">
+                                            <AvatarNamePosition EMPID="@context.EmployeeId" />
+                                        </TemplateColumn>
+                                        <TemplateColumn Title="Quantity" Style="color: #757A90;">
+                                            @context.Transact_Qty @Obj?.UOM?.Code
+                                        </TemplateColumn>
+                                        <TemplateColumn Title="Action" Align="@Align.End">
+                                            <button type="button" class="btn btn-grid-update" @onclick="@(() => OpenTransDetails(context))"><div style="color: #faf9f9;font-size: 12px;font-family: 'Sugoe';">i</div></button>
+                                        </TemplateColumn>
+                                    </ChildContent>
+                                    <EmptyContent>
+                                        <FluentStack Orientation="Orientation.Vertical" HorizontalAlignment="HorizontalAlignment.Center">
+                                            <img src="./images/displays/nodata.png" alt="no data image" style="width: 220px;" />
+                                            <div> No Data Found.</div>
+                                        </FluentStack>
+                                    </EmptyContent>
+                                </FluentDataGrid>
+                                <FluentPaginator State="@pagination" />
+                            </div>
+                        </div>
+                    </Content>
+                </FluentTab>
+            </FluentTabs>
+        </div>
+    </div>
+</div>
+
+
+@code {
+
+    #region TRANSACTION
+
+    private async Task AddTransaction()
+    {
+        var dialog = await DialogSvc.ShowDialogAsync<AddNewTransaction_dialog>(Obj, new DialogParameters()
+            {
+                TrapFocus = true,
+                Modal = true,
+                Width = "500px",
+                Height = "auto",
+                PreventDismissOnOverlayClick = true
+            });
+
+        DialogResult? result = await dialog.Result;
+        if (result.Cancelled)
+        {
+            return;
+        }
+        if (result.Data is not null)
+        {
+            AssetTransaction = await ConsumbleSvc.GetTransactionById(Obj.Id);
+            ToastSvc.ShowSuccess("Added Successfully");
+        }
+    }
+    private async Task OpenTransDetails(Cons_TransactionT obj)
+    {
+        await DialogSvc.ShowDialogAsync<ViewTransactionDetails_dialog>(obj, new DialogParameters()
+            {
+                TrapFocus = true,
+                Modal = true,
+                Width = "500px",
+                Height = "auto",
+                PreventDismissOnOverlayClick = true
+            });
+    }
+
+    PaginationState pagination = new PaginationState { ItemsPerPage = 15 };
+
+
+    private string cmbStatusText { get; set; } = "All Types";
+    private int selectedcmbIdStatus = 0;
+
+    private async void SearchStatus(string type)
+    {
+        var masterlist = await ConsumbleSvc.GetAllTransaction();
+        if (type.Equals("all"))
+        {
+            cmbStatusText = "All Status";
+
+            AssetTransaction = masterlist;
+        }
+        else
+        {
+            cmbStatusText = type;
+
+            AssetTransaction = masterlist.Where(e => e.Transact_Type.Equals(cmbStatusText)).ToList();
+        }
+    }
+    #endregion
+}

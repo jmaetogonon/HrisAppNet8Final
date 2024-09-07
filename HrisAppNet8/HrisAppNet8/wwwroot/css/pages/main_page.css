@@ -266,6 +266,33 @@ fluent-data-grid-row:nth-child(even) {
         box-shadow: 0 0 0 .25rem rgba(13,110,253,.25) !important;
     }
 
+.btn-grid-delete {
+    background: #ed213a;
+    border-radius: 36px;
+    width: 30px;
+    height: 30px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 0px;
+    transition: all .5s ease;
+}
+
+    .btn-grid-delete svg {
+        width: 12px !important;
+        fill: #faf9f9 !important;
+    }
+
+    .btn-grid-delete:hover {
+        transform: scale(1.1);
+        background: #ff3f56;
+        box-shadow: 0 0 0 .25rem rgba(13,110,253,.25) !important;
+    }
+
+    .btn-grid-delete:focus {
+        box-shadow: 0 0 0 .25rem rgba(13,110,253,.25) !important;
+    }
+
 .paginator fluent-button::part(control) {
     background: #e9ecef;
 }
@@ -301,4 +328,3 @@ fluent-data-grid-row:nth-child(even) {
     }
 
 /*#endregion */
-

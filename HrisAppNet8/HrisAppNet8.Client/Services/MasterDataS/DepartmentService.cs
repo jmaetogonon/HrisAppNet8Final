@@ -47,5 +47,12 @@ namespace HrisAppNet8.Client.Services.MasterDataS
             var response = await obj.Content.ReadFromJsonAsync<int>();
             return response!;
         }
+
+        public async Task<int> IsSharedExist(int divid)
+        {
+            var obj = await http.GetAsync($"api/Department/IsSharedExist?divid={divid}");
+            var response = await obj.Content.ReadFromJsonAsync<int>();
+            return response!;
+        }
     }
 }

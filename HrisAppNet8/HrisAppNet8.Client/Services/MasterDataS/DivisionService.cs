@@ -26,6 +26,13 @@ namespace HrisAppNet8.Client.Services.MasterDataS
             var response = await obj.Content.ReadFromJsonAsync<List<DivisionT>>();
             return response!;
         }
+        
+        public async Task<List<string>> GetAllDivisionName()
+        {
+            var obj = await http.GetAsync("api/Division/GetAllDivisionName");
+            var response = await obj.Content.ReadFromJsonAsync<List<string>>();
+            return response!;
+        }
 
         public async Task<DivisionT> GetSingleObj(int id)
         {

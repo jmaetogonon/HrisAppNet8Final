@@ -1,0 +1,153 @@
+﻿@implements IDialogContentComponent<EmployeeT>
+
+    
+<EditForm Model="@NewObj" FormName="update_form" OnValidSubmit="SaveButton">
+    <DataAnnotationsValidator />
+    <FluentDialogBody Style="overflow-x: hidden;padding: 0px 4px;">
+        <div class="span-title" style="color: #0d47a1;font-weight: 600;font-size: 15px;margin-bottom: 4px;">Add Position History</div>
+
+        <div class="form-group mb-2">
+            <label class="form-label">Area</label>
+            <InputSelect @bind-Value="NewObj.NewAreaId" class="form-select">
+                @foreach (var item in TblCons.AREAS)
+                {
+                    <option value="@item.Id">@item.Name</option>
+                }
+            </InputSelect>
+            <ValidationMessage For="()=>NewObj.NewAreaId" />
+        </div>
+        <div class="form-group mb-2">
+            <label class="form-label">Division</label>
+            <InputSelect @bind-Value="NewObj.NewDivisionId" class="form-select">
+                @foreach (var item in TblCons.DIVISIONS)
+                {
+                    <option value="@item.Id">@item.Name</option>
+                }
+            </InputSelect>
+            <ValidationMessage For="()=>NewObj.NewDivisionId" />
+        </div>
+        <div class="form-group mb-2">
+            <label class="form-label">Department</label>
+            <InputSelect @bind-Value="NewObj.NewDepartmentId" class="form-select">
+                <option value="0"></option>
+                @foreach (var item in TblCons.DEPARTMENTS.Where(e=>e.DivisionId == NewObj.NewDivisionId))
+                {
+                    <option value="@item.Id">@item.Name</option>
+                }
+            </InputSelect>
+            <ValidationMessage For="()=>NewObj.NewDepartmentId" />
+        </div>
+
+        @{
+            var isDepthasSection = TblCons.SECTIONS.Any(e=>e.DepartmentId == NewObj.NewDepartmentId);
+        }
+
+        @if (isDepthasSection)
+        {
+            <div class="form-group mb-2">
+                <label class="form-label">Section</label>
+                <InputSelect @bind-Value="NewObj.NewSectionId" class="form-select">
+                    <option value="0"></option>
+                    @foreach (var item in TblCons.SECTIONS.Where(e => e.DivisionId == NewObj.NewDivisionId && e.DepartmentId == NewObj.NewDepartmentId))
+                    {
+                        <option value="@item.Id">@item.Name</option>
+                    }
+                </InputSelect>
+                <ValidationMessage For="()=>NewObj.NewSectionId" />
+            </div>
+            <div class="form-group mb-2">
+                <label class="form-label">Position</label>
+                <InputSelect @bind-Value="NewObj.NewPositionId" class="form-select">
+                    <option value="0"></option>
+                    @foreach (var item in TblCons.SUBPOSITIONS.Where(e => e.DivisionId == NewObj.NewDivisionId && e.DepartmentId == NewObj.NewDepartmentId && e.SectionId == NewObj.NewSectionId))
+                    {
+                        <option value="@item.Id">@item.Position?.Name (@item.SubPosCode)</option>
+                    }
+                </InputSelect>
+                <ValidationMessage For="()=>NewObj.NewPositionId" />
+            </div>
+        }else
+        {
+            <div class="form-group mb-2">
+                <label class="form-label">Position</label>
+                <InputSelect @bind-Value="NewObj.NewPositionId" class="form-select">
+                    <option value="0"></option>
+                    @foreach (var item in TblCons.SUBPOSITIONS.Where(e => e.DivisionId == NewObj.NewDivisionId && e.DepartmentId == NewObj.NewDepartmentId))
+                    {
+                        <option value="@item.Id">@item.Position?.Name (@item.SubPosCode)</option>
+                    }
+                </InputSelect>
+                <ValidationMessage For="()=>NewObj.NewPositionId" />
+            </div>
+        }
+
+        <div class="form-group mb-2">
+            <label class="form-label">Employment Status</label>
+            <InputSelect @bind-Value="NewObj.EmploymentStatusId" class="form-select">
+                <option value="0"></option>
+                @foreach (var item in TblCons.EMPLOYMENTSTATUS)
+                {
+                    <option value="@item.Id">@item.Name</option>
+                }
+            </InputSelect>
+            <ValidationMessage For="()=>NewObj.EmploymentStatusId" />
+        </div>
+        <div class="form-group mb-2">
+            <label class="form-label">Date Started</label>
+            <InputDate @bind-Value="NewObj.DateStarted" class="form-control"/>
+            <ValidationMessage For="()=>NewObj.DateStarted" />
+        </div>
+        <div class="form-group mb-2">
+            <label class="form-label">Date Ended</label>
+            <InputDate @bind-Value="NewObj.DateEnded" class="form-control"/>
+            <ValidationMessage For="()=>NewObj.DateEnded" />
+        </div>
+    </FluentDialogBody>
+
+    <FluentDialogFooter>
+        <div class="d-flex justify-content-center flex-grow-1">
+            @if (isSaving)
+            {
+                <button type="button" disabled class="btn btn-panel-save" style="display: flex;align-items: center;justify-content: center;gap: 6px;">
+                    <FluentProgressRing Width="16px"></FluentProgressRing> Saving
+                </button>
+            }
+            else
+            {
+                <button type="submit" class="btn btn-panel-save">Save</button>
+            }
+        </div>
+    </FluentDialogFooter>
+</EditForm>
+@code {
+
+    [Parameter] public EmployeeT Content { get; set; } = default!;
+    [CascadingParameter] public FluentDialog Dialog { get; set; } = default!;
+
+    Emp_PosHistoryDTO NewObj = new();
+
+    private bool isSaving;
+    private async Task SaveButton()
+    {
+        isSaving = true;
+
+        Emp_PosHistoryT finalObj = new()
+        {
+            NewAreaId = NewObj.NewAreaId,
+                EmploymentStatusId = NewObj.EmploymentStatusId,
+                NewDivisionId = NewObj.NewDivisionId,
+                NewDepartmentId = NewObj.NewDepartmentId,
+                NewSectionId = NewObj.NewSectionId,
+                NewPositionId = NewObj.NewPositionId,
+                DateStarted = NewObj.DateStarted,
+                DateEnded = NewObj.DateEnded,
+                DateModified = DateTime.Now,
+                Verify_Id = Content.Verify_Id,
+                EmployeeId = Content.Id,
+        };
+        await EmpSvc.CreatePosHistory(finalObj);
+
+        await Dialog.CloseAsync(Content);
+        isSaving = false;
+    }
+}

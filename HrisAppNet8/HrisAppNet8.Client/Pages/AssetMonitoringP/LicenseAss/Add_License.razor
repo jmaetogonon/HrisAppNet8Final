@@ -13,180 +13,181 @@
 </FluentDialogHeader>
 
 <!-- Body -->
-
 <FluentDialogBody Style="max-height: 650px;overflow-y: auto;overflow-x: hidden;padding:0px 8px;">
     <div class="row">
-        <div class="d-flex justify-content-center">
-            <div>
-                <div style="border: 2px solid #dee2e6;border-radius: 16px;display: flex;justify-content: center;background-color: #fbfbfb;height: 200px;width: 270px;">
-                    <img src="@ImgBase64" alt="dp" style="width: 100%;object-fit: fill;border-radius: 14px;" />
-                </div>
-                <div style="display: flex;justify-content: center;margin-top: 8px;border-radius: 16px;">
-                    <FluentInputFile @ref="@myImgUploader" OnInputFileChange="@UploadImage" AnchorId="MyUploadStream" DragDropZoneVisible="false" Mode="InputFileMode.Stream" Multiple="false" Accept="image/*" />
-
-                    <button id="MyUploadStream" class="btn btn-upload-img">Select Image</button>
-                </div>
+        <div class="col-sm-12 col-md-4">
+            <div class="span-title">Image</div>
+            <div style="border: 2px solid #dee2e6;border-radius: 16px;display: flex;justify-content: center;margin-top: 12px;background-color: #fbfbfb;">
+                <img src="@ImgBase64" alt="dp" style="width: 100%;object-fit: fill;border-radius: 14px;" />
             </div>
+            <div style="display: flex;justify-content: center;margin-top: 8px;border-radius: 16px;">
+                <FluentInputFile @ref="@myImgUploader" OnInputFileChange="@UploadImage" AnchorId="MyUploadStream" DragDropZoneVisible="false" Mode="InputFileMode.Stream" Multiple="false" Accept="image/*" />
+
+                <button id="MyUploadStream" class="btn btn-upload-img">Upload Image</button>
+            </div>
+        </div>
+        <div class="col">
+            <EditForm @ref="@_editForm" Model="@Obj" FormName="add_form" OnValidSubmit="SaveButton">
+                <DataAnnotationsValidator />
+                <div class="form-group mb-2">
+                    <label class="form-label">Type</label>
+                    <InputSelect @bind-Value="Obj.TypeId" class="form-select">
+                        @foreach (var item in TblCons.ASSTYPES)
+                        {
+                            <option value="@item.Id">@item.AType_Name</option>
+                        }
+                    </InputSelect>
+                    <ValidationMessage For="()=>Obj.TypeId" />
+                </div>
+
+                <div class="form-group mb-2">
+                    <label class="form-label">Category</label>
+                    <InputSelect @bind-Value="Obj.CategoryId" @bind-Value:after="@OnChangeCat" class="form-select">
+                        @foreach (var item in TblCons.ASSCATEGORIES)
+                        {
+                            <option value="@item.Id">@item.ACat_Name</option>
+                        }
+                    </InputSelect>
+                    <ValidationMessage For="()=>Obj.CategoryId" />
+                </div>
+
+                <div class="form-group mb-2">
+                    <label class="form-label">Sub Category</label>
+                    <InputSelect @bind-Value="Obj.SubCategoryId" @bind-Value:after="@OnGenerateCode" class="form-select" disabled="@isdisabledsubcat">
+                        <option value="0"></option>
+                        @foreach (var item in TblCons.ASSSUBCATEGORIES.Where(e => e.CategoryId == Obj.CategoryId))
+                        {
+                            <option value="@item.Id">@item.ASubCat_Name</option>
+                        }
+                    </InputSelect>
+                    <ValidationMessage For="()=>Obj.SubCategoryId" />
+                </div>
+
+                <div class="form-group mb-2">
+                    <label class="form-label">Sub Category 2</label>
+                    <InputSelect @bind-Value="Obj.SubCategory2Id" class="form-select">
+                        <option value="null">Others</option>
+                        @foreach (var item in TblCons.ASSSUBCATEGORIES2.Where(e => e.CategoryId == Obj.CategoryId && e.SubCategoryId == Obj.SubCategoryId))
+                        {
+                            <option value="@item.Id">@item.ASubCat2_Name</option>
+                        }
+                    </InputSelect>
+                    <ValidationMessage For="()=>Obj.SubCategory2Id" />
+                </div>
+
+                @if (!string.IsNullOrEmpty(Obj.JMCode))
+                {
+                    <div class="form-group mb-2">
+                        <label class="form-label">Code</label>
+                        <InputText @bind-Value="Obj.AssetCode" readonly class="form-control" style="font-weight:500;" />
+                    </div>
+
+                    <div class="form-group mb-2">
+                        <label class="form-label">Name</label>
+                        <InputText @bind-Value="Obj.Name" class="form-control" />
+                        <ValidationMessage For="()=>Obj.Name" />
+                    </div>
+                    <div class="form-group mb-2">
+                        <label class="form-label">Description</label>
+                        <InputText @bind-Value="Obj.Description" class="form-control" />
+                    </div>
+
+                    <div class="row">
+                        <div class="col-sm-12 col-md-6">
+                            <div class="form-group mb-2">
+                                <label class="form-label">Brand</label>
+                                <InputText @bind-Value="Obj.Brand" class="form-control" />
+                            </div>
+                        </div>
+                        <div class="col-sm-12 col-md-6">
+                            <div class="form-group mb-2">
+                                <label class="form-label">Model</label>
+                                <InputText @bind-Value="Obj.Model" class="form-control" />
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-sm-12 col-md-6">
+                            <div class="form-group mb-2">
+                                <label class="form-label">Serial</label>
+                                <InputText @bind-Value="Obj.Serial" class="form-control" />
+                            </div>
+                        </div>
+                        <div class="col-sm-12 col-md-6">
+                            <div class="form-group mb-2">
+                                <label class="form-label">Quantity</label>
+                                <InputNumber @bind-Value="Obj.Quantity" class="form-control" />
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-sm-12 col-md-6">
+                            <div class="form-group mb-2">
+                                <label class="form-label">Purchase Date</label>
+                                <InputDate @bind-Value="Obj.PurchaseDate" class="form-control" />
+                            </div>
+                        </div>
+                        <div class="col-sm-12 col-md-6">
+                            <div class="form-group mb-2">
+                                <label class="form-label">Purchase Amount</label>
+                                <InputText @bind-Value="Obj.PurchaseAmount" class="form-control" />
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-group mb-2">
+                        <label class="form-label">End of Useful Life (Months)</label>
+                        <InputText @bind-Value="Obj.EUF" class="form-control" />
+                    </div>
+
+                    <div class="form-group mb-2">
+                        <label class="form-label">Remarks</label>
+                        <div style="display: flex;align-items: center;gap: 8px;">
+                            <InputText @bind-Value="@newRemark" class="form-control" style="font-weight:500;" />
+                            <div>
+                                <button id="chip-add" type="button" class="btn btn-add-icon-only" @onclick="@AddNewRemark"><FluentIcon Value="@(new Icons.Regular.Size16.Add())" /></button>
+                                <FluentTooltip Anchor="chip-add" Position="TooltipPosition.Bottom" Delay="0">Add</FluentTooltip>
+                            </div>
+                        </div>
+
+                        <FluentStack HorizontalGap="6" Style="margin-top: 6px;" Wrap="true">
+                            @foreach (var item in listOfRemarks)
+                            {
+                                <div class="btn-chip-skills">
+                                    @item.Remark
+                                    <i class="bi bi-x-circle-fill" @onclick="@(() => RemoveNewRemark(item.Remark))"></i>
+                                </div>
+                            }
+                        </FluentStack>
+                    </div>
+                }
+            </EditForm>
+
         </div>
     </div>
-
-    <EditForm Model="@Obj" FormName="add_form" OnValidSubmit="SaveButton">
-        <DataAnnotationsValidator />
-        <div class="form-group mb-2">
-            <label class="form-label">Type</label>
-            <InputSelect @bind-Value="Obj.TypeId" class="form-select">
-                @foreach (var item in TblCons.ASSTYPES)
-                {
-                    <option value="@item.Id">@item.AType_Name</option>
-                }
-            </InputSelect>
-            <ValidationMessage For="()=>Obj.TypeId" />
-        </div>
-
-        <div class="form-group mb-2">
-            <label class="form-label">Category</label>
-            <InputSelect @bind-Value="Obj.CategoryId" @bind-Value:after="@(() => isdisabledsubcat=false)" class="form-select">
-                @foreach (var item in TblCons.ASSCATEGORIES)
-                {
-                    <option value="@item.Id">@item.ACat_Name</option>
-                }
-            </InputSelect>
-            <ValidationMessage For="()=>Obj.CategoryId" />
-        </div>
-
-        <div class="form-group mb-2">
-            <label class="form-label">Sub Category</label>
-            <InputSelect @bind-Value="Obj.SubCategoryId" @bind-Value:after="@OnGenerateCode" class="form-select" disabled="@isdisabledsubcat">
-                <option value="0"></option>
-                @foreach (var item in TblCons.ASSSUBCATEGORIES.Where(e => e.CategoryId == Obj.CategoryId))
-                {
-                    <option value="@item.Id">@item.ASubCat_Name</option>
-                }
-            </InputSelect>
-            <ValidationMessage For="()=>Obj.SubCategoryId" />
-        </div>
-
-        <div class="form-group mb-2">
-            <label class="form-label">Sub Category 2</label>
-            <InputSelect @bind-Value="Obj.SubCategory2Id" class="form-select">
-                <option value="0">Others</option>
-                @foreach (var item in TblCons.ASSSUBCATEGORIES2.Where(e => e.CategoryId == Obj.CategoryId && e.SubCategoryId == Obj.SubCategoryId))
-                {
-                    <option value="@item.Id">@item.ASubCat2_Name</option>
-                }
-            </InputSelect>
-            <ValidationMessage For="()=>Obj.SubCategory2Id" />
-        </div>
-
-        @if (!string.IsNullOrEmpty(Obj.JMCode))
-        {
-            <div class="form-group mb-2">
-                <label class="form-label">Code</label>
-                <InputText @bind-Value="Obj.AssetCode" readonly class="form-control" style="font-weight:500;" />
-            </div>
-
-            <div class="form-group mb-2">
-                <label class="form-label">Name</label>
-                <InputText @bind-Value="Obj.Name" class="form-control" />
-                <ValidationMessage For="()=>Obj.Name" />
-            </div>
-            <div class="form-group mb-2">
-                <label class="form-label">Description</label>
-                <InputText @bind-Value="Obj.Description" class="form-control" />
-            </div>
-
-            <div class="row">
-                <div class="col-sm-12 col-md-6">
-                    <div class="form-group mb-2">
-                        <label class="form-label">Brand</label>
-                        <InputText @bind-Value="Obj.Brand" class="form-control" />
-                    </div>
-                </div>
-                <div class="col-sm-12 col-md-6">
-                    <div class="form-group mb-2">
-                        <label class="form-label">Model</label>
-                        <InputText @bind-Value="Obj.Model" class="form-control" />
-                    </div>
-                </div>
-            </div>
-
-            <div class="row">
-                <div class="col-sm-12 col-md-6">
-                    <div class="form-group mb-2">
-                        <label class="form-label">Serial</label>
-                        <InputText @bind-Value="Obj.Serial" class="form-control" />
-                    </div>
-                </div>
-                <div class="col-sm-12 col-md-6">
-                    <div class="form-group mb-2">
-                        <label class="form-label">Quantity</label>
-                        <InputNumber @bind-Value="Obj.Quantity" class="form-control" />
-                    </div>
-                </div>
-            </div>
-
-            <div class="row">
-                <div class="col-sm-12 col-md-6">
-                    <div class="form-group mb-2">
-                        <label class="form-label">Purchase Date</label>
-                        <InputDate @bind-Value="Obj.PurchaseDate" class="form-control" />
-                    </div>
-                </div>
-                <div class="col-sm-12 col-md-6">
-                    <div class="form-group mb-2">
-                        <label class="form-label">Purchase Amount</label>
-                        <InputText @bind-Value="Obj.PurchaseAmount" class="form-control" />
-                    </div>
-                </div>
-            </div>
-
-            <div class="form-group mb-2">
-                <label class="form-label">End of Useful Life (Months)</label>
-                <InputText @bind-Value="Obj.EUF" class="form-control" />
-            </div>
-
-            <div class="form-group mb-2">
-                <label class="form-label">Remarks</label>
-                <div style="display: flex;align-items: center;gap: 8px;">
-                    <InputText @bind-Value="@newRemark" class="form-control" style="font-weight:500;" />
-                    <div>
-                        <button id="chip-add" type="button" class="btn btn-add-icon-only" @onclick="@AddNewRemark"><FluentIcon Value="@(new Icons.Regular.Size16.Add())" /></button>
-                        <FluentTooltip Anchor="chip-add" Position="TooltipPosition.Bottom" Delay="0">Add</FluentTooltip>
-                    </div>
-                </div>
-
-                <FluentStack HorizontalGap="6" Style="margin-top: 6px;" Wrap="true">
-                    @foreach (var item in listOfRemarks)
-                    {
-                        <div class="btn-chip-skills">
-                            @item.Remark
-                            <i class="bi bi-x-circle-fill" @onclick="@(() => RemoveNewRemark(item.Remark))"></i>
-                        </div>
-                    }
-                </FluentStack>
-            </div>
-        }
-        <!-- Footer -->
-        <FluentDialogFooter>
-            <button @onclick="CancelAsync" type="button" class="btn btn-dialog-cancel">Cancel</button>
-            @if (isSaving)
-            {
-                <button disabled type="button" class="btn btn-dialog-save">
-                    <FluentProgressRing></FluentProgressRing>
-                    Save
-                </button>
-            }
-            else
-            {
-                <button type="submit" class="btn btn-dialog-save">Save</button>
-            }
-        </FluentDialogFooter>
-    </EditForm>
 </FluentDialogBody>
+
+<!-- Footer -->
+<FluentDialogFooter>
+    <button @onclick="CancelAsync" type="button" class="btn btn-dialog-cancel">Cancel</button>
+    @if (isSaving)
+    {
+        <button disabled type="button" class="btn btn-dialog-save">
+            <FluentProgressRing></FluentProgressRing>
+            Save
+        </button>
+    }
+    else
+    {
+        <button type="button" @onclick="SaveButton" class="btn btn-dialog-save">Save</button>
+    }
+</FluentDialogFooter>
 
 @code {
     [CascadingParameter] public FluentDialog Dialog { get; set; } = default!;
-
+    EditForm? _editForm;
 
     private AssetLicenseT Obj { get; set; } = new();
     public List<AssetLicenseRemarksT> listOfRemarks = new();
@@ -199,33 +200,34 @@
     private string newRemark = "";
     private async Task SaveButton()
     {
-        isSaving = true;
-        Obj.CreatedById = ClaimCons.Emp_Id;
-        await LicenseAssSvc.CreateObj(Obj);
-
-        foreach (var item in ImageList)
+        if (_editForm!.EditContext!.Validate())
         {
-            AssLicenseImageT _model = new()
-                {
-                    AssetCode = Obj.AssetCode,
-                    Img_Filename = item.Img_Filename,
-                    Img_Contenttype = item.Img_Contenttype,
-                    Img_URL = item.Img_URL,
-                    CategoryId = Obj.CategoryId,
-                    SubCategoryId = Obj.SubCategoryId,
-                    Img_Data = item.Img_Data,
-                    Img_Date = DateTime.Now,
-                    JM_Code = Obj.JMCode,
-                    Remarks = "First image uploaded.",
+            isSaving = true;
+            Obj.CreatedById = ClaimCons.Emp_Id;
+            await LicenseAssSvc.CreateObj(Obj);
 
-                };
-            await LicenseAssSvc.CreateAssetImage(_model);
+            foreach (var item in ImageList)
+            {
+                AssLicenseImageT _model = new()
+                    {
+                        AssetCode = Obj.AssetCode,
+                        Img_Filename = item.Img_Filename,
+                        Img_Contenttype = item.Img_Contenttype,
+                        Img_URL = item.Img_URL,
+                        CategoryId = Obj.CategoryId,
+                        SubCategoryId = Obj.SubCategoryId,
+                        Img_Data = item.Img_Data,
+                        Img_Date = DateTime.Now,
+                        JM_Code = Obj.JMCode,
+                        Remarks = "First image uploaded.",
+
+                    };
+                await LicenseAssSvc.CreateAssetImage(_model);
+            }
+            await SaveNewRemark(Obj.AssetCode);
+
+            await Dialog.CloseAsync(Obj);
         }
-
-        await SaveNewRemark(Obj.AssetCode);
-
-
-        await Dialog.CloseAsync(Obj);
     }
 
     private async Task OnGenerateCode()
@@ -237,6 +239,14 @@
         string rolesCode = lastCount.ToString().PadLeft(4, '0');
         Obj.JMCode = $"{catcode}-{subcode}-{rolesCode}";
         Obj.AssetCode = $"{catcode}-{subcode}-{rolesCode}";
+    }
+    private void OnChangeCat()
+    {
+        isdisabledsubcat = false;
+        Obj.SubCategoryId = 0;
+        Obj.SubCategory2Id = null;
+        Obj.JMCode = "";
+        Obj.AssetCode = "";
     }
 
     #region REMARKS

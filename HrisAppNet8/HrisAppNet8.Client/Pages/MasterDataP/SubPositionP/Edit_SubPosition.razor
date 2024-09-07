@@ -22,7 +22,7 @@
 
         <div class="form-group mb-2">
             <label class="form-label">Description</label>
-            <InputText @bind-Value="Content.Description" class="form-control" readonly />
+            <InputText @bind-Value="positionholder" class="form-control" readonly />
         </div>
 
         @if (Content.Status.Equals("Vacant"))
@@ -76,23 +76,39 @@
                 <label class="form-label">Section</label>
                 <InputText @bind-Value="sec" class="form-control" readonly />
             </div>
+
+            <div class="form-group mb-2">
+                <label class="form-label">Reporting To</label>
+                <InputSelect @bind-Value="Content.ReportingToId" class="form-select">
+                    <option style="color: #c4c4c4" value="">-- Select</option>
+                    @foreach (var item in TblCons.SUBPOSITIONS.Where(subPos =>
+                {
+                var correspondingPosition = TblCons.POSITIONS.FirstOrDefault(pos => pos.Id == subPos.PositionId);
+                return correspondingPosition != null && correspondingPosition.Supervisory == "Yes";
+                }).Where(x => x.DivisionId == Content.Position?.DivisionId && x.DepartmentId == Content.Position?.DepartmentId && (x.SectionId == Content.Position?.SectionId || TblCons.SECTIONS.Any(s => s.Id == x.SectionId && s.Name == "Shared"))))
+                    {
+                        <option value="@item.Id">@item.SubPosCode / @item.Position?.Name / @(item.Emp_VerifyId == "" ? " - " : $" {TblCons.EMPLOYEES.FirstOrDefault(e => e.Verify_Id == item.Emp_VerifyId)?.LastName}")</option>
+                    }
+                </InputSelect>
+            </div>
         }
-
-
-        <div class="form-group mb-2">
-            <label class="form-label">Reporting To</label>
-            <InputSelect @bind-Value="Content.ReportingTo" class="form-select">
-                <option style="color: #c4c4c4" value="">-- Select</option>
-                @foreach (var item in TblCons.SUBPOSITIONS.Where(subPos =>
+        else
+        {
+            <div class="form-group mb-2">
+                <label class="form-label">Reporting To</label>
+                <InputSelect @bind-Value="Content.ReportingToId" class="form-select">
+                    <option style="color: #c4c4c4" value="0">-- Select</option>
+                    @foreach (var item in TblCons.SUBPOSITIONS.Where(subPos =>
                 {
-                   var correspondingPosition = TblCons.POSITIONS.FirstOrDefault(pos => pos.PosCode == subPos.PosCode);
-                   return correspondingPosition != null && correspondingPosition.Supervisory == "Yes";
-                }).Where(x => x.DivisionId == Content.DivisionId))
-                {
-                    <option value="@item.SubPosCode">@item.SubPosCode / @item.Description</option>
-                }
-            </InputSelect>
-        </div>
+                var correspondingPosition = TblCons.POSITIONS.FirstOrDefault(pos => pos.Id == subPos.PositionId);
+                return correspondingPosition != null && correspondingPosition.Supervisory == "Yes";
+                }).Where(x => x.DivisionId == Content.Position?.DivisionId && (x.DepartmentId == Content.Position?.DepartmentId || TblCons.DEPARTMENTS.Any(s => s.Id == x.DepartmentId && s.Name == "Shared"))))
+                    {
+                        <option value="@item.Id">@item.SubPosCode / @item.Position?.Name / @(item.Emp_VerifyId == "" ? " - " : $" {TblCons.EMPLOYEES.FirstOrDefault(e => e.Verify_Id == item.Emp_VerifyId)?.LastName}")</option>
+                    }
+                </InputSelect>
+            </div>
+        }
     </FluentDialogBody>
 
     <!-- Footer -->
@@ -107,14 +123,16 @@
 
     [CascadingParameter] public FluentDialog Dialog { get; set; } = default!;
 
-    private string div = "", dep = "", sec = "";
+    private string div = "", dep = "", sec = "", positionholder = "";
     private async Task CancelAsync() => await Dialog.CancelAsync();
 
     protected override void OnParametersSet()
     {
-        div = TblCons.DIVISIONS.FirstOrDefault(x=>x.Id == Content.DivisionId)!.Name;
-        dep = TblCons.DEPARTMENTS.FirstOrDefault(x=>x.Id == Content.DepartmentId)!.Name;
-        sec = Content.SectionId != 0 ? TblCons.SECTIONS.FirstOrDefault(x => x.Id == Content.SectionId)!.Name : "";
+        div = TblCons.DIVISIONS.FirstOrDefault(x => x.Id == Content.Position?.DivisionId)!.Name;
+        dep = TblCons.DEPARTMENTS.FirstOrDefault(x => x.Id == Content.Position?.DepartmentId)!.Name;
+        sec = Content.SectionId != 0 ? TblCons.SECTIONS.FirstOrDefault(x => x.Id == Content.Position?.SectionId)!.Name : "";
+
+        positionholder = Content.Position!.Name;
     }
 
     private async Task SaveButton()

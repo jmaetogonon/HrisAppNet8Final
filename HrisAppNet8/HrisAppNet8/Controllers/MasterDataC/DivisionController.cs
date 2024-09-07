@@ -35,6 +35,13 @@ namespace HrisAppNet8.Controllers.MasterDataC
             var obj = await irepo.GetAllObj();
             return Ok(obj);
         }
+        
+        [HttpGet("GetAllDivisionName")]
+        public async Task<ActionResult<List<string>>> GetAllDivisionName()
+        {
+            var obj = await irepo.GetAllDivisionName();
+            return Ok(obj);
+        }
 
         [HttpGet("Single-Obj")]
         public async Task<ActionResult<DivisionT>> GetSingleObj([FromQuery] int id)

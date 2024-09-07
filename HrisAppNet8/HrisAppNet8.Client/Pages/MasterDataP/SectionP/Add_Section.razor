@@ -18,8 +18,8 @@
     <FluentDialogBody>
         <div class="form-group mb-3">
             <label class="form-label">Division</label>
-            <InputSelect @bind-Value="Obj.DivisionId" class="form-select">
-                <option style="color: #c4c4c4" value="">-- Select</option>
+            <InputSelect @bind-Value="Obj.DivisionId" @bind-Value:after="()=> Obj.DepartmentId=0" class="form-select">
+                <option style="color: #c4c4c4" value="0"></option>
                 @foreach (var item in TblCons.DIVISIONS)
                 {
                     <option value="@item.Id">@item.Name</option>
@@ -31,9 +31,9 @@
         @if (Obj.DivisionId != 0)
         {
             <div class="form-group mb-3">
-                <label class="form-label">Division</label>
+                <label class="form-label">Department</label>
                 <InputSelect @bind-Value="Obj.DepartmentId" class="form-select">
-                    <option style="color: #c4c4c4" value="">-- Select</option>
+                    <option style="color: #c4c4c4" value="0"></option>
                     @foreach (var item in TblCons.DEPARTMENTS.Where(x => x.DivisionId == Obj.DivisionId))
                     {
                         <option value="@item.Id">@item.Name</option>
@@ -69,8 +69,24 @@
 
     private async Task SaveButton()
     {
+        if (Obj.Name == "Shared")
+        {
+            var isExist = await SectionSvc.IsSharedExist(Obj.DivisionId,Obj.DepartmentId);
+            if (isExist == 0)
+            {
+                await SectionSvc.CreateObj(Obj);
+                await Dialog.CloseAsync(Obj);
+            }
+            else
+            {
+                ToastSvc.ShowError("Shared already exists.");
+            }
+        }
+        else
+        {
             await SectionSvc.CreateObj(Obj);
             await Dialog.CloseAsync(Obj);
+        }
         
     }
 }

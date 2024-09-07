@@ -14,6 +14,7 @@ namespace ShareLibrary.Interfaces.IAssetMonitoring
         Task<AssetMasterT> DeleteObj(int id);
 
         Task<List<AssetMasterT>> GetAllObj();
+        Task<List<AssetMasterT>> GetAssetsByEmployee(int empid);
 
         Task<AssetMasterT> GetSingleObj(int id);
 
@@ -117,5 +118,10 @@ namespace ShareLibrary.Interfaces.IAssetMonitoring
         Task DeleteMainLicense(int mainid, int objid);
 
         #endregion MyLICENSES
+
+        #region REPORT
+        Task<string> GenerateReport(int id);
+
+        #endregion
     }
 }

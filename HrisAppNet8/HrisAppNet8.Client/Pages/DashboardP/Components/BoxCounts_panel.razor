@@ -1,0 +1,45 @@
+﻿<style>
+    .box-counts-panel {
+        border-radius: 20px;
+        border: none;
+        box-shadow: -5px -5px 10px #fff,5px 5px 10px #cacdcf;
+        padding: 24px 16px 16px 24px;
+    }
+    .btn-icon{
+        border: none;
+        border-radius: 40px;
+        cursor: pointer;
+        padding: 8px;
+        transition: all .5s ease;
+    }
+
+        .btn-icon svg {
+            width: 40px !important;
+    }
+
+        .btn-icon:hover {
+            background-color: #dadddf;
+            transform: scale(1.1);
+        }
+</style>
+
+
+<div class="box-counts-panel">
+    <div style="font-size: 16px;margin-bottom: 8px;">@Title</div>
+    <div class="d-flex align-items-center">
+        <div class="flex-grow-1" style="font-size: 40px;font-weight: 600;">@Count</div>
+        <div>
+            <div class="btn-icon" @onclick="@(() => NavManager.NavigateTo(Link))">
+                <FluentIcon Value="@Icon" Style="@IconColor" />
+            </div>
+        </div>
+    </div>
+</div>
+
+@code {
+    [Parameter] public string Title { get; set; } = "";
+    [Parameter] public string Count { get; set; } = "";
+    [Parameter] public string IconColor { get; set; } = "";
+    [Parameter] public string Link { get; set; } = "";
+    [Parameter] public Icon Icon { get; set; } = new Icons.Regular.Size24.PersonAvailable();
+}

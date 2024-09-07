@@ -147,13 +147,12 @@ namespace HrisAppNet8.Client.Pages.EmployeeP.EmployeesP
                 DivisionId = _workInfoDTO.DivisionId,
                 DepartmentId = _workInfoDTO.DepartmentId,
                 SectionId = _workInfoDTO.SectionId,
-                PositionId = _workInfoDTO.PositionId,
+                SubPositionId = _workInfoDTO.PositionId,
                 StatusId = 1,
             };
             var FINALVERIFYID = await EmpSvc.CreateObj(_finalEmp); // SAVE EMPLOYEE
 
             var ADDEDEMPLOYEE = await EmpSvc.GetSingleObjByVerify(FINALVERIFYID);
-
 
             var _finalAddress = new Emp_AddressT()
             {
@@ -215,15 +214,13 @@ namespace HrisAppNet8.Client.Pages.EmployeeP.EmployeesP
                 NewDivisionId = _finalEmp.DivisionId,
                 NewDepartmentId = _finalEmp.DepartmentId,
                 NewSectionId = _finalEmp.SectionId,
-                NewPositionId = _finalEmp.PositionId,
+                NewPositionId = _finalEmp.SubPositionId,
                 EmploymentStatusId = _finalEmp.EmploymentStatusId,
-                newPositionCode = TblCons.SUBPOSITIONS.FirstOrDefault(e => e.Id == _finalEmp.PositionId)!.PosCode
             };
             await EmpSvc.CreatePosHistory(_finalEmpPositionHistory);
 
-
             //UPDATE SUBPOSITION -----
-            var subPosniEmp = await PositionSvc.GetSingleSubPos(ADDEDEMPLOYEE.PositionId);
+            var subPosniEmp = await PositionSvc.GetSingleSubPos(ADDEDEMPLOYEE.SubPositionId);
             subPosniEmp.Emp_VerifyId = FINALVERIFYID;
             subPosniEmp.Status = "Active";
             subPosniEmp.ActiveDate = ADDEDEMPLOYEE.DateHired;
@@ -235,7 +232,7 @@ namespace HrisAppNet8.Client.Pages.EmployeeP.EmployeesP
                 DateStarted = DateTime.Now,
                 EmployeeId = ADDEDEMPLOYEE.Id,
                 EffectivityDate = _workInfoDTO.RateEffectivityDate,
-                PositionId = _finalEmp.PositionId,
+                PositionId = _finalEmp.SubPositionId,
             };
             await EmpSvc.CreateRateHistory(_finalRateHistory); // SAVE RATE HISTORY
 
@@ -299,10 +296,10 @@ namespace HrisAppNet8.Client.Pages.EmployeeP.EmployeesP
                 SL = 0,
                 VL = 0,
                 OL = 0,
-            }; 
+            };
             await EmpSvc.CreateLeaveCredit(_finalLeaveCreds); //SAVE LEAVE CREDIT
 
-            await  UserSvc.CreateAuditlog(ClaimCons.Emp_Id, "CREATE", "Model");
+            await UserSvc.CreateAuditlog(ClaimCons.Emp_Id, "CREATE", "Model");
 
             NavManager.NavigateTo("/employees");
             ToastSvc.ShowSuccess("Added Successfully.");
@@ -629,7 +626,7 @@ namespace HrisAppNet8.Client.Pages.EmployeeP.EmployeesP
                     var validothers = listOfOthers.Where(other => !string.IsNullOrEmpty(other.OthersSchoolType) || !string.IsNullOrEmpty(other.OthersSchoolName)
                    || !string.IsNullOrEmpty(other.OthersSchoolLoc) || !string.IsNullOrEmpty(other.OthersAward)
                    || !string.IsNullOrEmpty(other.OthersSchoolYear) || !string.IsNullOrEmpty(other.OthersCourse)).ToList();
-                    
+
                     if (validothers.Count == 0)
                         return;
 

@@ -39,8 +39,6 @@
 
     private async Task SaveButton()
     {
-        Obj.Id = await DivisionSvc.GetNextInsertId();
-        Obj.MyId = await DivisionSvc.GetNextInsertId();
         await DivisionSvc.CreateObj(Obj);
         await Dialog.CloseAsync(Obj);
     }

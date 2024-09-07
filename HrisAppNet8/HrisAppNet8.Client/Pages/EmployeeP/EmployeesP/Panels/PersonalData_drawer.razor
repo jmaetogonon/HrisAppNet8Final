@@ -1,0 +1,184 @@
+﻿@implements IDialogContentComponent<Emp_PersonalDetailsDTO>
+
+<EditForm Model="@Content" FormName="update_form" OnValidSubmit="SaveButton">
+    <DataAnnotationsValidator />
+    <FluentDialogBody Style="overflow-x: hidden;padding: 0px 4px;">
+        <div class="span-title" style="color: #0d47a1;font-weight: 600;font-size: 15px;margin-bottom: 4px;">Personal Data</div>
+
+        <div class="row">
+            <div class="col-sm-12 col-md-6">
+                <div class="form-group mb-2">
+                    <label class="form-label">First Name</label>
+                    <InputText @bind-Value="Content.FirstName" class="form-control" />
+                    <ValidationMessage For="()=>Content.FirstName" />
+                </div>
+            </div>
+            <div class="col-sm-12 col-md-6">
+                <div class="form-group mb-2">
+                    <label class="form-label">Middle Name</label>
+                    <InputText @bind-Value="Content.MiddleName" class="form-control" />
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-sm-12 col-md-6">
+                <div class="form-group mb-2">
+                    <label class="form-label">Last Name</label>
+                    <InputText @bind-Value="Content.LastName" class="form-control" />
+                    <ValidationMessage For="()=>Content.LastName" />
+                </div>
+            </div>
+            <div class="col-sm-12 col-md-6">
+                <div class="form-group mb-2">
+                    <label class="form-label">Suffix</label>
+                    <InputText @bind-Value="Content.Extension" class="form-control" />
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-sm-12 col-md-6">
+                <div class="form-group mb-2">
+                    <label class="form-label">Birthdate (mm/dd/yyyy)</label>
+                    <InputDate @bind-Value="Content.Birthdate" class="form-control" />
+                    <ValidationMessage For="()=>Content.Birthdate" />
+                </div>
+            </div>
+            <div class="col-sm-12 col-md-6">
+                <div class="form-group mb-2">
+                    <label class="form-label">Gender</label>
+                    <InputSelect @bind-Value="Content.GenderId" class="form-select">
+                        @foreach (var item in TblCons.GENDERS)
+                        {
+                            <option value="@item.Id">@item.Name</option>
+                        }
+                    </InputSelect>
+                    <ValidationMessage For="()=>Content.GenderId" />
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-sm-12 col-md-6">
+                <div class="form-group mb-2">
+                    <label class="form-label">Civil Status</label>
+                    <InputSelect @bind-Value="Content.CivilStatusId" class="form-select">
+                        @foreach (var item in TblCons.CIVILSTATUS)
+                        {
+                            <option value="@item.Id">@item.Name</option>
+                        }
+                    </InputSelect>
+                    <ValidationMessage For="()=>Content.CivilStatusId" />
+                </div>
+            </div>
+            <div class="col-sm-12 col-md-6">
+                <div class="form-group mb-2">
+                    <label class="form-label">Nationality</label>
+                    <InputText @bind-Value="Content.Nationality" class="form-control" />
+                    <ValidationMessage For="()=>Content.Nationality" />
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-sm-12 col-md-6">
+                <div class="form-group mb-2">
+                    <label class="form-label">Mobile No.</label>
+                    <div class="input-group">
+                        <span class="input-group-text" id="basic-addon1">+63</span>
+                        <InputText @bind-Value="Content.MobileNumber" class="form-control" maxlength="10" />
+                    </div>
+                    <ValidationMessage For="()=>Content.MobileNumber" />
+                </div>
+            </div>
+            <div class="col-sm-12 col-md-6">
+                <div class="form-group mb-2">
+                    <label class="form-label">Email (Personal)</label>
+                    <InputText @bind-Value="Content.Email" class="form-control" />
+                    <ValidationMessage For="()=>Content.Email" />
+                </div>
+            </div>
+        </div>
+        <div class="form-group mb-2">
+            <label class="form-label">Religion</label>
+            <InputText @bind-Value="Content.Religion" class="form-control" />
+            <ValidationMessage For="()=>Content.Religion" />
+        </div>
+        <div class="row">
+            <div class="col-sm-12 col-md-6">
+                <div class="form-group mb-2">
+                    <label class="form-label">Weight(kg)</label>
+                    <InputNumber @bind-Value="Content.Weight" class="form-control" />
+                    <ValidationMessage For="()=>Content.Weight" />
+                </div>
+            </div>
+            <div class="col-sm-12 col-md-6">
+                <div class="form-group mb-2">
+                    <label class="form-label">Height(cm)</label>
+                    <InputNumber @bind-Value="Content.Height" class="form-control" />
+                    <ValidationMessage For="()=>Content.Height" />
+                </div>
+            </div>
+        </div> <div class="row">
+            <div class="col-sm-12 col-md-6">
+                <div class="form-group mb-3">
+                    <label class="form-label">PHIC No.</label>
+                    <InputText @bind-Value="Content.PhilHealthNum" class="form-control" />
+                    <ValidationMessage For="()=>Content.PhilHealthNum" />
+                </div>
+            </div>
+            <div class="col-sm-12 col-md-6">
+                <div class="form-group mb-3">
+                    <label class="form-label">HDMF No.</label>
+                    <InputText @bind-Value="Content.HDMFNum" class="form-control" />
+                    <ValidationMessage For="()=>Content.HDMFNum" />
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-sm-12 col-md-6">
+                <div class="form-group mb-3">
+                    <label class="form-label">SSS No.</label>
+                    <InputText @bind-Value="Content.SSSNum" class="form-control" />
+                    <ValidationMessage For="()=>Content.SSSNum" />
+                </div>
+            </div>
+            <div class="col-sm-12 col-md-6">
+                <div class="form-group mb-3">
+                    <label class="form-label">TIN No.</label>
+                    <InputText @bind-Value="Content.TINNum" class="form-control" />
+                    <ValidationMessage For="()=>Content.TINNum" />
+                </div>
+            </div>
+        </div>
+    </FluentDialogBody>
+
+    <FluentDialogFooter>
+        <div class="d-flex justify-content-center flex-grow-1">
+            @if (isSaving)
+            {
+                <button type="button" disabled class="btn btn-panel-save" style="display: flex;align-items: center;justify-content: center;gap: 6px;">
+                    <FluentProgressRing Width="16px"></FluentProgressRing> Saving
+                </button>
+            }
+            else
+            {
+                <button type="submit" class="btn btn-panel-save">Save</button>
+            }
+        </div>
+    </FluentDialogFooter>
+</EditForm>
+
+
+@code {
+
+    [Parameter] public Emp_PersonalDetailsDTO Content { get; set; } = default!;
+    [CascadingParameter] public FluentDialog Dialog { get; set; } = default!;
+
+    private bool isSaving;
+    private async Task SaveButton()
+    {
+        isSaving = true;
+        await EmpSvc.UpdatePersonalDetails(Content);
+
+        await Dialog.CloseAsync(Content);
+        isSaving = false;
+    }
+}

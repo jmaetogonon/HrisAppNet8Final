@@ -58,17 +58,6 @@
     string? searchValue = string.Empty;
     protected override async Task OnInitializedAsync()
     {
-        #region CURRENT USER
-        if (TblCons.EMPLOYEES.Count == 0)
-        {
-            ToastSvc.ShowError("test");
-            TblCons.EMPLOYEES = await EmpSvc.GetAllObj();
-            TblCons.CURRENTUSER = TblCons.EMPLOYEES.FirstOrDefault(x => x.Id == ClaimCons.Emp_Id);
-            var imgbyte = await EmpSvc.GetImageByte(TblCons.CURRENTUSER!.Verify_Id, TblCons.CURRENTUSER.GenderId);
-            TblCons.CURRENTUSERPICTURE = $"data:image/*;base64,{Convert.ToBase64String(imgbyte)}";
-            await InvokeAsync(StateHasChanged);
-        }
-        #endregion
         TblCons.AREAS = await AreaSvc.GetAllObj();
         FilteredList = TblCons.AREAS.AsQueryable();
     }
@@ -91,8 +80,6 @@
         DialogResult? result = await dialog.Result;
         if (result.Cancelled)
         {
-            TblCons.AREAS = await AreaSvc.GetAllObj();
-            FilteredList = TblCons.AREAS.AsQueryable();
             return;
         }
         if (result.Data is not null)

@@ -35,6 +35,13 @@ namespace HrisAppNet8.Controllers.AnnouncementC
             var obj = await irepo.GetAllObj();
             return Ok(obj);
         }
+        
+        [HttpGet("GetActiveObj")]
+        public async Task<ActionResult<List<AnnouncementT>>> GetActiveObj()
+        {
+            var obj = await irepo.GetActiveObj();
+            return Ok(obj);
+        }
 
         [HttpGet("Single-Obj")]
         public async Task<ActionResult<AnnouncementT>> GetSingleObj([FromQuery] int id)

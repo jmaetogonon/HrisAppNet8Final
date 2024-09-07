@@ -7,6 +7,10 @@ namespace ShareLibrary.Models.EmployeeM.DTOs
 {
     public class Emp_WorkDetailsDTO
     {
+        public int Id { get; set; }
+
+        public string Verify_Id { get; set; } = string.Empty;
+
         [Required(ErrorMessage = "Please fill out this field.")]
         public string EmployeeNo { get; set; } = string.Empty;
 
@@ -43,6 +47,7 @@ namespace ShareLibrary.Models.EmployeeM.DTOs
         public StatusT? Status { get; set; }
 
         public int StatusId { get; set; } = 1;//FK
+        public DateTime? DateInactiveStatus { get; set; }
 
         //prob
         public DateTime? ProbationStartDate { get; set; }

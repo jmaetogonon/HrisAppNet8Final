@@ -40,10 +40,8 @@
     [CascadingParameter] public FluentDialog Dialog { get; set; } = default!;
 
 
-    private async Task CancelAsync()
-    {
-        await Dialog.CancelAsync();
-    }
+    private async Task CancelAsync()=>await Dialog.CancelAsync();
+    
 
     private async Task SaveButton()
     {

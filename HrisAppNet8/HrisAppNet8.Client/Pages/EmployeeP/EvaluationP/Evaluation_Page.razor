@@ -1,0 +1,150 @@
+﻿@page "/evaluations"
+
+@rendermode InteractiveAuto
+@attribute [Authorize(Roles = "CadAdmin, SysAdmin, GenAdmin, HR")]
+
+<PageTitle>Evaluations</PageTitle>
+
+<FluentStack Orientation="Orientation.Vertical" VerticalGap="16">
+    <div style="width: 100%;">
+        <FluentGrid Justify="JustifyContent.SpaceBetween">
+            <FluentGridItem>
+                <FluentLabel Typo="Typography.H3"> Evaluations </FluentLabel>
+            </FluentGridItem>
+            <FluentGridItem>
+                <span style="font-size: x-large;">@DateTime.Now.ToString("dddd, dd MMMM yyyy")</span>
+            </FluentGridItem>
+        </FluentGrid>
+    </div>
+    <div class="main-page-box" style="width: 100%;">
+        <FluentStack Orientation="Orientation.Vertical" VerticalGap="10">
+            <div>
+                <div class="dropdown table-filters">
+                    <button class="btn dropdown-toggle cmbFilters" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                        @cmbDivisionText
+                    </button>
+                    <ul class="dropdown-menu">
+                        <li><button class="dropdown-item" type="button" @onclick="@(() => SearchDivisions(0))">All Divisions</button></li>
+                        @foreach (var item in TblCons.DIVISIONS)
+                        {
+                            <li><button class="dropdown-item" type="button" @onclick="@(() => SearchDivisions(item.Id))">@item.Name</button></li>
+                        }
+                    </ul>
+                </div>
+            </div>
+            <div style="width: 100%;border-radius: 12px;">
+                <FluentDataGrid Items="@FilteredList" ShowHover="true" GenerateHeader="GenerateHeaderOption.Sticky">
+                    <ChildContent>
+                        <TemplateColumn Title="Full Name" Width="1.5fr">
+                           <AvatarNamePositionByVerify VERIFYID="@context.Verify_Id" />
+                        </TemplateColumn>
+                        <PropertyColumn Property="@(p => p.DateHired.ToString("MM/dd/yyyy"))" Title="Date Hired" Sortable="true" Style="color: #757A90;" />
+
+                        <TemplateColumn Title="1st Month" Align="@Align.Center">
+                            <div class="@(context.Eval1Status != "Done" ? "chipPending" : "chipDone")">
+                                <div>
+                                    <i class="bi @(context.Eval1Status != "Done" ? "bi-clock-fill" : "bi-check-circle-fill")"></i>
+                                </div>
+                                <div> @context.Eval1Status</div>
+                            </div>
+                        </TemplateColumn>
+                        
+                        <TemplateColumn Title="2nd Month" Align="@Align.Center">
+                            <div class="@(context.Eval2Status != "Done" ? "chipPending" : "chipDone")">
+                                <div>
+                                    <i class="bi @(context.Eval2Status != "Done" ? "bi-clock-fill" : "bi-check-circle-fill")"></i>
+                                </div>
+                                <div> @context.Eval2Status</div>
+                            </div>
+                        </TemplateColumn>
+                        
+                        <TemplateColumn Title="3rd Month" Align="@Align.Center">
+                            <div class="@(context.Eval3Status != "Done" ? "chipPending" : "chipDone")">
+                                <div>
+                                    <i class="bi @(context.Eval3Status != "Done" ? "bi-clock-fill" : "bi-check-circle-fill")"></i>
+                                </div>
+                                <div> @context.Eval3Status</div>
+                            </div>
+                        </TemplateColumn>
+                        
+                        <TemplateColumn Title="5th Month" Align="@Align.Center">
+                            <div class="@(context.Eval5Status != "Done" ? "chipPending" : "chipDone")">
+                                <div>
+                                    <i class="bi @(context.Eval5Status != "Done" ? "bi-clock-fill" : "bi-check-circle-fill")"></i>
+                                </div>
+                                <div> @context.Eval5Status</div>
+                            </div>
+                        </TemplateColumn>
+
+                        <TemplateColumn Title="Actions" Align="@Align.End">
+                            <button type="button" id="@($"update{context.Id}")" class="btn btn-grid-update" @onclick="@(() => UpdateTable(context))"><FluentIcon Value="@(new Icons.Filled.Size20.CheckmarkNote())" /></button>
+                            <FluentTooltip Anchor="@($"update{context.Id}")" Delay="0" Position="TooltipPosition.Bottom">Update(Done)</FluentTooltip>
+                        </TemplateColumn>
+
+
+                    </ChildContent>
+                    <EmptyContent>
+                        <FluentStack Orientation="Orientation.Vertical" HorizontalAlignment="HorizontalAlignment.Center">
+                            <img src="./images/displays/nodata.png" alt="no data image" style="width: 220px;" />
+                            <div> No Data Found.</div>
+                        </FluentStack>
+                    </EmptyContent>
+                </FluentDataGrid>
+            </div>
+        </FluentStack>
+    </div>
+</FluentStack>
+
+@code {
+    IQueryable<Emp_EvaluationT>? FilteredList;
+
+    private string cmbDivisionText { get; set; } = "All Divisions";
+
+    protected override async Task OnInitializedAsync()
+    {
+        TblCons.FOREVALUATIONS = await EmpSvc.GetAllForEval();
+        TblCons.EMPLOYEES = await EmpSvc.GetAllObj();
+        TblCons.DIVISIONS = await DivisionSvc.GetAllObj();
+        FilteredList = TblCons.FOREVALUATIONS.AsQueryable();
+    }
+
+    private async Task UpdateTable(Emp_EvaluationT obj)
+    {
+        var generateEval = await EmpSvc.GenerateStatus(obj.Verify_Id, obj.DateHired, "Done");
+        await EmpSvc.UpdateForEval(generateEval);
+
+        TblCons.FOREVALUATIONS = await EmpSvc.GetAllForEval();
+        FilteredList = TblCons.FOREVALUATIONS.AsQueryable();
+        ToastSvc.ShowSuccess("Updated Successfully");
+    }
+
+    private void SearchDivisions(int id)
+    {
+        if (id == 0)
+        {
+            cmbDivisionText = "All Divisions";
+            FilteredList = TblCons.FOREVALUATIONS.AsQueryable();
+        }
+        else
+        {
+            cmbDivisionText = TblCons.DIVISIONS.Where(_ => _.Id == id).FirstOrDefault()!.Name;
+
+            var employees = TblCons.EMPLOYEES.Where(x => x.DivisionId == id).ToList();
+
+            List<Emp_EvaluationT> dummy = new();
+            foreach (var item in employees)
+            {
+                foreach (var val in TblCons.FOREVALUATIONS)
+                {
+                    if (val.Verify_Id == item.Verify_Id)
+                    {
+                        dummy.Add(val);
+                    }
+                }
+            }
+
+
+            FilteredList = dummy.AsQueryable();
+        }
+    }
+}

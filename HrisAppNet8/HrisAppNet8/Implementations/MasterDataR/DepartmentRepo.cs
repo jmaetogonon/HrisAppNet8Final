@@ -20,7 +20,8 @@
             return obj;
         }
 
-        public async Task<List<DepartmentT>> GetAllObj() => await context.DepartmentT.Include(x=>x.Division).ToListAsync();
+        public async Task<List<DepartmentT>> GetAllObj() => await context.DepartmentT.Include(x => x.Division).ToListAsync();
+
 
         public async Task<DepartmentT> GetSingleObj(int id)
         {
@@ -42,11 +43,18 @@
             var returnobj = await context.DepartmentT.FirstOrDefaultAsync(x => x.Id == model.Id);
             return returnobj!;
         }
+
         public async Task<int> GetNextInsertId()
         {
             var obj = await context.DepartmentT.ToListAsync();
 
             return (obj.Count + 1);
+        }
+        public async Task<int> IsSharedExist(int divid)
+        {
+            var obj = await context.DepartmentT.Where(e => e.DivisionId == divid && e.Name == "Shared").ToListAsync();
+
+            return (obj.Count);
         }
     }
 }

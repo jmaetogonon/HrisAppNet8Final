@@ -1,0 +1,61 @@
+﻿@implements IDialogContentComponent<EmployeeT>
+
+<EditForm Model="@Content" FormName="update_form" OnValidSubmit="SaveButton">
+    <DataAnnotationsValidator />
+    <FluentDialogBody Style="padding: 0px 4px;">
+        <div class="span-title" style="color: #0d47a1;font-weight: 600;font-size: 15px;margin-bottom: 4px;">Professional Background</div>
+
+        <div class="form-group mb-3">
+            <label class="form-label">Date From(mm/dd/yyyy)</label>
+            <InputDate @bind-Value="Obj.DateFrom" class="form-control" />
+        </div>
+        <div class="form-group mb-3">
+            <label class="form-label">Date To(mm/dd/yyyy)</label>
+            <InputDate @bind-Value="Obj.DateTo" class="form-control" />
+        </div>
+        <div class="form-group mb-3">
+            <label class="form-label">Company Name</label>
+            <InputText @bind-Value="Obj.CompanyName" class="form-control" />
+        </div>
+        <div class="form-group mb-3">
+            <label class="form-label">Position</label>
+            <InputText @bind-Value="Obj.Position" class="form-control" />
+        </div>
+        <div class="form-group mb-3">
+            <label class="form-label">Basic Salary</label>
+            <InputText @bind-Value="Obj.BasicSalary" class="form-control" />
+        </div>
+        <div class="form-group mb-3">
+            <label class="form-label">Reason for Leaving</label>
+            <InputText @bind-Value="Obj.RSLeaving" class="form-control" />
+        </div>
+    </FluentDialogBody>
+
+    <FluentDialogFooter>
+        <div class="d-flex justify-content-center flex-grow-1">
+            <button type="submit" class="btn btn-panel-save">Save</button>
+        </div>
+    </FluentDialogFooter>
+</EditForm>
+
+@code {
+
+    [CascadingParameter] public FluentDialog Dialog { get; set; } = default!;
+    [Parameter] public EmployeeT Content { get; set; } = default!;
+
+    private Emp_ProfBackgroundT Obj = new();
+
+    private async Task SaveButton()
+    {
+        if (Obj.CompanyName == "")
+        {
+            ToastSvc.ShowError("Please fill in company name.");
+        }
+        else
+        {
+            Obj.Verify_Id = Content.Verify_Id;
+            await EducEmpSvc.CreateProfBg(Obj);
+            await Dialog.CloseAsync(Content);
+        }
+    }
+}

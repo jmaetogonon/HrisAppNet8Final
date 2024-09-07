@@ -1,20 +1,26 @@
-﻿@page "/main-asset/details/{id:int}"
+﻿@using QRCoder
+@page "/main-asset/details/{id:int}"
+@rendermode InteractiveAuto
 @attribute [Authorize(Roles = "CadAdmin, SysAdmin, GenAdmin, Technical, CshrAdmin")]
 <PageTitle>Asset Details</PageTitle>
-
-@using QRCoder
-@rendermode InteractiveAuto
-
 
 <div>
     <div class="row">
         @* LEFT PANEL *@
         <div class="col-sm-12 col-md-3">
             <div class="d-flex flex-column left-panel gap-3">
-                <div class="d-flex align-items-center">
-                    <i class="bi bi-chevron-left btn-back-tomainpage" id="btnbckfortooltip" @onclick="@(() => NavManager.NavigateTo("/main-asset"))"></i>
-                    <FluentTooltip Anchor="btnbckfortooltip" Delay="0" Position="TooltipPosition.Bottom">Back</FluentTooltip>
-                    <span class="spantitle">Main Asset</span>
+                <div class="d-flex align-items-center" style="margin-bottom: 4px;">
+                    <div class="d-flex align-items-center flex-grow-1">
+                        <i class="bi bi-chevron-left btn-back-tomainpage" id="btnbckfortooltip" @onclick="@(() => NavManager.NavigateTo("/main-asset"))"></i>
+                        <FluentTooltip Anchor="btnbckfortooltip" Delay="0" Position="TooltipPosition.Bottom">Back</FluentTooltip>
+                        <span class="spantitle">Main Asset</span>
+                    </div>
+                    <div>
+                        <FluentIcon Id="prevbtnobj" Class="btn-next-obj" Value="@(new Icons.Regular.Size24.ArrowCircleLeft())" @onclick="PREVIOUSOBJ" />
+                        <FluentTooltip Anchor="prevbtnobj" Delay="0" Position="TooltipPosition.Bottom">Previous</FluentTooltip>
+                        <FluentIcon Id="nextbtnobj" Class="btn-next-obj" Value="@(new Icons.Regular.Size24.ArrowCircleRight())" @onclick="NEXTOBJ" />
+                        <FluentTooltip Anchor="nextbtnobj" Delay="0" Position="TooltipPosition.Bottom">Next</FluentTooltip>
+                    </div>
                 </div>
                 <div class="d-flex justify-content-center">
                     <div class="view-img-div">
@@ -385,23 +391,22 @@
                             {
                                 <div style="max-height: 305px; overflow-y: auto;overflow-x: hidden;">
                                     <div class="d-flex flex-column">
-
                                         @{
                                             int idcounter = 1;
-                                            string id = "assccmain" + idcounter;
+                                            string id = "asslicmain" + idcounter;
                                         }
                                         @foreach (var item in AssetAccessories)
                                         {
                                             idcounter = idcounter + 1;
-                                            id = "assccmain" + idcounter;
+                                            id = "asslicmain" + idcounter;
 
                                             <div class="row acc-details-asset">
-                                                <div class="col-sm-12 col-md-3">
-                                                    <AssetSquareImage assetcode="@item.AssetAccessory?.AssetCode" /> <span style="font-weight: 600;margin-left: 6px;">@item.AssetAccessory?.AssetCode</span>
+                                                <div class="col-sm-12 col-md-3" @onclick="() => OpenAccessDetailsDialog(item.AssetAccessory!)">
+                                                    <AssetSquareImage assetcode="@item.AssetAccessory?.AssetCode" assettype="access" /> <span style="font-weight: 600;margin-left: 6px;">@item.AssetAccessory?.AssetCode</span>
                                                 </div>
-                                                <div class="col-sm-12 col-md-3" style="color: #6A707D;">@item.AssetAccessory?.Model</div>
-                                                <div class="col-sm-12 col-md-3" style="color: #6A707D;">@item.AssetAccessory?.Brand</div>
-                                                <div class="col-sm-12 col-md-2" style="color: #6A707D;">@item.DateAdded?.ToString("MMM dd yyyy")</div>
+                                                <div class="col-sm-12 col-md-3" @onclick="() => OpenAccessDetailsDialog(item.AssetAccessory!)" style="color: #6A707D;">@item.AssetAccessory?.Model</div>
+                                                <div class="col-sm-12 col-md-3" @onclick="() => OpenAccessDetailsDialog(item.AssetAccessory!)" style="color: #6A707D;">@item.AssetAccessory?.Brand</div>
+                                                <div class="col-sm-12 col-md-2" @onclick="() => OpenAccessDetailsDialog(item.AssetAccessory!)" style="color: #6A707D;">@item.DateAdded?.ToString("MMM dd yyyy")</div>
                                                 <div class="col-sm-12 col-md-1">
                                                     <button type="button" id="@id" class="btn btn-remove-asset" @onclick="@(()=>RemoveAccesorry(item.AssetAccessoryId))"><FluentIcon Value="@(new Icons.Filled.Size20.Subtract())" /></button>
                                                     <FluentTooltip Anchor="@id" Delay="0" Position="TooltipPosition.Bottom">Remove</FluentTooltip>
@@ -413,6 +418,51 @@
                             }
                         </div>
                         <div class="my-tab-content" style="margin-top: 24px;">
+                            <div class="d-flex justify-content-between align-items-center" style="margin: 8px 0px 12px 0px;">
+                                <span class="spantitle">Asset Licenses</span>
+                                <AuthorizeView Roles="CadAdmin, SysAdmin, GenAdmin,Technical, CshrAdmin">
+                                    <Authorized>
+                                        <button class="btn-update-expanding" @onclick="OpenAddLicenseDialog">
+                                            <div class="sign"><FluentIcon Value="@(new Icons.Filled.Size20.Add())" /></div>
+                                            <div class="text">Add</div>
+                                        </button>
+                                    </Authorized>
+                                </AuthorizeView>
+                            </div>
+                            @if (AssetLicenses.Count == 0)
+                            {
+                                <span style="font-style: italic;">No licenses.</span>
+                            }
+                            else
+                            {
+                                <div style="max-height: 305px; overflow-y: auto;overflow-x: hidden;">
+                                    <div class="d-flex flex-column">
+
+                                        @{
+                                            int idcounter = 1;
+                                            string id = "assccmain" + idcounter;
+                                        }
+                                        @foreach (var item in AssetLicenses)
+                                        {
+                                            idcounter = idcounter + 1;
+                                            id = "assccmain" + idcounter;
+
+                                            <div class="row acc-details-asset">
+                                                <div class="col-sm-12 col-md-3" @onclick="() => OpenLicenseDetailsDialog(item.AssetLicense!)">
+                                                    <AssetSquareImage assetcode="@item.AssetLicense?.AssetCode" assettype="license" /> <span style="font-weight: 600;margin-left: 6px;">@item.AssetLicense?.AssetCode</span>
+                                                </div>
+                                                <div class="col-sm-12 col-md-3" @onclick="() => OpenLicenseDetailsDialog(item.AssetLicense!)" style="color: #6A707D;">@item.AssetLicense?.Model</div>
+                                                <div class="col-sm-12 col-md-3" @onclick="() => OpenLicenseDetailsDialog(item.AssetLicense!)" style="color: #6A707D;">@item.AssetLicense?.Brand</div>
+                                                <div class="col-sm-12 col-md-2" @onclick="() => OpenLicenseDetailsDialog(item.AssetLicense!)" style="color: #6A707D;">@item.DateAdded?.ToString("MMM dd yyyy")</div>
+                                                <div class="col-sm-12 col-md-1">
+                                                    <button type="button" id="@id" class="btn btn-remove-asset" @onclick="@(()=>RemoveLIcense(item.AssetLicenseId))"><FluentIcon Value="@(new Icons.Filled.Size20.Subtract())" /></button>
+                                                    <FluentTooltip Anchor="@id" Delay="0" Position="TooltipPosition.Bottom">Remove</FluentTooltip>
+                                                </div>
+                                            </div>
+                                        }
+                                    </div>
+                                </div>
+                            }
                         </div>
                     </Content>
                 </FluentTab>
@@ -696,7 +746,7 @@
                                 <span class="spantitle">Report</span>
                                 <AuthorizeView Roles="CadAdmin, SysAdmin, GenAdmin,Technical, CshrAdmin">
                                     <Authorized>
-                                        <button class="btn-update-expanding" @onclick="OpenLastCheckOn">
+                                        <button class="btn-update-expanding" @onclick="GenerateReport">
                                             <div class="sign"><FluentIcon Value="@(new Icons.Filled.Size20.ArrowDownload())" /></div>
                                             <div class="text">Export</div>
                                         </button>
@@ -721,7 +771,7 @@
                                             <div class="col-sm-12 col-md-4">
                                                 <div class="d-flex flex-column">
                                                     <div style="color: #6A707D;font-size:8px">Purchased On</div>
-                                                    <div style="color: #757A90;">@item.AssetAccessory?.PurchaseDate?.ToString("MMM dd yyyy")</div>
+                                                    <div style="color: #757A90;">@(item.AssetAccessory?.PurchaseDate == null ? "-" : @item.AssetAccessory?.PurchaseDate?.ToString("MMM dd yyyy"))</div>
                                                 </div>
                                             </div>
                                             <div class="col-sm-12 col-md-4">
@@ -753,7 +803,7 @@
                                             <div class="col-sm-12 col-md-4">
                                                 <div class="d-flex flex-column">
                                                     <div style="color: #6A707D;font-size:8px">Purchased On</div>
-                                                    <div style="color: #757A90;">@item.AssetLicense?.PurchaseDate?.ToString("MMM dd yyyy")</div>
+                                                    <div style="color: #757A90;">@(item.AssetLicense?.PurchaseDate == null ? "-" : @item.AssetLicense?.PurchaseDate?.ToString("MMM dd yyyy"))</div>
                                                 </div>
                                             </div>
                                             <div class="col-sm-12 col-md-4">
@@ -780,43 +830,5 @@
 
 
 @code {
-    #region REPORTS
-
-    private double TOTALACCESSORIESAMOUNT = 0;
-    private double TOTALLICENSESAMOUNT = 0;
-    private double TOTALAMOUNT = 0;
-
-    private void LoadReportTabData()
-    {
-        TOTALACCESSORIESAMOUNT = AssetAccessories
-                    .Select(e => ConvertToDouble(e.AssetAccessory!.PurchaseAmount))
-                    .Sum();
-
-        TOTALLICENSESAMOUNT = AssetLicenses
-                    .Select(e => ConvertToDouble(e.AssetLicense!.PurchaseAmount))
-                    .Sum();
-
-        TOTALAMOUNT = TOTALACCESSORIESAMOUNT + TOTALLICENSESAMOUNT + ConvertToDouble(Obj.PurchaseAmount);
-    }
-
-    private double ConvertToDouble(string purchaseAmount)
-    {
-        if (string.IsNullOrEmpty(purchaseAmount))
-        {
-            // Return 0 if the purchase amount is null or empty
-            return 0;
-        }
-
-        // Remove commas and parse the string to double
-        if (double.TryParse(purchaseAmount.Replace(",", ""), out double result))
-        {
-            return result;
-        }
-        else
-        {
-            return 0;
-        }
-    }
-    #endregion
 
 }

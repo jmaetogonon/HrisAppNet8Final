@@ -1,0 +1,88 @@
+﻿@implements IDialogContentComponent<Emp_WorkDetailsDTO>
+
+
+<EditForm Model="@Content" FormName="update_form" OnValidSubmit="SaveButton">
+    <DataAnnotationsValidator />
+    <FluentDialogBody Style="overflow-x: hidden;padding: 0px 4px;">
+        <div class="span-title" style="color: #0d47a1;font-weight: 600;font-size: 15px;margin-bottom: 4px;">Compensation Package</div>
+
+        <div class="form-group mb-2">
+            <label class="form-label">Rate</label>
+            <InputText @bind-Value="rateHolder" class="form-control" readonly />
+        </div>
+
+        <div class="form-group mb-2">
+            <label class="form-label">Rate Type</label>
+            <InputSelect @bind-Value="Content.RateTypeId" class="form-select">
+                @foreach (var item in TblCons.RATETYPES)
+                {
+                    <option value="@item.Id">@item.Name</option>
+                }
+            </InputSelect>
+            <ValidationMessage For="()=>Content.RateTypeId" />
+        </div>
+        <div class="form-group mb-2">
+            <label class="form-label">Cash-Bond</label>
+            <InputSelect @bind-Value="Content.CashBondId" class="form-select">
+                @foreach (var item in TblCons.CASHBONDS)
+                {
+                    <option value="@item.Id">@item.Name</option>
+                }
+            </InputSelect>
+            <ValidationMessage For="()=>Content.CashBondId" />
+        </div>
+        <div class="form-group mb-2">
+            <label class="form-label">Meal Allowance</label>
+            <InputText @bind-Value="Content.MealAllowance" class="form-control" />
+        </div>
+        <div class="form-group mb-2">
+            <label class="form-label">Bank Account</label>
+            <InputText @bind-Value="Content.BankAcc" class="form-control" />
+        </div>
+    </FluentDialogBody>
+
+    <FluentDialogFooter>
+        <div class="d-flex justify-content-center flex-grow-1">
+            @if (isSaving)
+            {
+                <button type="button" disabled class="btn btn-panel-save" style="display: flex;align-items: center;justify-content: center;gap: 6px;">
+                    <FluentProgressRing Width="16px"></FluentProgressRing> Saving
+                </button>
+            }
+            else
+            {
+                <button type="submit" class="btn btn-panel-save">Save</button>
+            }
+        </div>
+    </FluentDialogFooter>
+</EditForm>
+
+@code {
+    [Parameter] public Emp_WorkDetailsDTO Content { get; set; } = default!;
+    [CascadingParameter] public FluentDialog Dialog { get; set; } = default!;
+
+    private bool isSaving;
+    private string rateHolder = "";
+
+    protected override void OnParametersSet()
+    {
+        @if (ClaimCons.Role == "CadAdmin")
+        {
+            rateHolder = Content.Rate;
+        }
+        else
+        {
+            rateHolder = "●●●●●●●●●";
+        }
+    }
+
+    private async Task SaveButton()
+    {
+        isSaving = true;
+        await EmpSvc.UpdateCompensation(Content);
+
+
+        await Dialog.CloseAsync(Content);
+        isSaving = false;
+    }
+}

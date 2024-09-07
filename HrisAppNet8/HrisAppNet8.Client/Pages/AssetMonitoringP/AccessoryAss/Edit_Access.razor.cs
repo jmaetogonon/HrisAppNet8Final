@@ -234,9 +234,9 @@ namespace HrisAppNet8.Client.Pages.AssetMonitoringP.AccessoryAss
                 Content = new()
                 {
                     Title = "Confirmation",
-                    MarkupMessage = new MarkupString($"<div style='font-weight: 600;'>Are you sure you want to do this action?</div><div style='color: #de322e;font-size: 12px;'>You can't undo this action.</div>"),
+                    MarkupMessage = new MarkupString($"<div style='font-weight: 600;'>Are you sure you want to do this action?</div><div style='color: #ed213a;font-size: 12px;'>You can't undo this action.</div>"),
                     Icon = new Icons.Regular.Size24.QuestionCircle(),
-                    IconColor = Color.Warning
+                    IconColor = Color.Error
                 },
                 PrimaryAction = "Confirm",
                 SecondaryAction = "Cancel",

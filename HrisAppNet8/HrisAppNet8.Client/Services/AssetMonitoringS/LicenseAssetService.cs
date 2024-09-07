@@ -30,6 +30,14 @@ namespace HrisAppNet8.Client.Services.AssetMonitoringS
             return response!;
         }
 
+        public async Task<List<AssetLicenseT>> GetAssetsByEmployee(int empid)
+        {
+            var obj = await http.GetAsync($"api/LicenseAsset/GetAssetsByEmployee?empid={empid}");
+            var response = await obj.Content.ReadFromJsonAsync<List<AssetLicenseT>>();
+            return response!;
+        }
+
+
         public async Task<AssetLicenseT> GetSingleObj(int id)
         {
             var obj = await http.GetAsync($"api/LicenseAsset/Single-Obj?id={id}");

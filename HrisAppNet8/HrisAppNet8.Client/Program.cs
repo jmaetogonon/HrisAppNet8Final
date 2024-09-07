@@ -1,9 +1,19 @@
 global using ShareLibrary.Models.EmployeeM;
 global using ShareLibrary.Models.EmployeeM.DTOs;
+global using ShareLibrary.Models.EmployeeM.EducationM;
 global using ShareLibrary.Models.UserM.AuditLogM;
 global using ShareLibrary.Models.AssetMonitoringM;
+global using ShareLibrary.Models.AssetMasterDataM;
+global using ShareLibrary.Models.AssetMonitoringM.License;
+global using ShareLibrary.Models.AssetMonitoringM.Consumable;
 global using ShareLibrary.Models.AssetMonitoringM.Accessory;
 global using ShareLibrary.Models.AssetMonitoringM.MainAss;
+global using ShareLibrary.Models.AnnouncementM;
+global using ShareLibrary.Models.MasterDataM;
+global using ShareLibrary.Models.StaticDataM;
+global using Microsoft.AspNetCore.Components;
+global using Microsoft.AspNetCore.Components.Forms;
+global using Microsoft.FluentUI.AspNetCore.Components;
 using HrisAppNet8.Client.GlobalService;
 using HrisAppNet8.Client.Services.AnnouncementS;
 using HrisAppNet8.Client.Services.AssetMasterDataS;
@@ -14,7 +24,6 @@ using HrisAppNet8.Client.Services.MasterDataS;
 using HrisAppNet8.Client.Services.StaticDataS;
 using HrisAppNet8.Client.Services.UserS;
 using Microsoft.AspNetCore.Components.WebAssembly.Hosting;
-using Microsoft.FluentUI.AspNetCore.Components;
 using Microsoft.FluentUI.AspNetCore.Components.Components.Tooltip;
 using ShareLibrary.Interfaces.IAnnouncement;
 using ShareLibrary.Interfaces.IAssetMasterData;
@@ -65,6 +74,7 @@ builder.Services.AddScoped<IAssetSubCategory, AssetSubCategoryService>();
 builder.Services.AddScoped<IAssetSubCategory2, AssetSubCategory2Service>();
 builder.Services.AddScoped<IAccessoryAsset, AccessoryAssetService>();
 builder.Services.AddScoped<ILicenseAsset, LicenseAssetService>();
+builder.Services.AddScoped<IConsumableAsset,ConsumableAssetService>();
 
 builder.Services.AddScoped<IMainAsset, MainAssetService>();
 

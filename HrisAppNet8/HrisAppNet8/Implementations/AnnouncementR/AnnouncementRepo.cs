@@ -1,4 +1,6 @@
-﻿namespace HrisAppNet8.Implementations.AnnouncementR
+﻿using Microsoft.FluentUI.AspNetCore.Components.Extensions;
+
+namespace HrisAppNet8.Implementations.AnnouncementR
 {
     public class AnnouncementRepo(DataContext context) : IAnnouncementM
     {
@@ -21,6 +23,10 @@
         }
 
         public async Task<List<AnnouncementT>> GetAllObj() => await context.AnnouncementT.ToListAsync();
+        public async Task<List<AnnouncementT>> GetActiveObj() => await context.AnnouncementT
+                .Where(d => (d.DateStart!.Value.Date == DateTime.Now.Date && d.DateEnd!.Value.Date >= DateTime.Now.Date)
+                         || (d.DateStart.Value.Date <= DateTime.Now.Date && d.DateEnd!.Value.Date >= DateTime.Now.Date)).OrderByDescending(t => t.DateStart)
+                .ToListAsync();
 
         public async Task<AnnouncementT> GetSingleObj(int id)
         {

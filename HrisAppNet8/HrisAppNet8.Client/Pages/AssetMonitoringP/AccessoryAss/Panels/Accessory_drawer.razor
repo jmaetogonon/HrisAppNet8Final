@@ -19,7 +19,7 @@
         </div>
         <div class="form-group mb-2">
             <label class="form-label">Category</label>
-            <InputSelect @bind-Value="Content.CategoryId" class="form-select">
+            <InputSelect @bind-Value="Content.CategoryId" @bind-Value:after="@OnChangeCat" class="form-select">
                 @foreach (var item in TblCons.ASSCATEGORIES)
                 {
                     <option value="@item.Id">@item.ACat_Name</option>
@@ -41,7 +41,7 @@
         <div class="form-group mb-2">
             <label class="form-label">Sub Category 2</label>
             <InputSelect @bind-Value="Content.SubCategory2Id" class="form-select">
-                <option value="0">Others</option>
+                <option value="null">Others</option>
                 @foreach (var item in TblCons.ASSSUBCATEGORIES2.Where(e => e.CategoryId == Content.CategoryId && e.SubCategoryId == Content.SubCategoryId))
                 {
                     <option value="@item.Id">@item.ASubCat2_Name</option>
@@ -116,5 +116,10 @@
         }
         await AccessAssSvc.UpdateObj(Content);
         await Dialog.CloseAsync(Content);
+    }
+    private void OnChangeCat()
+    {
+        Content.SubCategoryId = 0;
+        Content.SubCategory2 = null;
     }
 }

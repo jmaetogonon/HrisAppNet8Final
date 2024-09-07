@@ -1,0 +1,71 @@
+﻿<style>
+    /*#region EVALUATION */
+    .eval-panel {
+        height: 13rem;
+        border-radius: 20px;
+        background: linear-gradient(90deg,#f1bc3a 0,#f9d44f 46%,rgba(249,212,79,.4430147058823529) 100%);
+        border: none;
+        box-shadow: -5px -5px 10px #fff,5px 5px 10px #cacdcf;
+        padding: 28px;
+        color: #424242;
+    }
+
+    .btn-check-now {
+        padding: 10px 35px 8px;
+        border-radius: 45px;
+        background-color: #fafaf5;
+        box-shadow: 0 8px 15px rgba(0,0,0,.1);
+        transition: .5s
+    }
+
+        .btn-check-now:hover {
+            letter-spacing: 3px;
+            background-color: hsl(225deg 73% 57%);
+            color: #fff;
+            box-shadow: rgb(65 105 225) 0 7px 25px 0;
+            transform: scale(1)
+        }
+    /*#endregion */
+</style>
+
+<div class="eval-panel">
+    <div class="d-flex h-100 flex-column justify-content-between">
+        <div class="d-flex flex-column gap-3">
+            <div style="font-size: 24px;">@GetGreeting(),<span style="font-weight: 600;margin-left: 6px;">@ClaimCons.EmployeeName</span>!</div>
+            <div style="font-size: 20px;">You have @_countForEval employees pending for performance evaluation!</div>
+        </div>
+        <div><button type="button" @onclick="@(() => NavManager.NavigateTo("/evaluations"))" class="btn btn-check-now">Check Now</button></div>
+    </div>
+</div>
+
+@code {
+
+    private string _countForEval = "0";
+
+    protected override void OnParametersSet()
+    {
+        _countForEval = TblCons.FOREVALUATIONS!.Count().ToString();
+    }
+
+    #region FUNCTIONS
+
+    private static string GetGreeting()
+    {
+        var currentTime = DateTime.Now;
+        var currentHour = currentTime.Hour;
+
+        if (currentHour < 12)
+        {
+            return "Good morning";
+        }
+        else if (currentHour < 18)
+        {
+            return "Good afternoon";
+        }
+        else
+        {
+            return "Good evening";
+        }
+    }
+    #endregion
+}

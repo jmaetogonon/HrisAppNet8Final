@@ -18,7 +18,7 @@ namespace ShareLibrary.Models.AnnouncementM
         public int StatusId { get; set; } = 1;//FK
 
         [Required(ErrorMessage = "Please fill out this field.")]
-        public DateTime? DateStart { get; set; }
+        public DateTime? DateStart { get; set; } = DateTime.Now;
         [Required(ErrorMessage = "Please fill out this field.")]
         public DateTime? DateEnd { get; set; }
         public DateTime? DateCreated { get; set; } = DateTime.Now;

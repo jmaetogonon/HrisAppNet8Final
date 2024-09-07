@@ -21,6 +21,15 @@
         }
 
         public async Task<List<DivisionT>> GetAllObj() => await context.DivisionT.ToListAsync();
+        public async Task<List<string>> GetAllDivisionName()
+        {
+          var masterlist =  await context.DivisionT.ToListAsync();
+            List<string> returnlist = [];
+            foreach (var master in masterlist) { 
+                returnlist.Add(master.Name);
+            }
+            return returnlist;
+        }
 
         public async Task<DivisionT> GetSingleObj(int id)
         {

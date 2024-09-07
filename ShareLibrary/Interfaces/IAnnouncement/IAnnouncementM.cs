@@ -8,6 +8,7 @@ namespace ShareLibrary.Interfaces.IAnnouncement
         Task<AnnouncementT> UpdateObj(AnnouncementT model);
         Task<AnnouncementT> DeleteObj(int id);
         Task<List<AnnouncementT>> GetAllObj();
+        Task<List<AnnouncementT>> GetActiveObj();
         Task<AnnouncementT> GetSingleObj(int id);
     }
 }

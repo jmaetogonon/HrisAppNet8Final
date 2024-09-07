@@ -28,6 +28,13 @@ namespace HrisAppNet8.Client.Services.AssetMonitoringS
             return response!;
         }
 
+        public async Task<List<AssetMasterT>> GetAssetsByEmployee(int empid)
+        {
+            var obj = await http.GetAsync($"api/MainAsset/GetAssetsByEmployee?empid={empid}");
+            var response = await obj.Content.ReadFromJsonAsync<List<AssetMasterT>>();
+            return response!;
+        }
+
         public async Task<AssetMasterT> GetSingleObj(int id)
         {
             var obj = await http.GetAsync($"api/MainAsset/Single-Obj?id={id}");
@@ -314,5 +321,14 @@ namespace HrisAppNet8.Client.Services.AssetMonitoringS
         }
 
         #endregion MyLICENSES
+
+
+        #region REPORT
+        public async Task<string> GenerateReport(int id)
+        {
+            await Task.Delay(1000);
+            return "";
+        }
+        #endregion
     }
 }

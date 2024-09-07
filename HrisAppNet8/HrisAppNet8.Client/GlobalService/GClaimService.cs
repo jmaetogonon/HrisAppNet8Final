@@ -4,6 +4,7 @@ using System.Security.Claims;
 namespace HrisAppNet8.Client.GlobalService
 {
 #nullable disable
+
     public class GClaimService
     {
         private readonly AuthenticationStateProvider _authenticationStateProvider;
@@ -14,50 +15,7 @@ namespace HrisAppNet8.Client.GlobalService
             OnLoadAuth();
         }
 
-        private string _username = string.Empty;
-
-        public string Username
-        {
-            get => _username;
-            set
-            {
-                _username = value;
-            }
-        }
-
-        private string _userrole = string.Empty;
-
-        public string Role
-        {
-            get => _userrole;
-            set
-            {
-                _userrole = value;
-            }
-        }
-
-        private string _userroleDesc = string.Empty;
-
-        public string RoleDesc
-        {
-            get => _userroleDesc;
-            set
-            {
-                _userroleDesc = value;
-            }
-        }
-
-        private string _employeeName = string.Empty;
-
-        public string EmployeeName
-        {
-            get => _employeeName;
-            set
-            {
-                _employeeName = value;
-            }
-        }
-
+        //USER ID
         private int _id;
 
         public int User_Id
@@ -69,6 +27,43 @@ namespace HrisAppNet8.Client.GlobalService
             }
         }
 
+        //USERNAME
+        private string _username = string.Empty;
+
+        public string Username
+        {
+            get => _username;
+            set
+            {
+                _username = value;
+            }
+        }
+
+        //ROLE
+        private string _userrole = string.Empty;
+
+        public string Role
+        {
+            get => _userrole;
+            set
+            {
+                _userrole = value;
+            }
+        }
+
+        //ROLE DESCRIPTION
+        private string _userroleDesc = string.Empty;
+
+        public string RoleDesc
+        {
+            get => _userroleDesc;
+            set
+            {
+                _userroleDesc = value;
+            }
+        }
+
+        //EMPLOYEE ID
         private int _empid;
 
         public int Emp_Id
@@ -79,6 +74,20 @@ namespace HrisAppNet8.Client.GlobalService
                 _empid = value;
             }
         }
+
+        //EMPLOYEE NAME
+        private string _employeeName = string.Empty;
+
+        public string EmployeeName
+        {
+            get => _employeeName;
+            set
+            {
+                _employeeName = value;
+            }
+        }
+
+        //DEPARTMENT
         private int _deptid;
 
         public int Dept_Id
@@ -90,29 +99,7 @@ namespace HrisAppNet8.Client.GlobalService
             }
         }
 
-        private int _usersite;
-
-        public int User_Site
-        {
-            get => _usersite;
-            set
-            {
-                _usersite = value;
-            }
-        }
-
-        private List<int> _usersitelist;
-
-        public List<int> User_SiteList
-        {
-            get => _usersitelist;
-            set
-            {
-                _usersitelist = value;
-            }
-        }
-
-
+        //SUPERVISORY
         private string _isuspervisory = string.Empty;
 
         public string IsSupervisory
@@ -130,31 +117,17 @@ namespace HrisAppNet8.Client.GlobalService
             var empidstring = _authState.User.Claims.FirstOrDefault(a => a.Type == ClaimTypes.Sid)!.Value;
             Emp_Id = Convert.ToInt32(empidstring);
             Username = _authState.User.Claims.FirstOrDefault(x => x.Type == ClaimTypes.Name)!.Value;
-            //EmployeeName = _authState.User.Claims.FirstOrDefault(x => x.Type == ClaimTypes.Surname)!.Value;
+            EmployeeName = _authState.User.Claims.FirstOrDefault(x => x.Type == ClaimTypes.GivenName)!.Value;
             Role = _authState.User.Claims.FirstOrDefault(x => x.Type == ClaimTypes.Role)!.Value;
-            //RoleDesc = _authState.User.Claims.FirstOrDefault(x => x.Type == ClaimTypes.Gender)!.Value;
+            RoleDesc = _authState.User.Claims.FirstOrDefault(x => x.Type == ClaimTypes.Dns)!.Value;
 
-            //var userid = _authState.User.Claims.FirstOrDefault(a => a.Type == ClaimTypes.PrimarySid)?.Value;
-            //User_Id = Convert.ToInt32(userid);
+            var userid = _authState.User.Claims.FirstOrDefault(a => a.Type == ClaimTypes.PrimarySid)?.Value;
+            User_Id = Convert.ToInt32(userid);
 
-            //var siteslist = _authState.User.Claims.FirstOrDefault(a => a.Type == ClaimTypes.GroupSid)?.Value;
-            //if (siteslist != null)
-            //{
-            //    User_SiteList = siteslist
-            //        .Split(',')
-            //        .Where(id => int.TryParse(id, out _)) // Ensure the string can be parsed to int
-            //        .Select(int.Parse)                   // Convert to int
-            //        .ToList();
-            //}
-            //else
-            //{
-            //    User_SiteList = [];
-            //}
+            IsSupervisory = _authState.User.Claims.FirstOrDefault(x => x.Type == ClaimTypes.AuthorizationDecision)!.Value;
 
-            //IsSupervisory = _authState.User.Claims.FirstOrDefault(x => x.Type == ClaimTypes.WindowsSubAuthority)!.Value;
-
-            //var deptid = _authState.User.Claims.FirstOrDefault(a => a.Type == ClaimTypes.WindowsDeviceGroup)?.Value;
-            //Dept_Id = Convert.ToInt32(deptid);
+            var deptid = _authState.User.Claims.FirstOrDefault(a => a.Type == ClaimTypes.WindowsDeviceGroup)?.Value;
+            Dept_Id = Convert.ToInt32(deptid);
         }
     }
 }

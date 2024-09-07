@@ -327,9 +327,9 @@ namespace HrisAppNet8.Controllers.MasterDataC
         }
         
         [HttpGet("GetExistingSubPosCount")]
-        public async Task<ActionResult<int>> GetExistingSubPosCount([FromQuery]string poscode)
+        public async Task<ActionResult<int>> GetExistingSubPosCount([FromQuery] int posid)
         {
-            var obj = await irepo.GetExistingSubPosCount(poscode);
+            var obj = await irepo.GetExistingSubPosCount(posid);
             return Ok(obj);
         }
 

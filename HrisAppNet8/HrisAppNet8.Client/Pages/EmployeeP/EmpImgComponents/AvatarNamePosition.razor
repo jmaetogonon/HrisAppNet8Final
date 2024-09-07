@@ -3,7 +3,7 @@
         <FluentPersona Image="@image" ImageSize="40px" />
         <FluentStack Orientation="Orientation.Vertical" VerticalGap="0" Wrap="true">
             <label style="font-weight: 600;font-size:14px;color: #757A90;cursor: pointer;">@Employee?.FirstName @Employee?.LastName</label>
-            <label style="font-size:12px;color: #757A90;cursor: pointer;">@pos</label>
+            <label style="font-size:12px;color: #757A90;cursor: pointer;">@Employee?.SubPosition?.Position?.Name</label>
         </FluentStack>
     </FluentStack>
 </div>
@@ -12,7 +12,6 @@
 
     private byte[]? ImgBuffer { get; set; }
     private string image = "./images/icons/avatarorimage.jpg";
-    private string pos = "";
 
     private EmployeeT? Employee;
     protected override async Task OnParametersSetAsync()
@@ -23,9 +22,7 @@
             ImgBuffer = await EmpSvc.GetImageByte(Employee!.Verify_Id, Employee!.GenderId);
             image = $"data:image/*;base64,{Convert.ToBase64String(ImgBuffer)}";
 
-            var emppos = await PositionSvc.GetSingleSubPos(Employee!.PositionId);
-            // var emppos = TblCons.SUBPOSITIONS.FirstOrDefault(e => e.Id == Employee!.PositionId);
-            pos = emppos!.Description;
+            var emppos = await PositionSvc.GetSingleSubPos(Employee!.SubPositionId);
         }
         catch (Exception)
         {

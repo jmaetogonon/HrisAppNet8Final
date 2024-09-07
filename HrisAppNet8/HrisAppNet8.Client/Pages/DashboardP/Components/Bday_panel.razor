@@ -1,0 +1,97 @@
+﻿<style>
+    .thismonth {
+        border: 1px solid #6b6c6d;
+        padding: 2px 8px;
+        border-radius: 16px;
+    }
+
+    .list-div {
+        border: 2px solid #DEE2E6;
+        border-radius: 10px;
+        margin-top: 8px;
+        height: 17rem;
+        overflow: auto;
+        width: 100%;
+        padding: 8px;
+    }
+
+    .bdaytoday, .bdayupcoming, .bdaypassed {
+        padding: 8px 10px;
+        border-radius: 6px;
+        margin-bottom: 5px;
+    }
+
+    .bdaytoday {
+        background-color: rgba(193, 212, 205, .5);
+    }
+
+        .bdaytoday:hover {
+            background-color: rgba(193, 212, 205, 1);
+        }
+
+    .bdayupcoming {
+        background-color: rgba(216, 213, 232, .5);
+    }
+
+        .bdayupcoming:hover {
+            background-color: rgba(216, 213, 232, 1);
+        }
+
+    .bdaypassed {
+        background-color: rgba(234, 188, 187, .5);
+    }
+
+        .bdaypassed:hover {
+            background-color: rgba(234, 188, 187, 1);
+        }
+</style>
+<div style="padding: 16px 16px 0px 16px;">
+    <div class="d-flex align-items-center">
+        <div class="flex-grow-1" style="font-size: 16px;font-weight: 500;">Birthdays</div>
+        <div class="thismonth">This Month</div>
+    </div>
+    <div class="list-div">
+        @{
+            var todayBirthdays = BdayList.Where(e => e.Birthdate.Month == DateTime.Today.Month && e.Birthdate.Day == DateTime.Today.Day).ToList();
+            var upcomingBirthdays = BdayList.Where(e => e.Birthdate.Month > DateTime.Today.Month || (e.Birthdate.Month == DateTime.Today.Month && e.Birthdate.Day > DateTime.Today.Day)).ToList();
+            var passedBirthdays = BdayList.Where(e => e.Birthdate.Month < DateTime.Today.Month || (e.Birthdate.Month == DateTime.Today.Month && e.Birthdate.Day < DateTime.Today.Day)).ToList();
+        }
+
+        @foreach (var item in todayBirthdays.Concat(upcomingBirthdays).Concat(passedBirthdays))
+        {
+            if (item.Birthdate.Month == DateTime.Today.Month && item.Birthdate.Day == DateTime.Today.Day)
+            {
+                // Birthday is today
+                <div class="bdaytoday d-flex justify-content-between">
+                    <AvatarNamePositionSquare EMPID="@item.Id" />
+                    <span style="color: #757A90">@item.Birthdate.ToString("MM/dd")</span>
+                </div>
+            }
+            else if (item.Birthdate.Month > DateTime.Today.Month || (item.Birthdate.Month == DateTime.Today.Month && item.Birthdate.Day > DateTime.Today.Day))
+            {
+                // Birthday is upcoming
+                <div class="bdayupcoming d-flex justify-content-between">
+                    <AvatarNamePositionSquare EMPID="@item.Id" />
+                    <span style="color: #757A90">@item.Birthdate.ToString("MM/dd")</span>
+                </div>
+            }
+            else
+            {
+                // Birthday has already passed
+                <div class="bdaypassed d-flex justify-content-between">
+                    <AvatarNamePositionSquare EMPID="@item.Id" />
+                    <span style="color: #757A90">@item.Birthdate.ToString("MM/dd")</span>
+                </div>
+            }
+        }
+    </div>
+</div>
+
+@code {
+    List<EmployeeT> BdayList = [];
+
+    protected override void OnParametersSet()
+    {
+        BdayList = TblCons.EMPLOYEES.Where(x => x.Birthdate.Month == DateTime.Now.Month && x.StatusId == 1).OrderBy(d => d.Birthdate.Day).ToList();
+    }
+}

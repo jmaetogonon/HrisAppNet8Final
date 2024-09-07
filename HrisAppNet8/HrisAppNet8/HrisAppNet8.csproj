@@ -9,6 +9,7 @@
   <ItemGroup>
     <ProjectReference Include="..\..\ShareLibrary\ShareLibrary.csproj" />
     <ProjectReference Include="..\HrisAppNet8.Client\HrisAppNet8.Client.csproj" />
+    <PackageReference Include="AspNetCore.Reporting" Version="2.1.0" />
     <PackageReference Include="Microsoft.AspNetCore.Authentication.OpenIdConnect" Version="8.0.7" />
     <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly.Server" Version="8.0.7" />
     <PackageReference Include="Microsoft.EntityFrameworkCore" Version="8.0.7" />

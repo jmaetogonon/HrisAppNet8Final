@@ -10,5 +10,6 @@ namespace ShareLibrary.Interfaces.IMasterData
         Task<List<DepartmentT>> GetAllObj();
         Task<DepartmentT> GetSingleObj(int id); 
         Task<int> GetNextInsertId();
+        Task<int> IsSharedExist(int divid);
     }
 }

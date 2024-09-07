@@ -1,6 +1,5 @@
 ﻿using Microsoft.AspNetCore.Mvc;
-using ShareLibrary.Interfaces.IEmployee;
-using ShareLibrary.Models.EmployeeM;
+using ShareLibrary.Models.EmployeeM.DTOs;
 
 namespace HrisAppNet8.Controllers.EmployeeC
 {
@@ -27,6 +26,47 @@ namespace HrisAppNet8.Controllers.EmployeeC
             return Ok(obj);
         }
 
+        [HttpPut("Update-PersonalDetail")]
+        public async Task<ActionResult<EmployeeT>> UpdatePersonalDetails(Emp_PersonalDetailsDTO model)
+        {
+            var obj = await irepo.UpdatePersonalDetails(model);
+            return Ok(obj);
+        }
+        [HttpPut("Update-WorkInfo")]
+        public async Task<ActionResult<EmployeeT>> UpdateWorkInfo(Emp_WorkDetailsDTO model)
+        {
+            var obj = await irepo.UpdateWorkInfo(model);
+            return Ok(obj);
+        }
+        
+        [HttpPut("Update-Compensation")]
+        public async Task<ActionResult<EmployeeT>> UpdateCompensation(Emp_WorkDetailsDTO model)
+        {
+            var obj = await irepo.UpdateCompensation(model);
+            return Ok(obj);
+        }
+
+        [HttpPut("Update-Address")]
+        public async Task<ActionResult<EmployeeT>> UpdateAddress(Emp_AddressDTO model)
+        {
+            var obj = await irepo.UpdateAddress(model);
+            return Ok(obj);
+        }
+
+        [HttpPut("Update-EmerContact")]
+        public async Task<ActionResult<EmployeeT>> UpdateEmerContact(Emp_AddressDTO model)
+        {
+            var obj = await irepo.UpdateEmerContact(model);
+            return Ok(obj);
+        }
+
+        [HttpPut("Update-RateHistoryDTO")]
+        public async Task<ActionResult<EmployeeT>> UpdateRateHistoryDTO(Emp_RateHistoryDTO model)
+        {
+            var obj = await irepo.UpdateRateHistoryDTO(model);
+            return Ok(obj);
+        }
+
         [HttpDelete("Delete-Obj")]
         public async Task<ActionResult<EmployeeT>> DeleteObj([FromQuery] int id)
         {
@@ -38,6 +78,14 @@ namespace HrisAppNet8.Controllers.EmployeeC
         public async Task<ActionResult<List<EmployeeT>>> GetAllObj()
         {
             var obj = await irepo.GetAllObj();
+            return Ok(obj);
+        }
+        
+
+        [HttpGet("GetAllActiveEmployees")]
+        public async Task<ActionResult<List<EmployeeT>>> GetAllActiveEmployees()
+        {
+            var obj = await irepo.GetAllActiveEmployees();
             return Ok(obj);
         }
 
@@ -130,6 +178,14 @@ namespace HrisAppNet8.Controllers.EmployeeC
             return Ok(obj);
         }
 
+
+        [HttpGet("GetAllEmploymentDateList")]
+        public async Task<ActionResult<List<Emp_EmploymentDateT>>> GetAllEmploymentDateList()
+        {
+            var obj = await irepo.GetAllEmploymentDateList();
+            return Ok(obj);
+        }
+
         [HttpGet("GetSingleEmploymentDate")]
         public async Task<ActionResult<Emp_EmploymentDateT>> GetSingleEmploymentDate([FromQuery] int id)
         {
@@ -171,6 +227,13 @@ namespace HrisAppNet8.Controllers.EmployeeC
             return Ok(obj);
         }
 
+        [HttpGet("GetAllPayrollList")]
+        public async Task<ActionResult<List<Emp_PayrollT>>> GetAllPayrollList()
+        {
+            var obj = await irepo.GetAllPayrollList();
+            return Ok(obj);
+        }
+
         [HttpGet("GetSinglePayroll")]
         public async Task<ActionResult<Emp_PayrollT>> GetSinglePayroll([FromQuery] int id)
         {
@@ -206,7 +269,7 @@ namespace HrisAppNet8.Controllers.EmployeeC
         }
 
         [HttpGet("GetAllPosHistoryByEmp")]
-        public async Task<ActionResult<Emp_PosHistoryT>> GetAllPosHistoryByEmp([FromQuery] string verid)
+        public async Task<ActionResult<List<Emp_PosHistoryT>>> GetAllPosHistoryByEmp([FromQuery] string verid)
         {
             var obj = await irepo.GetAllPosHistoryByEmp(verid);
             return Ok(obj);
@@ -216,6 +279,12 @@ namespace HrisAppNet8.Controllers.EmployeeC
         public async Task<ActionResult<Emp_PosHistoryT>> GetSinglePosHistory([FromQuery] int id)
         {
             var obj = await irepo.GetSinglePosHistory(id);
+            return Ok(obj);
+        }
+        [HttpGet("GetLastEmpPosHistory")]
+        public async Task<ActionResult<Emp_PosHistoryT>> GetLastEmpPosHistory([FromQuery]string verid)
+        {
+            var obj = await irepo.GetLastEmpPosHistory(verid);
             return Ok(obj);
         }
 
@@ -247,7 +316,7 @@ namespace HrisAppNet8.Controllers.EmployeeC
         }
 
         [HttpGet("GetAllRateHistoryByEmp")]
-        public async Task<ActionResult<Emp_RateHistoryT>> GetAllRateHistoryByEmp([FromQuery] int id)
+        public async Task<ActionResult<List<Emp_RateHistoryT>>> GetAllRateHistoryByEmp([FromQuery] int id)
         {
             var obj = await irepo.GetAllRateHistoryByEmp(id);
             return Ok(obj);
@@ -311,7 +380,7 @@ namespace HrisAppNet8.Controllers.EmployeeC
         [HttpGet("GenerateStatus")]
         public async Task<ActionResult<Emp_EvaluationT>> GenerateStatus([FromQuery] string verifyId, [FromQuery] DateTime datehired, [FromQuery] string _evalStatus)
         {
-            var obj = await irepo.GenerateStatus(verifyId, datehired,_evalStatus);
+            var obj = await irepo.GenerateStatus(verifyId, datehired, _evalStatus);
             return Ok(obj);
         }
 
@@ -348,6 +417,12 @@ namespace HrisAppNet8.Controllers.EmployeeC
 
         #region IMAGE
 
+        [HttpGet("GetImageProfileModel")]
+        public async Task<ActionResult<EmpPictureT>> GetImageProfileModel([FromQuery] string verCode)
+        {
+            var obj = await irepo.GetImageProfileModel(verCode);
+            return Ok(obj);
+        }
         [HttpGet("GetImageByte")]
         public async Task<ActionResult<byte[]>> GetImageByte([FromQuery] string verCode, [FromQuery] int gender)
         {
@@ -384,6 +459,22 @@ namespace HrisAppNet8.Controllers.EmployeeC
             return Ok(obj);
         }
 
+
+        [HttpPut("UpdateEmpImage")]
+        public async Task<ActionResult<EmpPictureT>> UpdateEmpImage(EmpPictureT model)
+        {
+            var filePath = Path.Combine(_evs.ContentRootPath, "EmployeeImages", model.Verify_Id + "_" + model.LastName);
+            if (!Directory.Exists(filePath))
+                Directory.CreateDirectory(filePath);
+
+            using (var memoryStream = new MemoryStream())
+            {
+                System.IO.File.WriteAllBytes(Path.Combine(filePath, model.Img_Filename), model.Img_Data!);
+            }
+
+            var obj = await irepo.UpdateEmpImage(model);
+            return Ok(obj);
+        }
         #endregion IMAGE
 
         //====================================================================================================================================================================
@@ -420,6 +511,28 @@ namespace HrisAppNet8.Controllers.EmployeeC
             return Ok(obj);
         }
 
+
+        [HttpGet("GetAllDocuments")]
+        public async Task<ActionResult<List<DocumentT>>> GetAllDocuments([FromQuery] string verifyid)
+        {
+            var obj = await irepo.GetAllDocuments(verifyid);
+            return Ok(obj);
+        }
+
+
+        [HttpGet("GetDocumentByte")]
+        public async Task<ActionResult<byte[]>> GetDocumentByte([FromQuery] string verCode, string filename)
+        {
+            var obj = await irepo.GetDocumentByte(verCode, filename);
+            return Ok(obj);
+        }
+
+
+        [HttpGet("IsDocuFileNameExist")]
+        public async Task<ActionResult<int>> IsDocuFileNameExist([FromQuery] string verCode, [FromQuery] string fileName)
+        {
+            return await irepo.IsDocuFileNameExist(verCode, fileName);
+        }
         #endregion
         //====================================================================================================================================================================
 

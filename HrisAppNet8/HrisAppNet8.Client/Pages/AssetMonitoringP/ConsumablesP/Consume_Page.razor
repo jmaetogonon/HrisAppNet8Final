@@ -1,0 +1,201 @@
+﻿@page "/asset-consumables"
+@rendermode InteractiveAuto
+@attribute [Authorize(Roles = "CadAdmin, SysAdmin, GenAdmin, Technical, CshrAdmin")]
+<PageTitle>Asset Consumables</PageTitle>
+
+<FluentStack Orientation="Orientation.Vertical" VerticalGap="16">
+    <div style="width: 100%;">
+        <FluentGrid Justify="JustifyContent.SpaceBetween">
+            <FluentGridItem>
+                <FluentLabel Typo="Typography.H3"> Consumable Management </FluentLabel>
+            </FluentGridItem>
+            <FluentGridItem>
+                <FluentStack VerticalAlignment="VerticalAlignment.Center">
+                    <button @onclick="OpenAddDialog" type="button" class="btn btn-primary-page"> <FluentIcon Value="@(new Icons.Filled.Size20.Add())" /> Add</button>
+                </FluentStack>
+            </FluentGridItem>
+        </FluentGrid>
+    </div>
+    <div class="main-page-box" style="width: 100%;">
+        <FluentStack Orientation="Orientation.Vertical" VerticalGap="10">
+            <div class="d-flex justify-content-between" style="width: 100%;">
+                <div class="d-flex align-items-center justify-content-between flex-grow-1" style="padding-right: 16px;">
+                    <div class="d-flex gap-2">
+                        <div class="dropdown table-filters">
+                            <button class="btn dropdown-toggle cmbFilters" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                @cmbCatText
+                            </button>
+                            <ul class="dropdown-menu">
+                                <li><button class="dropdown-item" type="button" @onclick="@(() => SearchCategory(0))">All Category</button></li>
+                                @foreach (var item in TblCons.ASSCATEGORIES)
+                                {
+                                    <li><button class="dropdown-item" type="button" @onclick="@(() => SearchCategory(item.Id))">@item.ACat_Name</button></li>
+                                }
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-sm-12 col-md-3">
+                    <FluentSearch @ref=searchTest
+                                  @bind-Value="@searchValue"
+                                  @bind-Value:after=HandleSearchInput
+                                  Immediate="true"
+                                  Placeholder="Search"
+                                  Class="form-control main-page-search" Style="padding: 4px;" />
+                </div>
+            </div>
+            <div style="width: 100%;border-radius: 12px;">
+                <FluentDataGrid Items="@FilteredList" Pagination="@pagination" ShowHover="true" GenerateHeader="GenerateHeaderOption.Sticky">
+                    <ChildContent>
+                        <TemplateColumn Title="Code" Width="1.1fr">
+                            <AssetSquareImage assetcode="@context.AssetCode" assettype="consumable" /> <span style="font-weight:600;margin-left: 6px;">@context.AssetCode</span>
+                        </TemplateColumn>                        
+                        <PropertyColumn Property="@(p => p.Category!.ACat_Name)" Title="Category" Sortable="true" Width="1.2fr" />
+                        <PropertyColumn Property="@(p => string.IsNullOrEmpty(p.Cons_Name) ? "-" : p.Cons_Name)" Title="Name" Sortable="true" Width=".8fr" />                       
+                        <TemplateColumn Width=".4fr" Title="Action" Align="@Align.Center">
+                            <FluentStack>
+                                <button type="button" id="@($"ttviewdetails{context.Id}")" class="btn btn-grid-update" @onclick="@(() => OpenEditDialog(context))"><div style="color: #faf9f9;font-size: 12px;font-family: 'Sugoe';">i</div></button>
+                                <FluentTooltip Anchor="@($"ttviewdetails{context.Id}")" Delay="0" Position="TooltipPosition.Bottom">View Details</FluentTooltip>
+                                <button type="button" id="@($"ttcopyto{context.Id}")" class="btn btn-grid-update" @onclick="@(() => OpenCopyToDialog(context))"><FluentIcon Value="@(new Icons.Regular.Size20.CopyAdd())" /></button>
+                                <FluentTooltip Anchor="@($"ttcopyto{context.Id}")" Delay="0" Position="TooltipPosition.Bottom">Copy To</FluentTooltip>
+                            </FluentStack>
+                        </TemplateColumn>
+                    </ChildContent>
+                    <EmptyContent>
+                        <FluentStack Orientation="Orientation.Vertical" HorizontalAlignment="HorizontalAlignment.Center">
+                            <img src="./images/displays/nodata.png" alt="no data image" style="width: 220px;" />
+                            <div> No Data Found.</div>
+                        </FluentStack>
+                    </EmptyContent>
+                </FluentDataGrid>
+                <FluentPaginator State="@pagination" />
+            </div>
+        </FluentStack>
+    </div>
+</FluentStack>
+
+
+@code {
+    IQueryable<ConsumablesT>? FilteredList;
+    PaginationState pagination = new PaginationState { ItemsPerPage = 15 };
+    FluentSearch? searchTest;
+
+    string? searchValue = string.Empty;
+
+    protected override async Task OnInitializedAsync()
+    {
+        TblCons.CONSUMABLES = await ConsumbleSvc.GetAllObj();
+        FilteredList = TblCons.CONSUMABLES.AsQueryable();
+
+        TblCons.AREAS = await AreaSvc.GetAllObj();
+        TblCons.ASSTYPES = await AssetTypeSvc.GetAllObj();
+        TblCons.ASSCATEGORIES = await CatAssetSvc.GetAllObj();
+        TblCons.ASSSUBCATEGORIES = await SubCatAssetSvc.GetAllObj();
+        TblCons.ASSSUBCATEGORIES2 = await SubCat2AssetSvc.GetAllObj();
+        TblCons.UOM = await UomSvc.GetAllObj();
+    }
+
+    private void HandleSearchInput()
+    {
+        if (string.IsNullOrWhiteSpace(searchValue))
+        {
+            FilteredList = TblCons.CONSUMABLES.AsQueryable();
+            searchValue = string.Empty;
+        }
+        else
+        {
+            string searchTerm = searchValue.ToLower();
+
+            if (searchTerm.Length > 0)
+            {
+                IQueryable<ConsumablesT> temp = TblCons.CONSUMABLES.Where(str =>
+                    str.Category!.ACat_Name.ToLower().Contains(searchTerm) ||
+                    str.Cons_Name.ToLower().Contains(searchTerm)
+                    ).AsQueryable();
+
+                if (temp.Count() > 0)
+                {
+                    FilteredList = temp;
+                }
+            }
+        }
+    }
+
+    #region FILTERS / CMB
+    private string cmbCatText { get; set; } = "All Category";
+    private int selectedcmbIdCat = 0;
+
+    private void SearchCategory(int id)
+    {
+        selectedcmbIdCat = id;
+        if (id == 0)
+        {
+            selectedcmbIdCat = 0; cmbCatText = "All Category";
+        }
+        cmbCatText = id == 0 ? "All Category" : TblCons.ASSCATEGORIES.Where(_ => _.Id == id).FirstOrDefault()!.ACat_Name;
+        FilterCmbs();
+    }
+
+    private void FilterCmbs()
+    {
+        if (cmbCatText == "All Category")
+        {
+            FilteredList = TblCons.CONSUMABLES.AsQueryable();
+        }
+        if (cmbCatText != "All Category")
+        {
+            FilteredList = TblCons.CONSUMABLES.Where(e => e.CategoryId == selectedcmbIdCat).AsQueryable();
+        }
+    }
+    #endregion
+
+
+
+
+
+    private async Task OpenAddDialog()
+    {
+        var dialog = await DialogSvc.ShowDialogAsync<Add_Consume>(null!, new DialogParameters()
+            {
+                Modal = true,
+                Width = "750px",
+                Height = "auto",
+                PreventDismissOnOverlayClick = true,
+                TrapFocus = false
+            });
+
+        DialogResult? result = await dialog.Result;
+        if (result.Data is not null)
+        {
+            TblCons.CONSUMABLES = await ConsumbleSvc.GetAllObj();
+            FilteredList = TblCons.CONSUMABLES.AsQueryable();
+            ToastSvc.ShowSuccess("Added Successfully");
+        }
+    }
+
+    private void OpenEditDialog(ConsumablesT obj) => NavManager.NavigateTo($"/asset-consumables/details/{obj.Id}");
+    private async Task OpenCopyToDialog(ConsumablesT obj)
+    {
+
+        var dialog = await DialogSvc.ShowDialogAsync<CopyTo_Consume>(obj, new DialogParameters()
+            {
+                TrapFocus = true,
+                Modal = true,
+                Width = "750px",
+                Height = "auto",
+                PreventDismissOnOverlayClick = true
+            });
+
+        DialogResult? result = await dialog.Result;
+        if (result.Cancelled)
+        {
+            return;
+        }
+        if (result.Data is not null)
+        {
+            TblCons.CONSUMABLES = await ConsumbleSvc.GetAllObj();
+            FilteredList = TblCons.CONSUMABLES.AsQueryable();
+            ToastSvc.ShowSuccess("Copied Successfully");
+        }
+    }
+}

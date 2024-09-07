@@ -4,8 +4,28 @@
     font-size: 16px;
 }
 
+/*#region UPDATE IMG */
+.btn-update-img {
+    z-index: 1;
+    width: 50px;
+    height: 50px;
+    background: #26446e;
+    padding: 0px;
+    border-radius: 24px;
+    color: #fafaf5;
+    font-size: 14px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+    transition: all .5s ease;
+    border: 4px solid #E9ECF7;
+}
+    .btn-update-img:hover {
+        background: #27374d;
+        color: #fafaf5;
+        transform: scale(1.1);
+        border: 4px solid #E9ECF7;
+    }
+/*#endregion */
 /*#region LEFT PANEL */
-
 .btn-back-tomainpage {
     margin-right: 8px;
     color: #27374d;
@@ -178,8 +198,9 @@
     position: relative;
     overflow: hidden;
     transition-duration: .3s;
-    background-color: #27374d;
+    background-color: #26446e;
     box-shadow: -5px -5px 10px #ffffff, 5px 5px 10px #cacdcf;
+    border: none;
 }
 
 /* plus sign */
@@ -227,10 +248,67 @@
         padding-right: 10px;
         color: #faf9f9;
     }
+
+.btn-update-expanding.ratehs:hover {
+    width: 160px !important;
+}
+.btn-update-expanding.ratehscurr:hover {
+    width: 180px !important;
+}
 /* button click effect*/
 .btn-update-expanding:active {
     transform: translate(2px,2px);
     box-shadow: 0 0 0 .25rem rgba(13,110,253,.25) !important;
+}
+
+
+/*#endregion */
+
+/*#region EDUC */
+.add-educ {
+    border-radius: 24px;
+    background-color: #26446e;
+    color: #FAFAF5;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+    font-size: 13px;
+    transition: all .5s ease;
+}
+    .add-educ:hover {
+        transform: scale(1.1);
+        background-color: #27374d;
+        color: #FAFAF5;
+    }
+
+.delete-educ {
+    transition: all .5s ease;
+    padding: 0px;
+}
+    .delete-educ:hover {
+        transform: scale(1.1);
+    }
+        ::deep .delete-educ:hover svg {
+            fill: #b3464e !important;
+        }
+::deep .delete-educ svg {
+    fill: #e65b65 !important;
+}
+
+
+/*#endregion */
+
+/*#region DOCUMENTS */
+.row-document {
+    border: 2px solid #DDE0E3;
+    background-color: #F7F8FF;
+    border-radius: 8px;
+    margin-bottom: 8px;
+    padding: 8px;
+    transition: all .5s ease;
+    cursor: pointer;
+}
+.row-document:hover {
+    border: 2px solid #146ebe;
+    background-color: #D6E5FA;
 }
 
 

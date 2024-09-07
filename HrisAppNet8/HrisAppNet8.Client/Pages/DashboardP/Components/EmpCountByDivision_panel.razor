@@ -1,0 +1,113 @@
+﻿@using System.Globalization
+@using ChartJs.Blazor;
+@using ChartJs.Blazor.Common
+@using ChartJs.Blazor.Common.Axes
+@using ChartJs.Blazor.Common.Axes.Ticks
+@using ChartJs.Blazor.Common.Enums
+@using ChartJs.Blazor.Common.Handlers
+@using ChartJs.Blazor.Common.Time
+@using ChartJs.Blazor.PieChart
+@using ChartJs.Blazor.Util
+@using ChartJs.Blazor.Interop
+
+<style>
+    .divbarchart {
+        height: 19rem;
+    }
+
+    .chart-panel {
+        border-radius: 20px;
+        box-shadow: -5px -5px 10px #fff,5px 5px 10px #cacdcf;
+        height: 24rem;
+        padding: 28px;
+    }
+</style>
+
+<div class="chart-panel">
+    <div style="font-size: 16px;font-weight: 600;">Employee Count by Division</div>
+
+    <div class="divbarchart" style="margin-top: 10px">
+        <Chart Config="_configPie"></Chart>
+    </div>
+</div>
+@code {
+
+    #region PIE CHART
+
+
+    private int[] EmployeeCountPerDivision = [];
+
+    protected override void OnParametersSet()
+    {
+        FilterPieEmployee();
+        ConfigurePieConfig();
+    }
+
+    public PieConfig _configPie = new()
+        {
+            Options = new PieOptions
+            {
+                Responsive = true,
+                Title = new OptionsTitle
+                {
+                    Display = false,
+                    Text = "Employee Count by Division",
+                },
+                Legend = new Legend
+                {
+                    Display = true,
+                    Position = ChartJs.Blazor.Common.Enums.Position.Right
+                },
+                MaintainAspectRatio = false,
+            }
+        };
+
+    private void ConfigurePieConfig()
+    {
+        foreach (string _item in TblCons.DIVISIONNAMES)
+        {
+            _configPie.Data.Labels.Add(_item);
+        }
+
+        PieDataset<int> dataset = new(EmployeeCountPerDivision)
+            {
+                BackgroundColor = new[]
+                {
+                        ColorUtil.ColorHexString(66, 125, 157),
+                        ColorUtil.ColorHexString(255, 152, 0),
+                        ColorUtil.ColorHexString(154, 152, 227),
+                        ColorUtil.ColorHexString(233, 119, 119),
+                        ColorUtil.ColorHexString(209, 128, 196),
+                        ColorUtil.RandomColorString(),
+                        ColorUtil.RandomColorString(),
+                        ColorUtil.RandomColorString(),
+                        ColorUtil.RandomColorString(),
+                        ColorUtil.RandomColorString(),
+                        ColorUtil.RandomColorString(),
+                        ColorUtil.RandomColorString(),
+                        ColorUtil.RandomColorString(),
+                        ColorUtil.RandomColorString(),
+                        ColorUtil.RandomColorString(),
+                        ColorUtil.RandomColorString(),
+                },
+            };
+
+        _configPie.Data.Datasets.Add(dataset);
+    }
+
+    private void FilterPieEmployee()
+    {
+        List<int> empCountperDiv = new();
+
+        foreach (var item in TblCons.DIVISIONS)
+        {
+            var countEmployee = TblCons.EMPLOYEES.Where(s => s.DivisionId == item.Id).Count();
+            empCountperDiv.Add(countEmployee);
+        }
+
+        EmployeeCountPerDivision = empCountperDiv.ToArray();
+    }
+
+    #endregion PIE CHART
+
+}

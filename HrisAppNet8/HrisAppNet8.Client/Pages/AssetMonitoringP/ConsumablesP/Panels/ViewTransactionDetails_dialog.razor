@@ -1,0 +1,149 @@
+﻿@implements IDialogContentComponent<Cons_TransactionT>
+<style>
+    .my-labels {
+        color: #6A707D;
+        font-size: .75rem;
+    }
+
+    .my-details {
+        color: #757A90;
+        font-size: .875rem;
+        font-weight: 600;
+    }
+
+    .my-details-box {
+        background-color: #e9ecef;
+        padding: 7px 15px 7px 15px;
+        border-radius: 10px;
+        min-height: 54.02px;
+        word-wrap: break-word;
+    }
+</style>
+<!-- Header -->
+<FluentDialogHeader ShowDismiss="true">
+    <div class="d-flex flex-column">
+        <FluentLabel Typo="Typography.PaneHeader">
+            @Content?.Transact_Code
+        </FluentLabel>
+        <FluentLabel Typo="Typography.Body" Style="color: #b2b4c6;">
+            <span style="color: #757A90;">@Content?.CreatedOn?.ToString("MMM dd yyyy")</span>  <span style="color: rgba(117, 122, 144, .6);"> | @Content?.CreatedOn?.ToString("hh:mm tt")</span>
+        </FluentLabel>
+    </div>
+</FluentDialogHeader>
+
+<!-- Body -->
+<FluentDialogBody>
+    @if (Content.Transact_Type.Equals("Issue"))
+    {
+        <div class="d-flex flex-column my-details-box mb-2">
+            <div class="my-labels">Type</div>
+            <div class="my-details">
+                <span style="color: #be1313;">@Content.Transact_Type</span>
+            </div>
+        </div>
+        <div class="d-flex flex-column my-details-box mb-2">
+            <div class="my-labels">Assigned To</div>
+            <div class="my-details">
+                <AvatarNamePosition EMPID="@Content.EmployeeId" />
+            </div>
+        </div>
+        <div class="d-flex flex-column my-details-box mb-2">
+            <div class="my-labels">Department</div>
+            <div class="my-details">
+                @Content.Department?.Name
+            </div>
+        </div>
+        <div class="d-flex flex-column my-details-box">
+            <div class="my-labels">Quantity</div>
+            <div class="my-details">
+                @Content.Transact_Qty @Content.Consumable?.UOM?.Code
+            </div>
+        </div>
+    }
+     
+    @if (Content.Transact_Type.Equals("Purchase"))
+    {
+        <div class="d-flex flex-column my-details-box mb-2">
+            <div class="my-labels">Type</div>
+            <div class="my-details">
+                <span style="color: #397763;">@Content.Transact_Type</span>
+            </div>
+        </div>
+
+        <div class="d-flex flex-column my-details-box mb-2">
+            <div class="my-labels">Created By</div>
+            <div class="my-details">
+                <AvatarNamePosition EMPID="@Content.CreatedById" />
+            </div>
+        </div>
+        <div class="d-flex flex-column my-details-box mb-2">
+            <div class="my-labels">Department</div>
+            <div class="my-details">
+                @Content.Department?.Name
+            </div>
+        </div>
+        <div class="d-flex flex-column my-details-box mb-2">
+            <div class="my-labels">Quantity</div>
+            <div class="my-details">
+                @Content.Transact_Qty @Content.Consumable?.UOM?.Code
+            </div>
+        </div>
+        <div class="row mb-2" style="--bs-gutter-x: 0.5rem;">
+            <div class="col-sm-12 col-md-6">
+                <div class="d-flex flex-column my-details-box">
+                    <div class="my-labels">Price</div>
+                    <div class="my-details">
+                        @Content.PricePerUOM
+                    </div>
+                </div>
+            </div>
+            <div class="col-sm-12 col-md-6">
+                <div class="d-flex flex-column my-details-box">
+                    <div class="my-labels">Total Purchase Amount</div>
+                    <div class="my-details">
+                        @Content.PurchaseAmount
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="row mb-2" style="--bs-gutter-x: 0.5rem;">
+            <div class="col-sm-12 col-md-6">
+                <div class="d-flex flex-column my-details-box">
+                    <div class="my-labels">Purchase Date</div>
+                    <div class="my-details">
+                        @Content.PurchasedDate?.ToString("MMM dd yyyy")
+                    </div>
+                </div>
+            </div>
+            <div class="col-sm-12 col-md-6">
+                <div class="d-flex flex-column my-details-box">
+                    <div class="my-labels">Invoice No</div>
+                    <div class="my-details">
+                        @Content.InvoiceNo
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="d-flex flex-column my-details-box">
+            <div class="my-labels">Vendor</div>
+            <div class="my-details">
+                @Content.Vendor?.Name
+            </div>
+        </div>
+    }
+
+</FluentDialogBody>
+
+
+<!-- Footer -->
+<FluentDialogFooter>
+    <button @onclick="CancelAsync" type="button" class="btn btn-dialog-cancel">Cancel</button>
+</FluentDialogFooter>
+@code {
+
+    [CascadingParameter] public FluentDialog Dialog { get; set; } = default!;
+    [Parameter] public Cons_TransactionT Content { get; set; } = default!;
+
+
+    private async Task CancelAsync() => await Dialog.CancelAsync();
+}

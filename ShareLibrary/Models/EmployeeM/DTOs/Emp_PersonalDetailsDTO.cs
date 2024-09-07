@@ -6,7 +6,7 @@ namespace ShareLibrary.Models.EmployeeM.DTOs
 {
     public class Emp_PersonalDetailsDTO
     {
-
+        public int Id { get; set; }
         public string Verify_Id { get; set; } = string.Empty;
 
         [Required(ErrorMessage = "Please fill out this field.")]

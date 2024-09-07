@@ -1,0 +1,138 @@
+﻿@implements IDialogContentComponent<Emp_RateHistoryDTO>
+
+<EditForm Model="@Content" FormName="update_form" OnValidSubmit="SaveButton">
+    <DataAnnotationsValidator />
+    <FluentDialogBody Style="overflow-x: hidden;padding: 0px 4px;">
+        <div class="span-title" style="color: #0d47a1;font-weight: 600;font-size: 15px;margin-bottom: 4px;">Add Position History</div>
+
+        @if (isShowAlert)
+        {
+            <div style="margin: 8px 0px;">
+                <FluentMessageBar Intent="@MessageIntent.Error" AllowDismiss="false">
+                    @alertmess
+                </FluentMessageBar>
+            </div>
+        }
+
+        <div class="form-group mb-2">
+            <label class="form-label">Rate</label>
+            <InputText @bind-Value="Content.Rate" class="form-control" readonly />
+            <ValidationMessage For="()=>Content.Rate" />
+        </div>
+        <div class="form-group mb-2">
+            <label class="form-label">Effective On</label>
+            <InputDate @bind-Value="Content.EffectivityDate" class="form-control" readonly />
+            <ValidationMessage For="()=>Content.EffectivityDate" />
+        </div>
+        <div class="form-group mb-2">
+            <label class="form-label">End Date</label>
+            <InputDate @bind-Value="Content.EffEndDate" class="form-control" />
+            <ValidationMessage For="()=>Content.EffEndDate" />
+        </div>
+
+
+        <div class="d-flex justify-content-center">
+            <hr class="hr-rounded">
+        </div>
+
+
+
+        <div class="form-group mb-2">
+            <label class="form-label">Rate</label>
+            <InputText @bind-Value="NewObj.Rate" class="form-control" required/>
+            <ValidationMessage For="()=>NewObj.Rate" />
+        </div>
+        <div class="form-group mb-2">
+            <label class="form-label">Effective On</label>
+            <InputDate @bind-Value="NewObj.EffectivityDate" class="form-control" required />
+            <ValidationMessage For="()=>NewObj.EffectivityDate" />
+        </div>
+
+    </FluentDialogBody>
+
+    <FluentDialogFooter>
+        <div class="d-flex justify-content-center flex-grow-1">
+            @if (isSaving)
+            {
+                <button type="button" disabled class="btn btn-panel-save" style="display: flex;align-items: center;justify-content: center;gap: 6px;">
+                    <FluentProgressRing Width="16px"></FluentProgressRing> Saving
+                </button>
+            }
+            else
+            {
+                <button type="submit" class="btn btn-panel-save">Save</button>
+            }
+        </div>
+    </FluentDialogFooter>
+</EditForm>
+@code {
+
+    [Parameter] public Emp_RateHistoryDTO Content { get; set; } = default!;
+    [CascadingParameter] public FluentDialog Dialog { get; set; } = default!;
+
+    Emp_RateHistoryDTO NewObj = new();
+
+    private bool isSaving;
+    private bool isShowAlert;
+    private string alertmess = "";
+    private async Task SaveButton()
+    {
+        if (Content.EffEndDate?.Date < Content.EffectivityDate?.Date)
+        {
+            isShowAlert = true;
+            alertmess = "End date should not be less than effectivity date.";
+            return;
+        }
+
+        if ((NewObj.EffectivityDate?.Date >= Content.EffectivityDate?.Date && NewObj.EffEndDate?.Date <= Content.EffEndDate?.Date) || // NewEffDate falls within the range
+                NewObj.EffectivityDate?.Date == Content.EffectivityDate?.Date || // NewEffDate is the same as an existing effectivity date
+                                NewObj.EffEndDate?.Date == Content.EffEndDate?.Date) // NewEffDate is the same as an existing end date
+        {
+            isShowAlert = true;
+            alertmess = "Effectivity date should not overlap to the current one";
+        }
+
+        foreach (var item in TblCons.EmployeeRateHistory)
+        {
+            if ((NewObj.EffectivityDate?.Date >= item.EffectivityDate?.Date && NewObj.EffEndDate?.Date <= item.EffEndDate?.Date) || // NewEffDate falls within the range
+                    NewObj.EffEndDate?.Date == item.EffectivityDate?.Date || // NewEffDate is the same as an existing effectivity date
+                    NewObj.EffectivityDate?.Date == item.EffEndDate?.Date) // NewEffDate is the same as an existing end date
+            {
+                isShowAlert = true;
+                alertmess = "Effectivity date should not overlap to the existing one";
+                return;
+            }
+        }
+
+        isSaving = true;
+        isShowAlert = false;
+
+        Content.DateModified = DateTime.Now;
+        Content.DateEnded = Content.DateEnded;
+        await EmpSvc.UpdateRateHistoryDTO(Content);
+
+        Emp_RateHistoryT finalObj = new()
+            {
+                Rate = NewObj.Rate,
+                EffectivityDate = NewObj.EffectivityDate,
+                EffEndDate = null,
+                DateStarted = NewObj.EffectivityDate,
+                DateEnded = null,
+                DateModified = DateTime.Now,
+                PositionId = Content!.PositionId,
+                EmployeeId = Content.EmployeeId,
+            };
+        await EmpSvc.CreateRateHistory(finalObj);
+
+        await Dialog.CloseAsync(Content);
+        isSaving = false;
+
+    }
+
+    private void OnSearchAsync(OptionsSearchEventArgs<SubPositionT> e)
+    {
+        e.Items = TblCons.SUBPOSITIONS.Where(i => i.SubPosCode.Contains(e.Text, StringComparison.InvariantCultureIgnoreCase) ||
+                                            i.Position!.Name.Contains(e.Text, StringComparison.InvariantCultureIgnoreCase))
+                              .OrderBy(i => i.Position!.Name);
+    }
+}

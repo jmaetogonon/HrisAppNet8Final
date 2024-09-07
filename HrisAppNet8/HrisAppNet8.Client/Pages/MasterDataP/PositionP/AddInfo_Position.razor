@@ -84,7 +84,7 @@
                 <div class="divsingledetails gap-2" style="flex-direction:row;">
                     <div class="col-3 border border-info border-start-0 border-top-0 border-bottom-0">
                         <div class="d-flex flex-column">
-                            <label class="form-label" style="font-size: .75rem;">@item.Description</label>
+                            <label class="form-label" style="font-size: .75rem;">@item.Position?.Name</label>
                             <label class="form-label" style="font-size: .875rem;font-weight: 600;">@item.SubPosCode</label>
                         </div>
                     </div>
@@ -249,7 +249,7 @@
                         @foreach (var item in TblCons.POSITIONHISTORY)
                         {
                             <tr>
-                                <td>@item.newPositionCode</td>
+                                <td>@item.NewPosition?.SubPosCode</td>
                                 <td>
                                     <AvatarNameID VERIFYID="@item.Verify_Id" />
                                 </td>

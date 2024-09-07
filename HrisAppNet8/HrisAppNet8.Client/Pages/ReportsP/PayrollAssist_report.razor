@@ -1,0 +1,344 @@
+﻿@page "/payroll-assist-report"
+@rendermode InteractiveAuto
+@attribute [Authorize(Roles = "CadAdmin, SysAdmin")]
+<PageTitle>Payroll Assist</PageTitle>
+
+<FluentStack Orientation="Orientation.Vertical" VerticalGap="16">
+    <div style="width: 100%;">
+        <FluentGrid Justify="JustifyContent.SpaceBetween">
+            <FluentGridItem>
+                <div class="d-flex flex-column">
+                    <div><FluentLabel Typo="Typography.H3"> Extract 201 File For Payroll Assist </FluentLabel></div>
+                </div>
+            </FluentGridItem>
+            <FluentGridItem>
+                <FluentStack VerticalAlignment="VerticalAlignment.Center">
+                    <button class="btn btn-primary-page" type="button" @onclick="OnExporttoExcel">
+                        @if (!_processing)
+                        {
+                            <FluentIcon Value="@(new Icons.Regular.Size20.ArrowDownload())" />
+                            <span>Export to Excel</span>
+                        }
+                        else
+                        {
+                            <div class="d-flex gap-1">
+                                <FluentProgressRing Width="20px"></FluentProgressRing>
+                                <span>Exporting</span>
+                            </div>
+                        }
+                    </button>
+                </FluentStack>
+            </FluentGridItem>
+        </FluentGrid>
+    </div>
+    <div class="main-page-box" style="width: 100%;margin-top:0px !important;">
+        <FluentStack Orientation="Orientation.Vertical" VerticalGap="10">
+            <div class="d-flex justify-content-between" style="width: 100%;">
+                <div class="d-flex align-items-center justify-content-between flex-grow-1" style="padding-right: 16px;">
+                    <div class="d-flex gap-2">
+                        <div class="dropdown table-filters">
+                            <button class="btn dropdown-toggle cmbFilters" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                @cmbDivisionText
+                            </button>
+                            <ul class="dropdown-menu">
+                                <li><button class="dropdown-item" type="button" @onclick="@(() => SearchDivisions(0))">All Division</button></li>
+                                @foreach (var item in TblCons.DIVISIONS)
+                                {
+                                    <li><button class="dropdown-item" type="button" @onclick="@(() => SearchDivisions(item.Id))">@item.Name</button></li>
+                                }
+                            </ul>
+                        </div>
+                        @* @if (selectedcmbIdDiv != 0)
+                        {
+                        <div class="dropdown table-filters">
+                        <button class="btn dropdown-toggle cmbFilters" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                        @cmbDeptText
+                        </button>
+                        <ul class="dropdown-menu">
+                        <li><button class="dropdown-item" type="button" @onclick="@(() => SearchDept(0))">All Department</button></li>
+                        @foreach (var item in TblCons.DEPARTMENTS.Where(x => x.DivisionId == selectedcmbIdDiv))
+                        {
+                        <li><button class="dropdown-item" type="button" @onclick="@(() => SearchDept(item.Id))">@item.Name</button></li>
+                        }
+                        </ul>
+                        </div>
+                        } *@
+                    </div>
+                    @* <div>
+                        <div class="dropdown table-filters">
+                            <button class="btn dropdown-toggle cmbFilters" type="button" data-bs-toggle="dropdown" aria-expanded="false" data-bs-auto-close="outside">
+                                @cmbDateHiredText
+                            </button>
+                            <ul class="dropdown-menu">
+                                <li><button class="dropdown-item" type="button" @onclick="@(() => CmbDateHired("all"))">All</button></li>
+                                <li><button class="dropdown-item" type="button" @onclick="@(() => CmbDateHired("yesterday"))">Yesterday</button></li>
+                                <li><button class="dropdown-item" type="button" @onclick="@(() => CmbDateHired("lastweek"))">Last Week</button></li>
+                                <li><button class="dropdown-item" type="button" @onclick="@(() => CmbDateHired("lastmonth"))">Last Month</button></li>
+                                <li><button class="dropdown-item" type="button" @onclick="@(() => CmbDateHired("lastyear"))">Last Year</button></li>
+                                <li><button class="dropdown-item" type="button" id="myPopoverButtonr" @onclick="() => _visibleL = !_visibleL"><div class="d-flex align-items-center gap-2"><div>Custom Date Range</div><FluentIcon Value="@(new Icons.Regular.Size20.ChevronRight())" /></div></button></li>
+
+                                <FluentPopover Style="width: auto;height: auto" AnchorId="myPopoverButtonr" @bind-Open="_visibleL">
+                                    <Body>
+                                        <FluentCalendar Immediate="true"
+                                                        @bind-SelectedDates="@SelectedRange" @bind-SelectedDates:after="@DateRangeChange"
+                                                        SelectMode="CalendarSelectMode.Range" />
+                                    </Body>
+                                </FluentPopover>
+                            </ul>
+                        </div>
+                    </div> *@
+                </div>
+            </div>
+            <div style="width: 100%;border-radius: 12px;">
+                <FluentDataGrid Items="@FilteredList" Pagination="@pagination" ShowHover="true" GenerateHeader="GenerateHeaderOption.Sticky">
+                    <ChildContent>
+                        <TemplateColumn Title="Full Name" Sortable="true" SortBy="sortFullName" Width="300px">
+                            <NameEmailWithBordersImg VERIFYID="@context.Verify_Id" />
+                        </TemplateColumn>
+                        <PropertyColumn Property="@(p => p.EmployeeNo)" Title="ID No" Sortable="true" Style="font-size:13px;" />
+                        <PropertyColumn Property="@(p => p.SubPosition!.Position!.Name)" Title="Position" Sortable="true" Style="font-size:13px;" />
+                        <PropertyColumn Property="@(p => p.Division!.Name)" Title="Division" Sortable="true" Style="font-size:13px;" />
+                        <PropertyColumn Property="@(p => p.Department!.Name)" Title="Department" Sortable="true" Style="font-size:13px;" />
+                        <PropertyColumn Property="@(p => $"{p.DateHired.ToString("MM/dd/yyyy")}")" Title="Hired On" Sortable="true" Style="font-size:13px;" Width=".6fr" Align="@Align.Center" />
+                        <TemplateColumn Title="Status" Align="@Align.Center" Sortable="true" SortBy="sortStatus">
+                            <div class="@StatusChipColor(context.Status!.Name)">@context.Status?.Name</div>
+                        </TemplateColumn>
+                    </ChildContent>
+                    <EmptyContent>
+                        <FluentStack Orientation="Orientation.Vertical" HorizontalAlignment="HorizontalAlignment.Center">
+                            <img src="./images/displays/nodata.png" alt="no data image" style="width: 220px;" />
+                            <div> No Data Found.</div>
+                        </FluentStack>
+                    </EmptyContent>
+                </FluentDataGrid>
+
+                <FluentPaginator State="@pagination" />
+            </div>
+        </FluentStack>
+    </div>
+</FluentStack>
+
+@code {
+    IQueryable<EmployeeT>? FilteredList;
+    PaginationState pagination = new PaginationState { ItemsPerPage = 15 };
+    GridSort<EmployeeT> sortFullName = GridSort<EmployeeT>.ByAscending(x => x.FirstName).ThenAscending(x => x.FirstName);
+    GridSort<EmployeeT> sortStatus = GridSort<EmployeeT>.ByAscending(x => x.Status!.Name).ThenAscending(x => x.Status!.Name);
+
+    private IEnumerable<DateTime> SelectedRange = new List<DateTime>();
+    bool _visibleL;
+    string? searchValue = string.Empty;
+
+    private bool _processing = false;
+
+    protected override async Task OnInitializedAsync()
+    {
+        TblCons.EMPLOYEES = await EmpSvc.GetAllObj();
+        TblCons.EMPSTATUS = await StaticDataSvc.GetAllEmpStatus();
+        TblCons.DIVISIONS = await DivisionSvc.GetAllObj();
+        TblCons.DEPARTMENTS = await DeptSvc.GetAllObj();
+        TblCons.SUBPOSITIONS = await PositionSvc.GetAllSubPos();
+
+        FilteredList = TblCons.EMPLOYEES.Where(e => e.DateInactiveStatus == null || e.DateInactiveStatus >= DateTime.Now).AsQueryable();
+    }
+
+    public static string StatusChipColor(string status)
+    {
+        return status switch
+        {
+            "Active" => "statusActiveChip",
+            "Awol" => "statusAwolChip",
+            "Inactive" => "statusInactiveChip",
+            "Resigned" => "statusResignedChip",
+            "Terminated" => "statusTerminatedChip",
+            "Retired" => "statusRetiredChip",
+            _ => "statusRetiredChip",
+        };
+    }
+
+
+    public async Task OnExporttoExcel()
+    {
+        try
+        {
+            string startdate = DateCmbStart?.ToString("MMM dd, yyyy")!;
+            string enddate = DateCmbEnd?.ToString("MMM dd, yyyy")!;
+            string daterange;
+            if (startdate == null && enddate == null)
+            {
+                daterange = null!;
+            }
+            else
+            {
+                if (cmbDateHiredText == "Yesterday")
+                {
+                    daterange = "AS OF " + startdate!;
+                }
+                else
+                {
+                    daterange = "FROM " + startdate + " — " + enddate;
+                }
+            }
+            _processing = true;
+            ToastSvc.ShowInfo("Please wait...");
+            await Task.Delay(2000);
+            var fileBytes = await ExportExSvc.Export201PayrollAssist(FilteredList!.ToList(), TblCons.SUBPOSITIONS);
+            string fileName = $"201FileForPayrollAssists__{DateTime.Now.ToString("MM.dd.yy")}.xlsx";
+            if (cmbDivisionText != "All Division")
+            {
+                fileName = $"{cmbDivisionText}__201FileForPayrollAssists__{DateTime.Now.ToString("yyyy-MM-dd")}.xlsx";
+            }
+            await jsRuntime.InvokeAsync<object>("saveAsFile", fileName, Convert.ToBase64String(fileBytes));
+            _processing = false;
+
+        }
+        catch (Exception ex)
+        {
+            _processing = false;
+            Console.WriteLine(ex.Message);
+        }
+    }
+
+
+    #region FILTERS / CMB
+
+    private string cmbDivisionText { get; set; } = "All Division";
+    private string cmbDeptText { get; set; } = "All Department";
+    public string cmbDateHiredText = "All";
+
+    private int selectedcmbIdDiv, selectedcmbIdDept;
+
+    private void SearchDivisions(int id)
+    {
+        selectedcmbIdDiv = id;
+        if (id == 0)
+        {
+            selectedcmbIdDept = 0; cmbDeptText = "All Department";
+        }
+        cmbDivisionText = id == 0 ? "All Division" : TblCons.DIVISIONS.Where(_ => _.Id == id).FirstOrDefault()!.Name;
+        FilterCmbs();
+    }
+
+    private void SearchDept(int id)
+    {
+        selectedcmbIdDept = id;
+        cmbDeptText = id == 0 ? "All Department" : TblCons.DEPARTMENTS.Where(_ => _.Id == id).FirstOrDefault()!.Name;
+        FilterCmbs();
+    }
+
+    private DateTime? DateCmbStart;
+    private DateTime? DateCmbEnd;
+    public void CmbDateHired(string type)
+    {
+        SelectedRange = new List<DateTime>();
+        DateTime today = DateTime.Today;
+        switch (type)
+        {
+            case "lastmonth":
+                cmbDateHiredText = "Last Month";
+                _visibleL = false;
+                DateTime startOfLastMonth = new DateTime(today.Year, today.Month, 1).AddMonths(-1);
+                DateTime endOfLastMonth = new DateTime(today.Year, today.Month, 1).AddDays(-1);
+                DateCmbStart = startOfLastMonth;
+                DateCmbEnd = endOfLastMonth;
+                break;
+            case "lastyear":
+                cmbDateHiredText = "Last Year";
+                _visibleL = false;
+                DateTime startOfLastYear = new(today.Year - 1, 1, 1);
+                DateTime endOfLastYear = startOfLastYear.AddYears(1).AddDays(-1);
+                DateCmbStart = startOfLastYear;
+                DateCmbEnd = endOfLastYear;
+                break;
+            case "lastweek":
+                cmbDateHiredText = "Last Week";
+                _visibleL = false;
+                DateTime lastWeekStart = today.AddDays(-(int)today.DayOfWeek - 6);
+                DateTime lastWeekEnd = lastWeekStart.AddDays(6);
+                DateCmbStart = lastWeekStart;
+                DateCmbEnd = lastWeekEnd;
+                break;
+            case "yesterday":
+                cmbDateHiredText = "Yesterday";
+                _visibleL = false;
+                DateTime yesterday = today.AddDays(-1);
+                DateCmbStart = yesterday;
+                DateCmbEnd = yesterday.AddDays(1).AddTicks(-1);
+                break;
+            default:
+                cmbDateHiredText = "All";
+                _visibleL = false;
+                DateCmbStart = null;
+                DateCmbEnd = null;
+                break;
+        }
+        FilterCmbs();
+    }
+
+    public void DateRangeChange()
+    {
+        if (SelectedRange != null && SelectedRange.Any())
+        {
+            DateCmbStart = SelectedRange.First();
+            DateCmbEnd = SelectedRange.Last();
+            cmbDateHiredText = $"{DateCmbStart?.ToString("MM/dd/yyyy")} - {DateCmbEnd?.ToString("MM/dd/yyyy")}";
+        }
+        else
+        {
+            cmbDateHiredText = "All";
+            DateCmbStart = null;
+            DateCmbEnd = null;
+            cmbDateHiredText = string.Empty;
+        }
+        FilterCmbs();
+    }
+
+    private void FilterCmbs()
+    {
+        var activeEMps = TblCons.EMPLOYEES.Where(e => e.DateInactiveStatus == null || e.DateInactiveStatus >= DateTime.Now).ToList();
+        if (cmbDivisionText == "All Division" && cmbDeptText == "All Department")
+        {
+            if (DateCmbStart == null && DateCmbEnd == null)
+            {
+                FilteredList = activeEMps.AsQueryable();
+            }
+            else
+            {
+                FilteredList = activeEMps.Where(x => x.DateHired >= DateCmbStart && x.DateHired <= DateCmbEnd).AsQueryable();
+            }
+        }
+        else if (cmbDivisionText == "All Division" && cmbDeptText != "All Department")
+        {
+            if (DateCmbStart == null && DateCmbEnd == null)
+            {
+                FilteredList = activeEMps.Where(x => x.DepartmentId == selectedcmbIdDept).AsQueryable();
+            }
+            else
+            {
+                FilteredList = activeEMps.Where(x => x.DepartmentId == selectedcmbIdDept && x.DateHired >= DateCmbStart && x.DateHired <= DateCmbEnd).AsQueryable();
+            }
+        }
+        else if (cmbDivisionText != "All Division" && cmbDeptText == "All Department")
+        {
+            if (DateCmbStart == null && DateCmbEnd == null)
+            {
+                FilteredList = activeEMps.Where(x => x.DivisionId == selectedcmbIdDiv).AsQueryable();
+            }
+            else
+            {
+                FilteredList = activeEMps.Where(x => x.DivisionId == selectedcmbIdDiv && x.DateHired >= DateCmbStart && x.DateHired <= DateCmbEnd).AsQueryable();
+            }
+        }
+        else if (cmbDivisionText != "All Division" && cmbDeptText != "All Department")
+        {
+            if (DateCmbStart == null && DateCmbEnd == null)
+            {
+                FilteredList = activeEMps.Where(x => x.DivisionId == selectedcmbIdDiv && x.DepartmentId == selectedcmbIdDept).AsQueryable();
+            }
+            else
+            {
+                FilteredList = activeEMps.Where(x => x.DivisionId == selectedcmbIdDiv && x.DepartmentId == selectedcmbIdDept && x.DateHired >= DateCmbStart && x.DateHired <= DateCmbEnd).AsQueryable();
+            }
+        }
+    }
+    #endregion
+}

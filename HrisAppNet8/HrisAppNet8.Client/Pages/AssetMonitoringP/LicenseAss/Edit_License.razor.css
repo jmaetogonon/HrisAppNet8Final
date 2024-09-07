@@ -10,7 +10,7 @@
     background-color: #26446e;
     top: -5%;
     right: -8px;
-    z-index: 999;
+    z-index: 1;
     color: #fafaf9;
     border-radius: 20px;
     width: 35px;
@@ -254,6 +254,7 @@ fluent-tab[aria-selected="true"] .tabnum {
     position: relative;
     width: 75%;
     border-radius: 12px;
+    max-height: 230px;
 }
 
     .view-img-div:hover {

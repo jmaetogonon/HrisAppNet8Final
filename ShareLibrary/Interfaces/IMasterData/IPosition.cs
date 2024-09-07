@@ -53,7 +53,7 @@ namespace ShareLibrary.Interfaces.IMasterData
         Task<SubPositionT> DeleteSubPos(int id);
         Task<List<SubPositionT>> GetAllSubPos();
         Task<List<SubPositionT>> GetAllSubPosByPos(string code);
-        Task<int> GetExistingSubPosCount(string poscode);
+        Task<int> GetExistingSubPosCount(int posid);
         Task<SubPositionT> GetSingleSubPos(int id);
     }
 }

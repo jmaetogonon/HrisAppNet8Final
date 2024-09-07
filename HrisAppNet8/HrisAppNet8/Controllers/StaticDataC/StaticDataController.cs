@@ -60,5 +60,11 @@ namespace HrisAppNet8.Controllers.StaticDataC
             var obj = await irepo.GetAllAssetStatus();
             return Ok(obj);
         }
+        [HttpGet("GetAllUOM")]
+        public async Task<ActionResult<List<UOMT>>> GetAllUOM()
+        {
+            var obj = await irepo.GetAllUOM();
+            return Ok(obj);
+        }
     }
 }

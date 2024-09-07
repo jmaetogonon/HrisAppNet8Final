@@ -1,34 +1,37 @@
 global using HrisAppNet8.Data;
 global using Microsoft.EntityFrameworkCore;
 global using ShareLibrary.Interfaces.IAnnouncement;
-global using ShareLibrary.Interfaces.IMasterData;
-global using ShareLibrary.Interfaces.IStaticData;
-global using ShareLibrary.Interfaces.IEmployee;
-global using ShareLibrary.Interfaces.IUser;
 global using ShareLibrary.Interfaces.IAssetMasterData;
 global using ShareLibrary.Interfaces.IAssetMonitoring;
+global using ShareLibrary.Interfaces.IEmployee;
+global using ShareLibrary.Interfaces.IMasterData;
+global using ShareLibrary.Interfaces.IStaticData;
+global using ShareLibrary.Interfaces.IUser;
 global using ShareLibrary.Models.AnnouncementM;
-global using ShareLibrary.Models.MasterDataM;
-global using ShareLibrary.Models.StaticDataM;
+global using ShareLibrary.Models.AssetMasterDataM;
 global using ShareLibrary.Models.EmployeeM;
 global using ShareLibrary.Models.EmployeeM.EducationM;
+global using ShareLibrary.Models.MasterDataM;
+global using ShareLibrary.Models.StaticDataM;
 global using ShareLibrary.Models.UserM;
 global using ShareLibrary.Models.UserM.AuditLogM;
-global using ShareLibrary.Models.AssetMasterDataM;
-global using ShareLibrary.Models.AssetMonitoringM;
+global using ShareLibrary.Models.AssetMonitoringM.Consumable;
+global using ShareLibrary.Models.AssetMonitoringM.License;
+global using ShareLibrary.Models.AssetMonitoringM.Accessory;
+global using ShareLibrary.Models.AssetMonitoringM.MainAss;
 using HrisAppNet8.Client.GlobalService;
+using HrisAppNet8.Client.Services.ExportExcelS;
 using HrisAppNet8.Components;
 using HrisAppNet8.Implementations.AnnouncementR;
+using HrisAppNet8.Implementations.AssetMasterDataR;
+using HrisAppNet8.Implementations.AssetMonitoringR;
 using HrisAppNet8.Implementations.EmployeeR;
 using HrisAppNet8.Implementations.MasterDataR;
 using HrisAppNet8.Implementations.StaticDataR;
+using HrisAppNet8.Implementations.UserR;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.FluentUI.AspNetCore.Components;
 using Microsoft.FluentUI.AspNetCore.Components.Components.Tooltip;
-using HrisAppNet8.Client.Services.ExportExcelS;
-using HrisAppNet8.Implementations.UserR;
-using HrisAppNet8.Implementations.AssetMasterDataR;
-using HrisAppNet8.Implementations.AssetMonitoringR;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -97,6 +100,7 @@ builder.Services.AddScoped<IAssetSubCategory, AssetSubCategoryRepo>();
 builder.Services.AddScoped<IAssetSubCategory2, AssetSubCategory2Repo>();
 builder.Services.AddScoped<IAccessoryAsset, AccessoryAssetRepo>();
 builder.Services.AddScoped<ILicenseAsset, LicenseAssetRepo>();
+builder.Services.AddScoped<IConsumableAsset, ConsumableRepo>();
 
 builder.Services.AddScoped<IMainAsset, MainAssetRepo>();
 

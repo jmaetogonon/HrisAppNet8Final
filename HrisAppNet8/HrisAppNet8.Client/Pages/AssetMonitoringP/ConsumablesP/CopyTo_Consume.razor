@@ -1,0 +1,391 @@
+﻿@implements IDialogContentComponent<ConsumablesT>
+
+<!-- Header -->
+<FluentDialogHeader ShowDismiss="true">
+    <div class="d-flex flex-column">
+        <FluentLabel Typo="Typography.PaneHeader">
+            Copy Accessory
+        </FluentLabel>
+        <FluentLabel Typo="Typography.Body" Style="color: #b2b4c6;">
+            Fill out the necessary information
+        </FluentLabel>
+    </div>
+</FluentDialogHeader>
+
+<!-- Body -->
+<FluentDialogBody Style="max-height: 650px;overflow-y: auto;overflow-x: hidden;padding:0px 8px;">
+    <div class="row">
+        <div class="col-sm-12 col-md-4">
+            <div class="span-title">Image</div>
+            <div style="border: 2px solid #dee2e6;border-radius: 16px;display: flex;justify-content: center;margin-top: 12px;background-color: #fbfbfb;">
+                <img src="@ImgBase64" alt="dp" style="width: 100%;object-fit: fill;border-radius: 14px;" />
+            </div>
+            <div style="display: flex;justify-content: center;margin-top: 8px;border-radius: 16px;">
+                <FluentInputFile @ref="@myImgUploader" OnInputFileChange="@UploadImage" AnchorId="MyUploadStream" DragDropZoneVisible="false" Mode="InputFileMode.Stream" Multiple="false" Accept="image/*" />
+
+                <button id="MyUploadStream" class="btn btn-upload-img">Upload Image</button>
+            </div>
+        </div>
+        <div class="col">
+            <EditForm @ref="@_editForm" Model="@NewObj" FormName="add_form" OnValidSubmit="SaveButton">
+                <DataAnnotationsValidator />
+                <div class="form-group mb-2">
+                    <label class="form-label">Type</label>
+                    <InputSelect @bind-Value="NewObj.TypeId" class="form-select">
+                        @foreach (var item in TblCons.ASSTYPES)
+                        {
+                            <option value="@item.Id">@item.AType_Name</option>
+                        }
+                    </InputSelect>
+                    <ValidationMessage For="()=>NewObj.TypeId" />
+                </div>
+
+                <div class="form-group mb-2">
+                    <label class="form-label">Category</label>
+                    <InputSelect @bind-Value="NewObj.CategoryId" @bind-Value:after="@OnChangeCat" class="form-select">
+                        @foreach (var item in TblCons.ASSCATEGORIES)
+                        {
+                            <option value="@item.Id">@item.ACat_Name</option>
+                        }
+                    </InputSelect>
+                    <ValidationMessage For="()=>NewObj.CategoryId" />
+                </div>
+
+                <div class="form-group mb-2">
+                    <label class="form-label">Sub Category</label>
+                    <InputSelect @bind-Value="NewObj.SubCategoryId" @bind-Value:after="@OnGenerateCode" class="form-select" disabled="@isdisabledsubcat">
+                        <option value="0"></option>
+                        @foreach (var item in TblCons.ASSSUBCATEGORIES.Where(e => e.CategoryId == NewObj.CategoryId))
+                        {
+                            <option value="@item.Id">@item.ASubCat_Name</option>
+                        }
+                    </InputSelect>
+                    <ValidationMessage For="()=>NewObj.SubCategoryId" />
+                </div>
+
+                <div class="form-group mb-2">
+                    <label class="form-label">Sub Category 2</label>
+                    <InputSelect @bind-Value="NewObj.SubCategory2Id" class="form-select">
+                        <option value="null">Others</option>
+                        @foreach (var item in TblCons.ASSSUBCATEGORIES2.Where(e => e.CategoryId == NewObj.CategoryId && e.SubCategoryId == NewObj.SubCategoryId))
+                        {
+                            <option value="@item.Id">@item.ASubCat2_Name</option>
+                        }
+                    </InputSelect>
+                    <ValidationMessage For="()=>NewObj.SubCategory2Id" />
+                </div>
+
+                <div class="form-group mb-2">
+                    <label class="form-label">Location</label>
+                    <InputSelect @bind-Value="NewObj.AreaId" class="form-select">
+                        @foreach (var item in TblCons.AREAS)
+                        {
+                            <option value="@item.Id">@item.Name</option>
+                        }
+                    </InputSelect>
+                    <ValidationMessage For="()=>NewObj.AreaId" />
+                </div>
+
+                <div class="form-group mb-2">
+                    <label class="form-label">Name</label>
+                    <InputText @bind-Value="NewObj.Cons_Name" class="form-control" />
+                    <ValidationMessage For="()=>NewObj.Cons_Name" />
+                </div>
+                <div class="form-group mb-2">
+                    <label class="form-label">Description</label>
+                    <InputText @bind-Value="NewObj.Cons_Desc" class="form-control" />
+                </div>
+
+                <div class="form-group mb-2">
+                    <label class="form-label">Unit of Measurement (UOM)</label>
+                    <InputSelect @bind-Value="NewObj.UOMId" class="form-select">
+                        <option value="null">Others</option>
+                        @foreach (var item in TblCons.UOM)
+                        {
+                            <option value="@item.Id">@item.Description (@item.Code)</option>
+                        }
+                    </InputSelect>
+                    <ValidationMessage For="()=>NewObj.UOMId" />
+                </div>
+
+                <div class="form-group mb-2">
+                    <label class="form-label">Product ID</label>
+                    <InputText @bind-Value="NewObj.ProductID" class="form-control" />
+                </div>
+
+                <div class="form-group mb-2">
+                    <label class="form-label">Remarks</label>
+                    <div style="display: flex;align-items: center;gap: 8px;">
+                        <InputText @bind-Value="@newRemark" class="form-control" style="font-weight:500;" />
+                        <div>
+                            <button id="chip-add" type="button" class="btn btn-add-icon-only" @onclick="@AddNewRemark"><FluentIcon Value="@(new Icons.Regular.Size16.Add())" /></button>
+                            <FluentTooltip Anchor="chip-add" Position="TooltipPosition.Bottom" Delay="0">Add</FluentTooltip>
+                        </div>
+                    </div>
+
+                    <FluentStack HorizontalGap="6" Style="margin-top: 6px;" Wrap="true">
+                        @foreach (var item in listOfRemarks)
+                        {
+                            <div class="btn-chip-skills">
+                                @item.Remark
+                                <i class="bi bi-x-circle-fill" @onclick="@(() => RemoveNewRemark(item.Remark))"></i>
+                            </div>
+                        }
+                    </FluentStack>
+                </div>
+            </EditForm>
+
+        </div>
+    </div>
+</FluentDialogBody>
+
+<!-- Footer -->
+<FluentDialogFooter>
+    <button @onclick="CancelAsync" type="button" class="btn btn-dialog-cancel">Cancel</button>
+    @if (isSaving)
+    {
+        <button disabled type="button" class="btn btn-dialog-save">
+            <FluentProgressRing></FluentProgressRing>
+            Save
+        </button>
+    }
+    else
+    {
+        <button type="button" @onclick="SaveButton" class="btn btn-dialog-save">Save</button>
+    }
+</FluentDialogFooter>
+
+@code {
+    [CascadingParameter] public FluentDialog Dialog { get; set; } = default!;
+    [Parameter] public ConsumablesT Content { get; set; } = default!;
+    public ConsumablesT NewObj = new();
+
+    EditForm? _editForm;
+
+    public List<ConsumableRemarksT> listOfRemarks = new();
+    private bool isSaving;
+
+
+    private string ImgBase64 = "./images/icons/asset-holder.jpg";
+
+    bool isdisabledsubcat = true;
+    private string newRemark = "";
+
+    string newcode = "";
+    protected override async Task OnParametersSetAsync()
+    {
+        var imgbyte = await ConsumbleSvc.GetImageProfileByte(Content.AssetCode);
+        ImgBase64 = $"data:image/*;base64,{Convert.ToBase64String(imgbyte)}";
+
+        NewObj = new()
+            {
+                TypeId = Content.TypeId,
+                CategoryId = Content.CategoryId,
+                SubCategoryId = Content.SubCategoryId,
+                SubCategory2Id = Content.SubCategory2Id,
+                AreaId = Content.AreaId,
+                Cons_Name = Content.Cons_Name,
+                Cons_Desc = Content.Cons_Desc,
+                ProductID = Content.ProductID,
+                Quantity = 1,
+                UOMId = 1,
+                PurchaseDate = null,
+                PricePerUOM = 0,
+                TotalPurchaseAmount = 0,
+                DateCreated = DateTime.Now,
+                CreatedById = ClaimCons.Emp_Id
+            };
+    }
+
+    private async Task SaveButton()
+    {
+        if (_editForm!.EditContext!.Validate())
+        {
+            isSaving = true;
+
+            await OnGenerateCode();
+
+            NewObj.AssetCode = newcode;
+            NewObj.JMCode = newcode;
+
+            await ConsumbleSvc.CreateObj(NewObj);
+            await SaveNewRemark(NewObj.AssetCode);
+
+            if (ImageList.Count != 0)
+            {
+                foreach (var item in ImageList)
+                {
+                    ConsumableImageT _newmodelimg = new()
+                        {
+                            AssetCode = NewObj.AssetCode,
+                            Img_Filename = item.Img_Filename,
+                            Img_Contenttype = item.Img_Contenttype,
+                            Img_URL = item.Img_URL,
+                            CategoryId = NewObj.CategoryId,
+                            SubCategoryId = NewObj.SubCategoryId,
+                            Img_Data = item.Img_Data,
+                            Img_Date = DateTime.Now,
+                            JM_Code = NewObj.JMCode,
+                            Remarks = "First image uploaded.",
+
+                        };
+                    await ConsumbleSvc.CreateAssetImage(_newmodelimg);
+                }
+            }
+            else
+            {
+                var currimgmodel = await ConsumbleSvc.GetImageProfileModel(Content.AssetCode);
+                if (currimgmodel != null)
+                {
+                    var imgbyte = await ConsumbleSvc.GetImageProfileByte(currimgmodel.AssetCode);
+
+                    ConsumableImageT _newmodelimg = new()
+                        {
+                            AssetCode = NewObj.AssetCode,
+                            Img_Filename = currimgmodel.Img_Filename,
+                            Img_Contenttype = currimgmodel.Img_Contenttype,
+                            Img_URL = currimgmodel.Img_URL,
+                            CategoryId = NewObj.CategoryId,
+                            SubCategoryId = NewObj.SubCategoryId,
+                            Img_Data = imgbyte,
+                            Img_Date = DateTime.Now,
+                            JM_Code = NewObj.JMCode,
+                            Remarks = "First image uploaded.",
+
+                        };
+                    await ConsumbleSvc.CreateAssetImage(_newmodelimg);
+                }
+            }
+
+            await Dialog.CloseAsync(Content); await Dialog.CloseAsync(Content);
+        }
+    }
+
+    private async Task OnGenerateCode()
+    {
+        int lastCount = await ConsumbleSvc.GetLastCode(NewObj.CategoryId, NewObj.SubCategoryId) + 1;
+
+        var catcode = TblCons.ASSCATEGORIES.Where(e => e.Id == NewObj.CategoryId).FirstOrDefault()!.ACat_Code;
+        var subcode = TblCons.ASSSUBCATEGORIES.Where(e => e.Id == NewObj.SubCategoryId).FirstOrDefault()!.ASubCat_Code;
+        string rolesCode = lastCount.ToString().PadLeft(4, '0');
+        newcode = $"{catcode}-{subcode}-{rolesCode}";
+    }
+    private void OnChangeCat()
+    {
+        isdisabledsubcat = false;
+        NewObj.SubCategoryId = 0;
+        NewObj.SubCategory2Id = null;
+        NewObj.JMCode = "";
+        NewObj.AssetCode = "";
+    }
+
+    #region REMARKS
+
+    public async Task SaveNewRemark(string code)
+    {
+        var validItem = listOfRemarks
+           .Where(obj => !string.IsNullOrEmpty(obj.Remark))
+           .ToList();
+
+        if (validItem.Count == 0)
+        {
+            return;
+        }
+
+        foreach (var item in validItem)
+        {
+            item.ConsumableCode = code;
+
+            int isExistTech = await ConsumbleSvc.GetExistRemark(item.VerifyId);
+            if (isExistTech == 0)
+            {
+                await ConsumbleSvc.CreateRemark(item);
+            }
+            else
+            {
+                await ConsumbleSvc.UpdateRemark(item);
+            }
+        }
+
+        listOfRemarks.Clear();
+    }
+
+    private void AddNewRemark()
+    {
+        var verifyCode = DateTime.Now.ToString("yyyyMMddhhmmssfff");
+        listOfRemarks.Add(new ConsumableRemarksT { VerifyId = verifyCode, ConsumableCode = Content.AssetCode, Remark = newRemark });
+        newRemark = "";
+    }
+
+    private void RemoveNewRemark(string name)
+    {
+        var itemToRemove1 = listOfRemarks.FirstOrDefault(item => item.Remark == name);
+        if (itemToRemove1 != null)
+            listOfRemarks.Remove(itemToRemove1);
+    }
+    #endregion
+
+    #region IMG VARIABLES
+
+    private FluentInputFile? myImgUploader = default!;
+    private List<ConsumableImageT> ImageList { get; set; } = [];
+
+
+    public async Task UploadImage(InputFileChangeEventArgs e)
+    {
+        long imgSize = long.MaxValue;
+        var IBrows = e.File;
+        var ImgFileName = e.File.Name;
+        var ImgContentType = e.File.ContentType;
+
+        byte[] ImgBuffer;
+        string ImageUrl;
+        MultipartFormDataContent StoreImage = [];
+
+        using (var stream = IBrows.OpenReadStream(imgSize))
+        using (var memoryStream = new MemoryStream())
+        {
+            await stream.CopyToAsync(memoryStream);
+            ImgBuffer = memoryStream.ToArray();
+        }
+
+        ImageUrl = $"data:{ImgContentType};base64,{Convert.ToBase64String(ImgBuffer)}";
+
+        if (e.File.Name is null)
+        {
+            ImgBase64 = "./images/icons/asset-holder.jpg";
+            return;
+        }
+        else
+        {
+            var _removemodel = ImageList.FirstOrDefault();
+            ImageList.Remove(_removemodel!);
+            using var content = new MultipartFormDataContent();
+            var fileContent = new ByteArrayContent(ImgBuffer);
+            fileContent.Headers.ContentType = new System.Net.Http.Headers.MediaTypeHeaderValue(ImgContentType);
+
+            StoreImage.Add(content: fileContent, name: "\"files\"", fileName: ImgFileName);
+
+            ConsumableImageT _model = new()
+                {
+                    Img_Filename = ImgFileName,
+                    Img_URL = ImageUrl,
+                    Img_Contenttype = ImgContentType,
+                    Img_Date = DateTime.Now,
+                    Img_Data = ImgBuffer,
+                    CategoryId = 1,
+                    SubCategoryId = 1,
+                };
+
+            ImageList.Add(_model);
+            ImgBase64 = $"data:image/{ImgContentType};base64,{Convert.ToBase64String(ImgBuffer)}";
+
+            content.Dispose();
+            fileContent.Dispose();
+        }
+    }
+    #endregion
+
+    private async Task CancelAsync() => await Dialog.CancelAsync();
+
+}

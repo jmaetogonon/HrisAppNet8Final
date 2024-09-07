@@ -65,7 +65,7 @@
                         <PropertyColumn Property="@(p => string.IsNullOrEmpty(p.Name) ? "-" : p.Name)" Title="Name" Sortable="true" Width=".8fr" />
                         <PropertyColumn Property="@(p => string.IsNullOrEmpty(p.Model) ? "-" : p.Model)" Title="Model" Sortable="true" Width=".8fr" />
                         <PropertyColumn Property="@(p => p.Category!.ACat_Name)" Title="Category" Sortable="true" Width="1.2fr" />
-                        <PropertyColumn Property="@(p => string.IsNullOrEmpty(p.Serial) ? "-" : p.Serial)" Title="Serial" Sortable="true" Width=".8fr" />
+                        <PropertyColumn Property="@(p => string.IsNullOrEmpty(p.Serial) ? "-" : p.Serial)" Title="Serial" Sortable="true" Width=".6fr" />
                         <TemplateColumn Title="Status" Align="Align.Center">
                             @{
                                 var statusStyles = new Dictionary<int, string>
@@ -84,8 +84,13 @@
                             }
                             <div style="@style">@context.AssetStatus?.Name</div>
                         </TemplateColumn>
-                        <TemplateColumn Width=".4fr" Title="Action" Align="@Align.End">
-                            <button type="button" class="btn btn-grid-update" @onclick="@(() => OpenEditDialog(context))"><div style="color: #faf9f9;font-size: 12px;font-family: 'Sugoe';">i</div></button>
+                        <TemplateColumn Width=".4fr" Title="Action" Align="@Align.Center">
+                            <FluentStack>
+                                <button type="button" id="@($"ttviewdetails{context.Id}")" class="btn btn-grid-update" @onclick="@(() => OpenEditDialog(context))"><div style="color: #faf9f9;font-size: 12px;font-family: 'Sugoe';">i</div></button>
+                                <FluentTooltip Anchor="@($"ttviewdetails{context.Id}")" Delay="0" Position="TooltipPosition.Bottom">View Details</FluentTooltip>
+                                <button type="button" id="@($"ttcopyto{context.Id}")" class="btn btn-grid-update" @onclick="@(() => OpenCopyToDialog(context))"><FluentIcon Value="@(new Icons.Regular.Size20.CopyAdd())" /></button>
+                                <FluentTooltip Anchor="@($"ttcopyto{context.Id}")" Delay="0" Position="TooltipPosition.Bottom">Copy To</FluentTooltip>
+                            </FluentStack>
                         </TemplateColumn>
                     </ChildContent>
                     <EmptyContent>
@@ -113,17 +118,6 @@
 
     protected override async Task OnInitializedAsync()
     {
-        #region CURRENT USER
-        if (TblCons.EMPLOYEES.Count == 0)
-        {
-            TblCons.EMPLOYEES = await EmpSvc.GetAllObj();
-            TblCons.CURRENTUSER = TblCons.EMPLOYEES.FirstOrDefault(x => x.Id == ClaimCons.Emp_Id);
-
-            var imgbyte = await EmpSvc.GetImageByte(TblCons.CURRENTUSER!.Verify_Id, TblCons.CURRENTUSER.GenderId);
-            TblCons.CURRENTUSERPICTURE = $"data:image/*;base64,{Convert.ToBase64String(imgbyte)}";
-            await InvokeAsync(StateHasChanged);
-        }
-        #endregion
         TblCons.ASSETSTATUS = await StaticDataSvc.GetAllAssetStatus();
         TblCons.MAINASSETS = await MainAssetSvc.GetAllObj();
         FilteredList = TblCons.MAINASSETS.AsQueryable();
@@ -210,9 +204,6 @@
     #endregion
 
 
-
-
-
     private async Task OpenAddDialog()
     {
         var dialog = await DialogSvc.ShowDialogAsync<Add_MainAss>(null!, new DialogParameters()
@@ -221,7 +212,7 @@
                 Width = "750px",
                 Height = "auto",
                 PreventDismissOnOverlayClick = true,
-                TrapFocus = false
+                TrapFocus = false,
             });
 
         DialogResult? result = await dialog.Result;
@@ -234,5 +225,30 @@
     }
 
     private void OpenEditDialog(AssetMasterT obj) => NavManager.NavigateTo($"/main-asset/details/{obj.Id}");
+
+    private async Task OpenCopyToDialog(AssetMasterT obj)
+    {
+
+        var dialog = await DialogSvc.ShowDialogAsync<CopyTo_MainAss>(obj, new DialogParameters()
+            {
+                TrapFocus = true,
+                Modal = true,
+                Width = "750px",
+                Height = "auto",
+                PreventDismissOnOverlayClick = true
+            });
+
+        DialogResult? result = await dialog.Result;
+        if (result.Cancelled)
+        {
+            return;
+        }
+        if (result.Data is not null)
+        {
+            TblCons.MAINASSETS = await MainAssetSvc.GetAllObj();
+            FilteredList = TblCons.MAINASSETS.AsQueryable();
+            ToastSvc.ShowSuccess("Copied Successfully");
+        }
+    }
 
 }

@@ -1,0 +1,99 @@
+﻿@page "/dashboard"
+@using HrisAppNet8.Client.Pages.DashboardP.Components
+
+@rendermode InteractiveAuto
+<PageTitle>Dashboard</PageTitle>
+
+<div class="row">
+    @* EVALUATION NOTIF *@
+    <div class="col-sm-12 col-lg-9">
+        <div class="row" style="margin-bottom: 32px;">
+            <div class="col-sm-12">
+                <EvalCheckNow_panel />
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-sm-12 col-lg-3">
+                <BoxCounts_panel Title="Active Employees" Count="@countActiveEmployees" Icon="@(new Icons.Regular.Size24.PersonAvailable())" IconColor="fill: #427D9D;" Link="/employees?status=active" />
+            </div>
+            <div class="col-sm-12 col-lg-3">
+                <BoxCounts_panel Title="Retired Employees" Count="@countInactiveEmployees" Icon="@(new Icons.Regular.Size24.PersonDelete())" IconColor="fill: #ff9800;" Link="/employees?status=inactive" />
+            </div>
+            <div class="col-sm-12 col-lg-3">
+                <BoxCounts_panel Title="Required Manpower" Count="@countRequiredManpower" Icon="@(new Icons.Regular.Size24.PersonAdd())" IconColor="fill: #9a98e3;" Link="/plantilla" />
+            </div>
+            <div class="col-sm-12 col-lg-3">
+                <BoxCounts_panel Title="Vacancies as of Today" Count="@countTotalVacancy" Icon="@(new Icons.Regular.Size24.CalendarDataBar())" IconColor="fill: #e97777;" Link="/vacancies" />
+            </div>
+        </div>
+    </div>
+    @* ANNOUNCEMENT *@
+    <div class="col-sm-12 col-lg-3">
+        <div class="bday-ann-panel">
+            <div id="bdayAnnounceCarousel" class="carousel slide" data-bs-ride="carousel">
+                <!-- Indicators -->
+                <div class="carousel-indicators">
+                    <button type="button" data-bs-target="#bdayAnnounceCarousel" data-bs-slide-to="0" class="active" aria-current="true" aria-label="Slide 1"></button>
+                    <button type="button" data-bs-target="#bdayAnnounceCarousel" data-bs-slide-to="1" aria-label="Slide 2"></button>
+                </div>
+                <div class="carousel-inner">
+                    <div class="carousel-item active">
+                        <div class="d-block h-100 w-100">
+                            <Bday_panel />
+                        </div>
+                    </div>
+                    <div class="carousel-item">
+                        <div class="d-block h-100 w-100">
+                            <Announcement_panel />
+                        </div>
+                    </div>
+                </div>
+                @* <button class="carousel-control-prev" type="button" data-bs-target="#bdayAnnounceCarousel" data-bs-slide="prev">
+                    <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+                    <span class="visually-hidden">Previous</span>
+                </button>
+                <button class="carousel-control-next" type="button" data-bs-target="#bdayAnnounceCarousel" data-bs-slide="next">
+                    <span class="carousel-control-next-icon" aria-hidden="true"></span>
+                    <span class="visually-hidden">Next</span>
+                </button> *@
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row" style="margin-top: 32px;">
+    <div class="col-sm-12 col-lg-8">
+        <EmpHeadCountVSPlantilla_panel />
+    </div>
+    <div class="col-sm-12 col-lg-4">
+        <EmpCountByDivision_panel />
+    </div>
+</div>
+
+@code {
+    public string countActiveEmployees = "0";
+    public string countInactiveEmployees = "0";
+    public string countRequiredManpower = "0";
+    public string countTotalVacancy = "0";
+
+    FluentHorizontalScroll _horizontalScroll = default!;
+
+    private Timer? _timer;
+
+    protected override async Task OnInitializedAsync()
+    {
+        TblCons.EMPLOYEES = await EmpSvc.GetAllObj();
+        TblCons.FOREVALUATIONS = await EmpSvc.GetAllForEval();
+        TblCons.SUBPOSITIONS = await PositionSvc.GetAllSubPos();
+        TblCons.ANNOUNCEMENTS = await AnnounceSvc.GetAllObj();
+        TblCons.DIVISIONS = await DivisionSvc.GetAllObj();
+        TblCons.DIVISIONNAMES = await DivisionSvc.GetAllDivisionName();
+
+        countActiveEmployees = TblCons.EMPLOYEES.Where(e => e.StatusId == 1).Count().ToString();
+        countInactiveEmployees = TblCons.EMPLOYEES.Where(e => e.StatusId != 1).Count().ToString();
+        countRequiredManpower = TblCons.SUBPOSITIONS.Where(e => e.Status != "Inactive").Count().ToString();
+        countTotalVacancy = TblCons.SUBPOSITIONS.Where(e => e.Status == "Vacant").Count().ToString();
+
+    }
+
+}

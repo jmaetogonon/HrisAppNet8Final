@@ -1,0 +1,221 @@
+﻿@using System.Globalization
+@using ChartJs.Blazor;
+@using ChartJs.Blazor.Common
+@using ChartJs.Blazor.Common.Axes
+@using ChartJs.Blazor.Common.Axes.Ticks
+@using ChartJs.Blazor.Common.Enums
+@using ChartJs.Blazor.Common.Handlers
+@using ChartJs.Blazor.Common.Time
+@using ChartJs.Blazor.Util
+@using ChartJs.Blazor.Interop
+@using ChartJs.Blazor.LineChart
+
+<style>
+    .divbarchart {
+        height: 19rem;
+    }
+    .chart-panel {
+        border-radius: 20px;
+        box-shadow: -5px -5px 10px #fff,5px 5px 10px #cacdcf;
+        height: 24rem;
+        padding: 28px;
+    }
+</style>
+<div class="chart-panel">
+<div style="font-size: 16px;font-weight: 600;">Employee Headcount vs Plantilla</div>
+
+<div class="divbarchart" style="margin-top: 10px">
+    <Chart Config="_lineconfig"></Chart>
+</div>
+</div>
+@code {
+    protected override void OnParametersSet()
+    {
+        dataforline = GetLast12MonthsLabels();
+
+        FilterLineEmployeeActual();
+        FilterLineEmployeePlantilla();
+        FilterLineEmployeeInactives();
+        ConfigureLineConfig();
+    }
+
+    #region LINE CHART
+
+    private int[] EmployeeCountActual= [];
+    private int[] EmployeeCountPlantilla= [];
+    private int[] InactiveEmployeeCount= [];
+
+    public LineConfig _lineconfig = new()
+        {
+            Options = new LineOptions
+            {
+                Responsive = true,
+                Title = new OptionsTitle
+                {
+                    Display = false,
+                    Text = "Employee Count by Department",
+                },
+                Legend = new Legend
+                {
+                    Display = true,
+                    Position = ChartJs.Blazor.Common.Enums.Position.Top
+                },
+                MaintainAspectRatio = false,
+                Tooltips = new Tooltips
+                {
+                    Mode = InteractionMode.Nearest,
+                    Intersect = false
+                },
+                Hover = new Hover
+                {
+                    Mode = InteractionMode.Nearest,
+                    Intersect = false
+                },
+                Scales = new Scales
+                {
+                    XAxes = new List<CartesianAxis>
+                    {
+                        new CategoryAxis
+                        {
+                            ScaleLabel = new ScaleLabel
+                            {
+                                LabelString = "Last 12 Months",
+                                Display = true,
+                            },
+                        }
+                    },
+                    YAxes = new List<CartesianAxis>
+                    {
+                        new LinearCartesianAxis
+                        {
+                            Ticks = new LinearCartesianTicks
+                            {
+                                BeginAtZero = true,
+                            }
+                        }
+                    }
+                },
+            }
+        };
+
+    private void ConfigureLineConfig()
+    {
+        _lineconfig.Data.Labels.Clear();
+        _lineconfig.Data.Datasets.Clear();
+
+        // Add labels for all months
+        foreach (var monthLabel in dataforline)
+        {
+            DateTime dateTime = Convert.ToDateTime(monthLabel);
+
+            _lineconfig.Data.Labels.Add(dateTime.ToString("MMM yyyy"));
+        }
+
+        Random rd = new();
+        var color = String.Format("#{0:X6}", rd.Next(0x1000000));
+
+        LineDataset<int> dataset = new(EmployeeCountActual)
+            {
+                Label = "Employee Headcount",
+                BackgroundColor = "#966c03",
+                BorderColor = "#d19c1b",
+                Fill = FillingMode.Disabled
+            };
+
+        LineDataset<int> dataset2 = new(EmployeeCountPlantilla)
+            {
+                Label = "Plantilla",
+                BackgroundColor = "#8b5694",
+                BorderColor = "#BB9CC0",
+                Fill = FillingMode.Disabled
+            };
+
+        LineDataset<int> dataset3 = new(InactiveEmployeeCount)
+            {
+                Label = "Retired Employees",
+                BackgroundColor = "#ff3d3d",
+                BorderColor = "#F49696",
+                Fill = FillingMode.Disabled
+            };
+
+        _lineconfig.Data.Datasets.Add(dataset);
+        _lineconfig.Data.Datasets.Add(dataset2);
+        _lineconfig.Data.Datasets.Add(dataset3);
+    }
+
+    //employee count daily vs plantilla
+    private void FilterLineEmployeeActual()
+    {
+        List<int> empCountActual = new();
+
+        foreach (var item in dataforline)
+        {
+            string format = "yyyy-MM-dd";
+            DateTime dateTime = DateTime.ParseExact(item, format, CultureInfo.InvariantCulture);
+
+            var countEmployee = TblCons.EMPLOYEES.Where(e => (e.DateHired.Date <= dateTime.Date) && (e.DateInactiveStatus == null || e.DateInactiveStatus.Value.Date > dateTime.Date)).Count();
+            empCountActual.Add(countEmployee);
+        }
+        EmployeeCountActual = empCountActual.ToArray();
+    }
+
+    private void FilterLineEmployeePlantilla()
+    {
+        List<int> empCountPlantilla = new();
+        List<string> labels = GetLast12MonthsLabels();
+
+        foreach (var label in labels)
+        {
+            string[] dateParts = label.Split('-');
+            int year = int.Parse(dateParts[0]);
+            int month = int.Parse(dateParts[1]);
+
+            DateTime dateTime = Convert.ToDateTime(label);
+
+
+            var monthlyTotal = TblCons.SUBPOSITIONS
+                .Where(s => s.DateCreated?.Date <= dateTime.Date && (s.DateInactive == null || s.DateInactive?.Date > dateTime.Date))
+                .Count();
+
+            empCountPlantilla.Add(monthlyTotal);
+        }
+
+        EmployeeCountPlantilla = empCountPlantilla.ToArray();
+    }
+
+    private void FilterLineEmployeeInactives()
+    {
+        List<int> empCountInactives = new();
+
+        foreach (var item in dataforline)
+        {
+            string format = "yyyy-MM-dd";
+            DateTime dateTime = DateTime.ParseExact(item, format, CultureInfo.InvariantCulture);
+
+            var countEmployee = TblCons.EMPLOYEES.Where(e => e.DateInactiveStatus != null && e.DateInactiveStatus?.Month == dateTime.Month && e.DateInactiveStatus?.Year == dateTime.Year).Count();
+            empCountInactives.Add(countEmployee);
+        }
+        InactiveEmployeeCount = empCountInactives.ToArray();
+    }
+
+
+    private List<string> dataforline = new();
+
+    private static List<string> GetLast12MonthsLabels()
+    {
+        List<string> labels = new();
+
+        DateTime currentDate = DateTime.Now;
+
+        for (int i = 0; i < 12; i++)
+
+        {
+            labels.Add(currentDate.ToString("yyyy-MM-dd"));
+            currentDate = currentDate.AddMonths(-1);
+        }
+        labels.Reverse();
+        return labels;
+    }
+
+    #endregion LINE CHART
+}

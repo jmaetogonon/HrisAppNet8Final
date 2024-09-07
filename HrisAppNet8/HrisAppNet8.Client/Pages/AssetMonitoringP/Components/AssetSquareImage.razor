@@ -19,7 +19,7 @@
                     imagemodel = await MainAssetSvc.GetImageProfileByte(assetcode);
                     break;
                 case "consumable":
-                    imagemodel = await AccessAssSvc.GetImageProfileByte(assetcode);
+                    imagemodel = await ConsumbleSvc.GetImageProfileByte(assetcode);
                     break;
                 case "license":
                     imagemodel = await LicenseAssSvc.GetImageProfileByte(assetcode);

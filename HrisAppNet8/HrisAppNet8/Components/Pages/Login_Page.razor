@@ -157,7 +157,7 @@
     private async Task OnAuthenticate()
     {
         _processing = true;
-        var _useraccount = dataContext.UserMasterT.Where(a => a.Username == LogVM.Username).FirstOrDefault();
+        var _useraccount = dataContext.UserMasterT.Where(a => a.Username == LogVM.Username).Include(e=>e.Employee).Include(e=>e.Employee!.SubPosition).Include(e=>e.Employee!.SubPosition!.Position).FirstOrDefault();
         if (_useraccount is null || _useraccount.Password != LogVM.Password)
         {
             _showAlert = true;
@@ -172,6 +172,11 @@
             new Claim(ClaimTypes.Name, LogVM.Username!),
             new Claim(ClaimTypes.Role, _useraccount.Role),
             new Claim(ClaimTypes.Sid, _useraccount.EmployeeId.ToString()), //EMPLOYEE ID
+            new Claim(ClaimTypes.GivenName, $"{_useraccount.Employee?.FirstName} {_useraccount.Employee?.LastName}"), //EMPLOYEE NAME
+            new Claim(ClaimTypes.Dns, _useraccount.Employee!.SubPosition!.Position!.Name),
+            new Claim(ClaimTypes.AuthorizationDecision, _useraccount.Employee!.SubPosition!.Position!.Supervisory),
+            new Claim(ClaimTypes.WindowsDeviceGroup, _useraccount.Employee!.DepartmentId.ToString()),
+            new Claim(ClaimTypes.Gender, _useraccount.Employee!.GenderId.ToString()),
         };
 
         var _identity = new ClaimsIdentity(_claims, CookieAuthenticationDefaults.AuthenticationScheme);
@@ -179,14 +184,11 @@
         await _httpContext!.SignInAsync(_principal);
 
 
-
-        TblCons.EMPLOYEES = await EmpSvc.GetAllObj();
-        TblCons.CURRENTUSER = TblCons.EMPLOYEES.FirstOrDefault(x => x.Id == _useraccount.EmployeeId);
-        var imgbyte = await EmpSvc.GetImageByte(TblCons.CURRENTUSER!.Verify_Id, TblCons.CURRENTUSER.GenderId);
+        var imgbyte = await EmpSvc.GetImageByte(_useraccount.Employee!.Verify_Id, _useraccount.Employee!.GenderId);
         TblCons.CURRENTUSERPICTURE = $"data:image/*;base64,{Convert.ToBase64String(imgbyte)}";
 
 
         // await AuditlogSvc.CreateObj(_useraccount.EmployeeId, TokenCons.LOGIN_AUDIT, "Master Data WebSite", _useraccount.Role, roles!.Role_Desc);
-        NavManager.NavigateTo("/home");
+        NavManager.NavigateTo("/dashboard");
     }
 }

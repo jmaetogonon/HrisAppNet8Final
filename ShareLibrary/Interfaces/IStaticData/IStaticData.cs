@@ -1,4 +1,5 @@
-﻿using ShareLibrary.Models.StaticDataM;
+﻿using ShareLibrary.Models.MasterDataM;
+using ShareLibrary.Models.StaticDataM;
 
 namespace ShareLibrary.Interfaces.IStaticData
 {
@@ -13,5 +14,6 @@ namespace ShareLibrary.Interfaces.IStaticData
         Task<List<CashBondT>> GetAllCashbond();
 
         Task<List<AssetStatusT>> GetAllAssetStatus();
+        Task<List<UOMT>> GetAllUOM();
     }
 }

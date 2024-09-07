@@ -31,8 +31,8 @@
             // user.LoginStatus = false;
             // await UsersSvc.UpdateLoginStatus(user);
 
-            // await _httpContext.SignOutAsync();
-            // navManager.NavigateTo("/");
+            await _httpContext.SignOutAsync();
+            NavManager.NavigateTo("/");
         }
     }
 }

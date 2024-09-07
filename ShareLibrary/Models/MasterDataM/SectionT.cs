@@ -10,6 +10,7 @@ namespace ShareLibrary.Models.MasterDataM
         [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
         [Key]
         public int Id { get; set; }
+
         [Required(ErrorMessage = "Please fill out this field.")]
         public string Name { get; set; } = string.Empty;
 

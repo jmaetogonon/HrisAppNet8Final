@@ -1,0 +1,142 @@
+﻿@implements IDialogContentComponent<Emp_AddressDTO>
+
+<EditForm Model="@Content" FormName="update_form" OnValidSubmit="SaveButton">
+    <DataAnnotationsValidator />
+    <FluentDialogBody Style="overflow-x: hidden;padding: 0px 4px;">
+        <div class="span-title" style="color: #0d47a1;font-weight: 600;font-size: 15px;margin-bottom: 4px;">Address</div>
+        <div class="span-title" style="color: #0d47a1;font-weight: 600;margin-bottom: 4px;">Permanent Address</div>
+        <div class="row">
+            <div class="col-sm-12">
+                <div class="form-group mb-2">
+                    <label class="form-label">(Unit/House/Building/Street Number, Street Name, Barangay Name)</label>
+                    <InputTextArea  @bind-Value="Content.PermanentAdd" class="form-control" />
+                    <ValidationMessage For="()=>Content.PermanentAdd" />
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-sm-12 col-md-6">
+                <div class="form-group mb-2">
+                    <label class="form-label">City</label>
+                    <InputText @bind-Value="Content.PermanentCity" class="form-control" />
+                    <ValidationMessage For="()=>Content.PermanentCity" />
+                </div>
+            </div>
+            <div class="col-sm-12 col-md-6">
+                <div class="form-group mb-2">
+                    <label class="form-label">Province</label>
+                    <InputText @bind-Value="Content.PermanentProvince" class="form-control" />
+                    <ValidationMessage For="()=>Content.PermanentProvince" />
+                </div>
+            </div>
+        </div> <div class="row">
+            <div class="col-sm-12 col-md-6">
+                <div class="form-group mb-2">
+                    <label class="form-label">ZipCode</label>
+                    <InputText @bind-Value="Content.PermanentZipCode" class="form-control" />
+                    <ValidationMessage For="()=>Content.PermanentZipCode" />
+                </div>
+            </div>
+            <div class="col-sm-12 col-md-6">
+                <div class="form-group mb-2">
+                    <label class="form-label">Country</label>
+                    <InputText @bind-Value="Content.PermanentCountry" class="form-control" />
+                    <ValidationMessage For="()=>Content.PermanentCountry" />
+                </div>
+            </div>
+        </div>
+        <FluentCheckbox Label="Same as Permanent Address" CheckStateChanged="IsUsePermanentAddress" Style="margin: 12px 0px 8px 0px;" />
+        <div class="span-title" style="color: #0d47a1;font-weight: 600;margin-bottom: 4px;">Present Address</div>
+        <div class="row">
+            <div class="col-sm-12">
+                <div class="form-group mb-2">
+                    <label class="form-label">(Unit/House/Building/Street Number, Street Name, Barangay Name)</label>
+                    <InputTextArea @bind-Value="Content.CurrentAdd" class="form-control" />
+                    <ValidationMessage For="()=>Content.CurrentAdd" />
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-sm-12 col-md-6">
+                <div class="form-group mb-2">
+                    <label class="form-label">City</label>
+                    <InputText @bind-Value="Content.CurrentCity" class="form-control" />
+                    <ValidationMessage For="()=>Content.CurrentCity" />
+                </div>
+            </div>
+            <div class="col-sm-12 col-md-6">
+                <div class="form-group mb-2">
+                    <label class="form-label">Province</label>
+                    <InputText @bind-Value="Content.CurrentProvince" class="form-control" />
+                    <ValidationMessage For="()=>Content.CurrentProvince" />
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-sm-12 col-md-6">
+                <div class="form-group mb-2">
+                    <label class="form-label">ZipCode</label>
+                    <InputText @bind-Value="Content.CurrentZipCode" class="form-control" />
+                    <ValidationMessage For="()=>Content.CurrentZipCode" />
+                </div>
+            </div>
+            <div class="col-sm-12 col-md-6">
+                <div class="form-group mb-2">
+                    <label class="form-label">Country</label>
+                    <InputText id="bb" @bind-Value="Content.CurrentCountry" class="form-control" />
+                    <ValidationMessage For="()=>Content.CurrentCountry" />
+                </div>
+            </div>
+        </div>
+    </FluentDialogBody>
+
+    <FluentDialogFooter>
+        <div class="d-flex justify-content-center flex-grow-1">
+            @if (isSaving)
+            {
+                <button type="button" disabled class="btn btn-panel-save" style="display: flex;align-items: center;justify-content: center;gap: 6px;">
+                    <FluentProgressRing Width="16px"></FluentProgressRing> Saving
+                </button>
+            }
+            else
+            {
+                <button type="submit" class="btn btn-panel-save">Save</button>
+            }
+        </div>
+    </FluentDialogFooter>
+</EditForm>
+@code {
+
+    [Parameter] public Emp_AddressDTO Content { get; set; } = default!;
+    [CascadingParameter] public FluentDialog Dialog { get; set; } = default!;
+
+    private bool isSaving;
+    private async Task SaveButton()
+    {
+        isSaving = true;
+        await EmpSvc.UpdateAddress(Content);
+
+        await Dialog.CloseAsync(Content);
+        isSaving = false;
+    }
+
+    public void IsUsePermanentAddress(bool? love)
+    {
+        if (love != null && love is true)
+        {
+            Content.CurrentAdd = Content.PermanentAdd;
+            Content.CurrentProvince = Content.PermanentProvince;
+            Content.CurrentCity = Content.PermanentCity;
+            Content.CurrentZipCode = Content.PermanentZipCode;
+            Content.CurrentCountry = Content.PermanentCountry;
+        }
+        else
+        {
+            Content.CurrentAdd = "";
+            Content.CurrentProvince = "";
+            Content.CurrentCity = "";
+            Content.CurrentZipCode = "";
+            Content.CurrentCountry = "";
+        }
+    }
+}

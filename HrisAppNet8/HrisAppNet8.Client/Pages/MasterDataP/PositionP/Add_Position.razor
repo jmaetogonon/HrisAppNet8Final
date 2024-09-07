@@ -19,8 +19,8 @@
     <FluentDialogBody Style="max-height: 600px;overflow: auto;padding: 4px;">
         <div class="form-group mb-2">
             <label class="form-label">Division</label>
-            <InputSelect @bind-Value="Obj.DivisionId" class="form-select">
-                <option style="color: #c4c4c4" value="0">-- Select</option>
+            <InputSelect @bind-Value="Obj.DivisionId" @bind-Value:after="DivSelectionChanged" class="form-select">
+                <option style="color: #c4c4c4" value="0"></option>
                 @foreach (var item in TblCons.DIVISIONS)
                 {
                     <option value="@item.Id">@item.Name</option>
@@ -33,8 +33,8 @@
         {
             <div class="form-group mb-2">
                 <label class="form-label">Department</label>
-                <InputSelect @bind-Value="Obj.DepartmentId" class="form-select">
-                    <option style="color: #c4c4c4" value="0">-- Select</option>
+                <InputSelect @bind-Value="Obj.DepartmentId" @bind-Value:after="DepSelectionChanged" class="form-select">
+                    <option style="color: #c4c4c4" value="0"></option>
                     @foreach (var item in TblCons.DEPARTMENTS.Where(x => x.DivisionId == Obj.DivisionId))
                     {
                         <option value="@item.Id">@item.Name</option>
@@ -53,8 +53,8 @@
                 <div class="form-group mb-2">
                     <label class="form-label">Section</label>
                     <InputSelect @bind-Value="Obj.SectionId" class="form-select" required>
-                        <option style="color: #c4c4c4" value="">-- Select</option>
-                        @foreach (var item in TblCons.SECTIONS.Where(x => x.DepartmentId == Obj.DepartmentId))
+                        <option style="color: #c4c4c4" value="0"></option>
+                        @foreach (var item in TblCons.SECTIONS.Where(x => x.DivisionId == Obj.DivisionId && x.DepartmentId == Obj.DepartmentId))
                         {
                             <option value="@item.Id">@item.Name</option>
                         }
@@ -62,8 +62,12 @@
                     <ValidationMessage For="()=>Obj.SectionId" />
                 </div>
             }
+        }
+        @* ============================================================================================= *@
 
 
+        @if (Obj.DepartmentId != 0)
+        {
             <FluentDivider Style="width: 100%;margin: 24px 0px;" Role="DividerRole.Presentation" />
 
 
@@ -621,5 +625,15 @@
                     listOfApp.Remove(skillToRemove5);
                 break;
         }
+    }
+
+
+    private void DivSelectionChanged()
+    {
+        Obj.DepartmentId = 0; Obj.SectionId = 0;
+    }
+    private void DepSelectionChanged()
+    {
+        Obj.SectionId = 0;
     }
 }

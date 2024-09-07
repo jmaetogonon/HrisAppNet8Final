@@ -49,5 +49,19 @@
             var returnobj = await context.SectionT.FirstOrDefaultAsync(x => x.Id == model.Id);
             return returnobj!;
         }
+
+
+        public async Task<int> GetNextInsertId()
+        {
+            var obj = await context.SectionT.ToListAsync();
+
+            return (obj.Count + 1);
+        }
+        public async Task<int> IsSharedExist(int divid, int deptid)
+        {
+            var obj = await context.SectionT.Where(e => e.DivisionId == divid && e.DepartmentId == deptid && e.Name == "Shared").ToListAsync();
+
+            return (obj.Count);
+        }
     }
 }

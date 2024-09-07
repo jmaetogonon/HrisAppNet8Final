@@ -1,13 +1,4 @@
-﻿using ShareLibrary.Models.AnnouncementM;
-using ShareLibrary.Models.AssetMasterDataM;
-using ShareLibrary.Models.AssetMonitoringM.Accessory;
-using ShareLibrary.Models.AssetMonitoringM.License;
-using ShareLibrary.Models.AssetMonitoringM.MainAss;
-using ShareLibrary.Models.EmployeeM;
-using ShareLibrary.Models.MasterDataM;
-using ShareLibrary.Models.StaticDataM;
-
-namespace HrisAppNet8.Client.GlobalService
+﻿namespace HrisAppNet8.Client.GlobalService
 {
     public class TableCons
     {
@@ -46,6 +37,7 @@ namespace HrisAppNet8.Client.GlobalService
 
         //EMPLOYEE
         public List<EmployeeT> EMPLOYEES { get; set; } = [];
+        public List<Emp_EvaluationT> FOREVALUATIONS { get; set; } = [];
 
         //ASSET MASTER DATA
         public List<AssetTypesT> ASSTYPES { get; set; } = [];
@@ -56,6 +48,9 @@ namespace HrisAppNet8.Client.GlobalService
         public List<AssetAccessoryT> ACCESSORIES { get; set; } = [];
         public List<AssetMasterT> MAINASSETS { get; set; } = [];
         public List<AssetLicenseT> LICENSES { get; set; } = [];
+        public List<ConsumablesT> CONSUMABLES { get; set; } = [];
+
+        public List<string> DIVISIONNAMES { get; set; } = [];
 
 
         //PARAMETERS
@@ -64,11 +59,13 @@ namespace HrisAppNet8.Client.GlobalService
         public List<AccessoryRemarksT> AccessoryRemarksParam = [];
         public List<MainRemarksT> MainRemarksParam = [];
         public List<AssetLicenseRemarksT> LicenseRemarksParam = [];
+        public List<ConsumableRemarksT> ConsumablesRemarksParam = [];
+        public List<Emp_RateHistoryT> EmployeeRateHistory = [];
 
 
 
         //USER 
-        public EmployeeT? CURRENTUSER  { get; set; }
+        public EmployeeT? CURRENTUSER { get; set; }
         public string CURRENTUSERPICTURE { get; set; } = "./images/icons/avatarorimage.jpg";
     }
 }

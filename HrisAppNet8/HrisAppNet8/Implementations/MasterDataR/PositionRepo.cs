@@ -338,17 +338,20 @@
             .Include(e=>e.Division)
             .Include(e=>e.Department)
             .Include(e=>e.Area)
+            .Include(e=>e.Position)
             .ToListAsync();
 
         public async Task<List<SubPositionT>> GetAllSubPosByPos(string code) => await context.SubPositionT
             .Include(e => e.Division)
             .Include(e => e.Department)
-            .Include(e => e.Area).Where(x => x.PosCode == code)
+            .Include(e => e.Area)
+            .Include(e => e.Position)
+            .Where(x => x.Position!.PosCode == code)
             .ToListAsync();
 
-        public async Task<int> GetExistingSubPosCount(string poscode)
+        public async Task<int> GetExistingSubPosCount(int posid)
         {
-            var list = await context.SubPositionT.Where(x => x.PosCode == poscode)
+            var list = await context.SubPositionT.Where(x => x.PositionId == posid)
             .ToListAsync();
 
             return list.Count;
@@ -360,7 +363,9 @@
             var obj = context.SubPositionT
             .Include(e => e.Division)
             .Include(e => e.Department)
-            .Include(e => e.Area).FirstOrDefault(x => x.Id == id);
+            .Include(e => e.Area)
+            .Include(e => e.Position)
+            .FirstOrDefault(x => x.Id == id);
             if (obj is null) return null!;
 
             return obj;
@@ -371,9 +376,8 @@
             var obj = await context.SubPositionT.FirstOrDefaultAsync(x => x.Id == model.Id);
             if (obj is null) return null!;
 
-            obj.Description = model.Description;
             obj.Emp_VerifyId = model.Emp_VerifyId;
-            obj.ReportingTo = model.ReportingTo;
+            obj.ReportingToId = model.ReportingToId;
             obj.Status = model.Status;
             obj.ActiveDate = model.ActiveDate;
             obj.VacantDate = model.VacantDate;

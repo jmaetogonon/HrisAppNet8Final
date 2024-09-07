@@ -1,6 +1,5 @@
-﻿using System.ComponentModel.DataAnnotations.Schema;
-using System.ComponentModel.DataAnnotations;
-using ShareLibrary.Models.ValidationsJm;
+﻿using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
 
 namespace ShareLibrary.Models.MasterDataM
 {
@@ -10,12 +9,10 @@ namespace ShareLibrary.Models.MasterDataM
         [Key]
         public int Id { get; set; }
 
-        public int MyId { get; set; }
-
         [Required(ErrorMessage = "Please fill out this field.")]
         public string Name { get; set; } = string.Empty;
 
         public DivisionT? Division { get; set; }
-        public int? DivisionId { get; set; } //FK
+        public int DivisionId { get; set; } //FK
     }
 }

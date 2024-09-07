@@ -75,9 +75,9 @@
                 <FluentDataGrid Items="@FilteredList" Pagination="@pagination" ShowHover="true" GenerateHeader="GenerateHeaderOption.Sticky">
                     <ChildContent>
                         <PropertyColumn Property="@(p => p.SubPosCode)" Title="Code" Sortable="true" />
-                        <PropertyColumn Property="@(p => p.PosCode)" Title="Job Information Code" Sortable="true" />
-                        <PropertyColumn Property="@(p => p.Description)" Title="Description" Sortable="true" />
-                        <PropertyColumn Property="@(p => string.IsNullOrEmpty(p.ReportingTo) ? "-" : p.ReportingTo)" Title="Reporting To" Sortable="true" />
+                        <PropertyColumn Property="@(p => p.Position!.PosCode)" Title="Job Information Code" Sortable="true" />
+                        <PropertyColumn Property="@(p => p.Position!.Name)" Title="Description" Sortable="true" />
+                        <PropertyColumn Property="@(p => p.ReportingToId == 0 ? "-" : TblCons.SUBPOSITIONS.FirstOrDefault(e=>e.Id == p.ReportingToId)!.SubPosCode)" Title="Reporting To" Sortable="true" />
                         <TemplateColumn Title="Status" Align="@Align.Center">
                             @if (context.Status.Equals("Active"))
                             {
@@ -93,7 +93,10 @@
                             }
                         </TemplateColumn>
                         <TemplateColumn Title="Actions" Align="@Align.Center">
-                        <button type="button" class="btn btn-grid-update" @onclick="@(() => OpenEditDialog(context))"><FluentIcon Value="@(new Icons.Filled.Size20.Edit())" /></button>
+                            <FluentStack>
+                                <button type="button" class="btn btn-grid-update" @onclick="@(() => OpenEditDialog(context))"><FluentIcon Value="@(new Icons.Filled.Size20.Edit())" /></button>
+                                <button type="button" class="btn btn-grid-delete" @onclick="@(() => DeletePosition(context))"><FluentIcon Value="@(new Icons.Filled.Size20.Delete())" /></button>
+                            </FluentStack>
                         </TemplateColumn>
                     </ChildContent>
                     <EmptyContent>
@@ -119,17 +122,6 @@
 
     protected override async Task OnInitializedAsync()
     {
-        #region CURRENT USER
-        if (TblCons.EMPLOYEES.Count == 0)
-        {
-            ToastSvc.ShowError("test");
-            TblCons.EMPLOYEES = await EmpSvc.GetAllObj();
-            TblCons.CURRENTUSER = TblCons.EMPLOYEES.FirstOrDefault(x => x.Id == ClaimCons.Emp_Id);
-            var imgbyte = await EmpSvc.GetImageByte(TblCons.CURRENTUSER!.Verify_Id, TblCons.CURRENTUSER.GenderId);
-            TblCons.CURRENTUSERPICTURE = $"data:image/*;base64,{Convert.ToBase64String(imgbyte)}";
-            await InvokeAsync(StateHasChanged);
-        }
-        #endregion
         await LoadList();
     }
 
@@ -158,7 +150,6 @@
         DialogResult? result = await dialog.Result;
         if (result.Cancelled)
         {
-            await LoadList();
             return;
         }
         if (result.Data is not null)
@@ -187,6 +178,55 @@
         }
     }
 
+    private async Task DeletePosition(SubPositionT obj)
+    {
+        await ShowRemoveConfirmationBox();
+
+        if (canceled == false)
+        {
+            try
+            {
+                if (obj.Status == "Active")
+                {
+                    await ShowErrorMessBox();
+                    return;
+                }
+                if (obj.Status == "Inactive" && obj.Emp_VerifyId != "")
+                {
+                    await ShowErrorMessBox();
+                    return;
+                }
+
+                await PositionSvc.DeleteSubPos(obj.Id);
+                ToastSvc.ShowSuccess("Successfully deleted.");
+            }
+            catch (Exception)
+            {
+                await ShowErrorMessBox();
+            }
+        }
+    }
+
+    private async Task ShowErrorMessBox()
+    {
+        await DialogSvc.ShowMessageBoxAsync(new DialogParameters<MessageBoxContent>()
+            {
+                Content = new()
+                {
+                    Title = "Error",
+                    MarkupMessage = new MarkupString($"The record cannot be deleted because it has an active reference."),
+                    Icon = new Icons.Filled.Size24.DismissCircle(),
+                    IconColor = Color.Error
+                },
+                PrimaryAction = "Dismiss",
+                SecondaryAction = "",
+                Width = "400px",
+                SecondaryActionEnabled = false,
+            });
+    }
+
+
+    #region FILTER
     private void HandleSearchInput()
     {
         if (string.IsNullOrWhiteSpace(searchValue))
@@ -200,7 +240,7 @@
 
             if (searchTerm.Length > 0)
             {
-                IQueryable<SubPositionT> temp = TblCons.SUBPOSITIONS!.Where(str => str.Description.ToLower().Contains(searchTerm)).AsQueryable();
+                IQueryable<SubPositionT> temp = TblCons.SUBPOSITIONS!.Where(str => str.Position!.Name.ToLower().Contains(searchTerm)).AsQueryable();
                 if (temp.Count() > 0)
                 {
                     FilteredList = temp;
@@ -272,6 +312,34 @@
         {
             FilteredList = TblCons.SUBPOSITIONS.Where(x => x.DivisionId == selectedcmbIdDiv && x.DepartmentId == selectedcmbIdDept && x.Status == cmbStatusText).AsQueryable();
         }
-
     }
+    #endregion
+
+    #region CONFIRMATION BOX
+
+    private bool? canceled;
+
+    private async Task ShowRemoveConfirmationBox()
+    {
+        var dialog = await DialogSvc.ShowMessageBoxAsync(new DialogParameters<MessageBoxContent>()
+            {
+                Content = new()
+                {
+                    Title = "Confirmation",
+                    MarkupMessage = new MarkupString($"<div style='font-weight: 600;'>Are you sure you want to remove this?</div><div style='color: #ed213a;font-size: 12px;'>You can't undo this action.</div>"),
+                    Icon = new Icons.Regular.Size24.QuestionCircle(),
+                    IconColor = Color.Error
+                },
+                PrimaryAction = "Confirm",
+                SecondaryAction = "Cancel",
+                Width = "400px",
+                PreventDismissOnOverlayClick = true,
+                TrapFocus = false,
+                Modal = true
+            });
+        var result = await dialog.Result;
+        canceled = result.Cancelled;
+    }
+
+    #endregion CONFIRMATION BOX
 }

@@ -16,7 +16,7 @@
     <FluentDialogBody Style="max-height: 600px;overflow: auto;padding: 4px;">
         <div class="form-group mb-2">
             <label class="form-label">Division</label>
-            <InputSelect @bind-Value="Obj.DivisionId" class="form-select">
+            <InputSelect @bind-Value="Obj.DivisionId" @bind-Value:after="DivSelectionChanged" class="form-select">
                 <option style="color: #c4c4c4" value="0">-- Select</option>
                 @foreach (var item in TblCons.DIVISIONS)
                 {
@@ -30,7 +30,7 @@
         {
             <div class="form-group mb-2">
                 <label class="form-label">Department</label>
-                <InputSelect @bind-Value="Obj.DepartmentId" class="form-select">
+                <InputSelect @bind-Value="Obj.DepartmentId" @bind-Value:after="DepSelectionChanged" class="form-select">
                     <option style="color: #c4c4c4" value="0">-- Select</option>
                     @foreach (var item in TblCons.DEPARTMENTS.Where(x => x.DivisionId == Obj.DivisionId))
                     {
@@ -49,9 +49,9 @@
             {
                 <div class="form-group mb-2">
                     <label class="form-label">Section</label>
-                    <InputSelect @bind-Value="Obj.SectionId" class="form-select" required>
+                    <InputSelect @bind-Value="Obj.SectionId" @bind-Value:after="SectSelectionChanged" class="form-select" required>
                         <option style="color: #c4c4c4" value="">-- Select</option>
-                        @foreach (var item in TblCons.SECTIONS.Where(x => x.DepartmentId == Obj.DepartmentId))
+                        @foreach (var item in TblCons.SECTIONS.Where(x => x.DivisionId == Obj.DivisionId && x.DepartmentId == Obj.DepartmentId))
                         {
                             <option value="@item.Id">@item.Name</option>
                         }
@@ -63,57 +63,62 @@
             {
                 <div class="form-group mb-2">
                     <label class="form-label">Position</label>
-                    <InputSelect @bind-Value="selectedPos" @bind-Value:after="OnGenerateCode" class="form-select" required>
-                        <option style="color: #c4c4c4" value="">-- Select</option>
+                    <InputSelect @bind-Value="Obj.PositionId" @bind-Value:after="OnGenerateCode" class="form-select" required>
+                        <option style="color: #c4c4c4" value="0">-- Select</option>
                         @* TblCons.POSITIONS *@
-                        @foreach (var item in TblCons.POSITIONS.Where(x => x.DepartmentId == Obj.DepartmentId && x.SectionId == Obj.SectionId))
+                        @foreach (var item in TblCons.POSITIONS.Where(x => x.DivisionId == Obj.DivisionId && x.DepartmentId == Obj.DepartmentId && x.SectionId == Obj.SectionId))
                         {
                             <option value="@item.Id">@item.Name</option>
                         }
                     </InputSelect>
                 </div>
 
+
+                <div class="form-group mb-2">
+                    <label class="form-label">Reporting To</label>
+                    <InputSelect @bind-Value="Obj.ReportingToId" class="form-select">
+                        <option style="color: #c4c4c4" value="">-- Select</option>
+                        @foreach (var item in TblCons.SUBPOSITIONS.Where(subPos =>
+                {
+                    var correspondingPosition = TblCons.POSITIONS.FirstOrDefault(pos => pos.Id == subPos.PositionId);
+                    return correspondingPosition != null && correspondingPosition.Supervisory == "Yes";
+                }).Where(x => x.DivisionId == Obj.DivisionId && x.DepartmentId == Obj.DepartmentId && (x.SectionId == Obj.SectionId || TblCons.SECTIONS.Any(s => s.Id == x.SectionId && s.Name == "Shared"))))
+                        {
+                            <option value="@item.Id">@item.SubPosCode / @item.Position?.Name / @(item.Emp_VerifyId == "" ? " - " : $" {TblCons.EMPLOYEES.FirstOrDefault(e => e.Verify_Id == item.Emp_VerifyId)?.LastName}") </option>
+                        }
+                    </InputSelect>
+                </div>
 
             }
             else //IF WAY SECTION
             {
                 <div class="form-group mb-2">
                     <label class="form-label">Position</label>
-                    <InputSelect @bind-Value="selectedPos" @bind-Value:after="OnGenerateCode" class="form-select" required>
-                        <option style="color: #c4c4c4" value="">-- Select</option>
+                    <InputSelect @bind-Value="Obj.PositionId" @bind-Value:after="OnGenerateCode" class="form-select" required>
+                        <option style="color: #c4c4c4" value="0">-- Select</option>
                         @foreach (var item in TblCons.POSITIONS.Where(x => x.DivisionId == Obj.DivisionId && x.DepartmentId == Obj.DepartmentId))
                         {
                             <option value="@item.Id">@item.Name</option>
                         }
                     </InputSelect>
                 </div>
+
+
+                <div class="form-group mb-2">
+                    <label class="form-label">Reporting To</label>
+                    <InputSelect @bind-Value="Obj.ReportingToId" class="form-select">
+                        <option style="color: #c4c4c4" value="">-- Select</option>
+                        @foreach (var item in TblCons.SUBPOSITIONS.Where(subPos =>
+                {
+                    var correspondingPosition = TblCons.POSITIONS.FirstOrDefault(pos => pos.Id == subPos.PositionId);
+                    return correspondingPosition != null && correspondingPosition.Supervisory == "Yes";
+                }).Where(x => x.DivisionId == Obj.DivisionId && (x.DepartmentId == Obj.DepartmentId || TblCons.DEPARTMENTS.Any(s => s.Id == x.DepartmentId && s.Name == "Shared"))))
+                        {
+                            <option value="@item.Id">@item.SubPosCode / @item.Position?.Name / @(item.Emp_VerifyId == "" ? " - " : $" {TblCons.EMPLOYEES.FirstOrDefault(e => e.Verify_Id == item.Emp_VerifyId)?.LastName}") </option>
+                        }
+                    </InputSelect>
+                </div>
             }
-
-@* 
-            <div class="form-group mb-2">
-                <label class="form-label">Code</label>
-                <InputText @bind-Value="Obj.SubPosCode" class="form-control" style="font-weight:500;" readonly />
-            </div>
-
-            foreach (var item in TblCons.POSITIONS.Where(x =>
-           x.DepartmentId == Obj.DepartmentId &&
-           (x.SectionId == Obj.SectionId || TblCons.SECTIONS.Any(s => s.Name == "SHARED")))) 
-
-            <div class="form-group mb-2">
-                <label class="form-label">Reporting To</label>
-                <InputSelect @bind-Value="Obj.ReportingTo" class="form-select">
-                    <option style="color: #c4c4c4" value="">-- Select</option>
-                    @foreach (var item in TblCons.SUBPOSITIONS.Where(subPos =>
-                            {
-                            var correspondingPosition = TblCons.POSITIONS.FirstOrDefault(pos => pos.PosCode == subPos.PosCode);
-                            return correspondingPosition != null && correspondingPosition.Supervisory == "Yes";
-                            }).Where(x => x.DivisionId == Obj.DivisionId))
-                    {
-                        <option value="@item.SubPosCode">@item.SubPosCode / @item.Description</option>
-                    }
-                </InputSelect>
-            </div> *@
-
         }
     </FluentDialogBody>
 
@@ -130,7 +135,6 @@
 
     private SubPositionT Obj { get; set; } = new();
 
-    private int selectedPos;
     private async Task SaveButton()
     {
         Obj.Status = "Vacant";
@@ -148,13 +152,13 @@
     private async Task OnGenerateCode()
     {
         string _rolesCode = string.Empty;
-        var selectedposcode = TblCons.POSITIONS.FirstOrDefault(x => x.Id == selectedPos)!.PosCode;
-        int _existCount = await PositionSvc.GetExistingSubPosCount(selectedposcode);
-        var _rolesubcode = selectedposcode = TblCons.POSITIONS.Where(x => x.Id == selectedPos).Select(x => x.PosCode).FirstOrDefault();
+        var selectedposcode = TblCons.POSITIONS.FirstOrDefault(x => x.Id == Obj.PositionId)!.PosCode;
+        int _existCount = await PositionSvc.GetExistingSubPosCount(Obj.PositionId);
+        var _rolesubcode = selectedposcode = TblCons.POSITIONS.Where(x => x.Id == Obj.PositionId).Select(x => x.PosCode).FirstOrDefault();
         Roles_Code = Convert.ToString(_existCount);
-        Roles_Desc = TblCons.POSITIONS.FirstOrDefault(x => x.Id == selectedPos)!.Name;
+        Roles_Desc = TblCons.POSITIONS.FirstOrDefault(x => x.Id == Obj.PositionId)!.Name;
         PosCode = selectedposcode!;
-        Obj.AreaId = TblCons.POSITIONS.FirstOrDefault(x => x.Id == selectedPos)!.AreaId;
+        Obj.AreaId = TblCons.POSITIONS.FirstOrDefault(x => x.Id == Obj.PositionId)!.AreaId;
         var _countLenght = _existCount.ToString().Length;
 
         if (_existCount.Equals(0))
@@ -184,9 +188,20 @@
         }
 
         Roles_Code = _rolesCode;
-        Obj.PosCode = PosCode;
-        Obj.Description = Roles_Desc;
         Obj.SubPosCode = Roles_Code;
         Obj.Status = "Vacant";
+    }
+
+    private void DivSelectionChanged()
+    {
+        Obj.DepartmentId = 0; Obj.SectionId = 0; Obj.PositionId = 0;
+    }
+    private void DepSelectionChanged()
+    {
+        Obj.SectionId = 0; Obj.PositionId = 0;
+    }
+    private void SectSelectionChanged()
+    {
+        Obj.PositionId = 0;
     }
 }

@@ -42,6 +42,13 @@ namespace HrisAppNet8.Controllers.AssetMonitoringC
             return Ok(obj);
         }
 
+        [HttpGet("GetAssetsByEmployee")]
+        public async Task<ActionResult<List<AssetLicenseT>>> GetAssetsByEmployee([FromQuery] int empid)
+        {
+            var obj = await irepo.GetAssetsByEmployee(empid);
+            return Ok(obj);
+        }
+
         [HttpGet("Single-Obj")]
         public async Task<ActionResult<AssetLicenseT>> GetSingleObj([FromQuery] int id)
         {

@@ -1,8 +1,4 @@
-﻿using ShareLibrary.Models.AssetMonitoringM.Accessory;
-using ShareLibrary.Models.AssetMonitoringM.License;
-using ShareLibrary.Models.AssetMonitoringM.MainAss;
-
-namespace HrisAppNet8.Data
+﻿namespace HrisAppNet8.Data
 {
     public class DataContext(DbContextOptions<DataContext> options) : DbContext(options)
     {
@@ -96,6 +92,11 @@ namespace HrisAppNet8.Data
         public DbSet<AssetLicenseHistoryT> AssetLicenseHistoryT { get; set; }
         public DbSet<AssetLicenseRemarksT> AssetLicenseRemarksT { get; set; }
         public DbSet<AssLicenseImageT> AssLicenseImageT { get; set; }
+
+        public DbSet<ConsumablesT> ConsumablesT { get; set; }
+        public DbSet<ConsumableRemarksT> ConsumableRemarksT { get; set; }
+        public DbSet<Cons_TransactionT> Cons_TransactionT { get; set; }
+        public DbSet<ConsumableImageT> ConsumableImageT { get; set; }
 
     }
 }

@@ -1,0 +1,142 @@
+﻿@implements IDialogContentComponent<EmployeeT>
+<style>
+    fluent-text-field::part(root) {
+        font-size: 1rem;
+        font-weight: 400;
+        line-height: 1.5;
+        color: var(--bs-body-color);
+        appearance: none;
+        border: var(--bs-border-width) solid var(--bs-border-color);
+        background-color: var(--bs-body-bg);
+        background-clip: padding-box;
+        border-radius: var(--bs-border-radius);
+        transition: border-color .15s ease-in-out,box-shadow .15s ease-in-out;
+        height: 38px;
+    }
+</style>
+
+<EditForm Model="@NewObj" FormName="update_form" OnValidSubmit="SaveButton">
+    <DataAnnotationsValidator />
+    <FluentDialogBody Style="overflow-x: hidden;padding: 0px 4px;">
+        <div class="span-title" style="color: #0d47a1;font-weight: 600;font-size: 15px;margin-bottom: 4px;">Add Position History</div>
+
+        @if (isShowAlert)
+        {
+            <div style="margin: 8px 0px;">
+                <FluentMessageBar Intent="@MessageIntent.Error" AllowDismiss="false">
+                    @alertmess
+                </FluentMessageBar>
+            </div>
+        }
+
+        <div class="form-group mb-2">
+            <label class="form-label">Rate</label>
+            <InputText @bind-Value="NewObj.Rate" class="form-control" />
+            <ValidationMessage For="()=>NewObj.Rate" />
+        </div>
+        <div class="form-group mb-2">
+            <label class="form-label">Effective On</label>
+            <InputDate @bind-Value="NewObj.EffectivityDate" class="form-control" />
+            <ValidationMessage For="()=>NewObj.EffectivityDate" />
+        </div>
+        <div class="form-group mb-2">
+            <label class="form-label">End Date</label>
+            <InputDate @bind-Value="NewObj.EffEndDate" class="form-control" />
+            <ValidationMessage For="()=>NewObj.EffEndDate" />
+        </div>
+        <div class="form-group mb-2">
+            <label class="form-label">Position</label>
+            <FluentAutocomplete TOption="SubPositionT"
+                                AutoComplete="off"
+                                OnOptionsSearch="@OnSearchAsync"
+                                OptionText="@(item => $"{item.Position?.Name} ({item.SubPosCode})")"
+                                MaximumOptionsSearch="int.MaxValue"
+                                MaximumSelectedOptions="1"
+                                @bind-SelectedOptions="@SelectedItems"
+                                Appearance="FluentInputAppearance.Filled"
+                                Width="100%" />
+        </div>
+    </FluentDialogBody>
+
+    <FluentDialogFooter>
+        <div class="d-flex justify-content-center flex-grow-1">
+            @if (isSaving)
+            {
+                <button type="button" disabled class="btn btn-panel-save" style="display: flex;align-items: center;justify-content: center;gap: 6px;">
+                    <FluentProgressRing Width="16px"></FluentProgressRing> Saving
+                </button>
+            }
+            else
+            {
+                <button type="submit" class="btn btn-panel-save">Save</button>
+            }
+        </div>
+    </FluentDialogFooter>
+</EditForm>
+@code {
+
+    [Parameter] public EmployeeT Content { get; set; } = default!;
+    [CascadingParameter] public FluentDialog Dialog { get; set; } = default!;
+
+    Emp_RateHistoryDTO NewObj = new();
+    IEnumerable<SubPositionT> SelectedItems = Array.Empty<SubPositionT>();
+
+    private bool isSaving;
+    private bool isShowAlert;
+    private string alertmess = "";
+    private async Task SaveButton()
+    {
+        var selectedpos = SelectedItems.FirstOrDefault();
+
+        if (selectedpos == null)
+        {
+            isShowAlert = true;
+            alertmess = "Please select a position.";
+            return;
+        }
+        if (NewObj.EffEndDate?.Date < NewObj.EffectivityDate?.Date)
+        {
+            isShowAlert = true;
+            alertmess = "End date should not be less than effectivity date.";
+            return;
+        }
+
+        foreach (var item in TblCons.EmployeeRateHistory)
+        {
+            if ((NewObj.EffectivityDate?.Date >= item.EffectivityDate?.Date && NewObj.EffectivityDate?.Date <= item.EffEndDate?.Date) ||
+                    (NewObj.EffEndDate?.Date >= item.EffectivityDate?.Date && NewObj.EffEndDate?.Date <= item.EffEndDate?.Date) ||
+                    (NewObj.EffectivityDate?.Date <= item.EffectivityDate?.Date && NewObj.EffEndDate?.Date >= item.EffEndDate?.Date))
+            {
+                isShowAlert = true;
+                alertmess = "New object should not overlap to the existing one.";
+                return;
+            }
+        }
+        isSaving = true;
+        isShowAlert = false;
+
+        Emp_RateHistoryT finalObj = new()
+            {
+                Rate = NewObj.Rate,
+                EffectivityDate = NewObj.EffectivityDate,
+                EffEndDate = NewObj.EffEndDate,
+                DateStarted = NewObj.DateStarted,
+                DateEnded = NewObj.DateEnded,
+                DateModified = DateTime.Now,
+                PositionId = selectedpos!.Id,
+                EmployeeId = Content.Id,
+            };
+        await EmpSvc.CreateRateHistory(finalObj);
+
+        await Dialog.CloseAsync(Content);
+        isSaving = false;
+
+    }
+
+    private void OnSearchAsync(OptionsSearchEventArgs<SubPositionT> e)
+    {
+        e.Items = TblCons.SUBPOSITIONS.Where(i => i.SubPosCode.Contains(e.Text, StringComparison.InvariantCultureIgnoreCase) ||
+                                            i.Position!.Name.Contains(e.Text, StringComparison.InvariantCultureIgnoreCase))
+                              .OrderBy(i => i.Position!.Name);
+    }
+}

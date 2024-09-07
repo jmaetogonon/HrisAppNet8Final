@@ -47,6 +47,34 @@
                             </ul>
                         </div>
                     }
+                    @if (selectedcmbIdDept != 0)
+                    {
+                        var selecteddeptname = TblCons.DEPARTMENTS.FirstOrDefault(x => x.Id == selectedcmbIdDept)?.Name;
+                        @* IF DEP NAME IS EQUAL TO SHARED THEN SELECT TANAN DEPT UG SECT UNDER DIVISION *@
+                        if (selecteddeptname == "Shared")
+                        {
+
+                        }
+                        else
+                        {
+                            var depthassections = TblCons.SECTIONS.Any(x => x.DivisionId == selectedcmbIdDiv && x.DepartmentId == selectedcmbIdDept);
+                            if (depthassections)
+                            {
+                                <div class="dropdown table-filters">
+                                    <button class="btn dropdown-toggle cmbFilters" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                        @cmbSecText
+                                    </button>
+                                    <ul class="dropdown-menu">
+                                        <li><button class="dropdown-item" type="button" @onclick="@(() => SearchSec(0))">All Section</button></li>
+                                        @foreach (var item in TblCons.SECTIONS.Where(x => x.DivisionId == selectedcmbIdDiv && x.DepartmentId == selectedcmbIdDept))
+                                        {
+                                            <li><button class="dropdown-item" type="button" @onclick="@(() => SearchSec(item.Id))">@item.Name</button></li>
+                                        }
+                                    </ul>
+                                </div>
+                            }
+                        }
+                    }
                 </div>
                 <div class="col-sm-12 col-md-3">
                     <FluentSearch @ref=searchTest
@@ -61,21 +89,27 @@
             <div style="width: 100%;border-radius: 12px;">
                 <FluentDataGrid Items="@FilteredList" Pagination="@pagination" ShowHover="true" GenerateHeader="GenerateHeaderOption.Sticky">
                     <ChildContent>
-                        <TemplateColumn Title="Division" Sortable="true" SortBy="sortDiv" Width="300px">
+                        <TemplateColumn Title="Division" Sortable="true" SortBy="sortDiv" Width="220px">
                             @TblCons.DIVISIONS.FirstOrDefault(x => x.Id == context.DivisionId)!.Name
                         </TemplateColumn>
-                        <TemplateColumn Title="Department" Sortable="true" SortBy="sortDept" Width="300px">
+                        <TemplateColumn Title="Department" Sortable="true" SortBy="sortDept" Width="220px">
                             @TblCons.DEPARTMENTS.FirstOrDefault(x => x.Id == context.DepartmentId)!.Name
                         </TemplateColumn>
+                        <TemplateColumn Title="Section" Sortable="true" SortBy="sortSect" Width="220px">
+                            @(context.SectionId == 0 ? "-" : TblCons.SECTIONS.FirstOrDefault(x => x.Id == context.SectionId)?.Name ?? "-")
+                        </TemplateColumn>
                         <PropertyColumn Property="@(p => p.Name)" Title="Position" Sortable="true" Style="color: #264487;font-weight:600;" Width="400px" />
-                        <TemplateColumn Title="Area" Sortable="true" SortBy="sortArea" Width="200px">
+                        <TemplateColumn Title="Area" Sortable="true" SortBy="sortArea" Width="150px">
                             @TblCons.AREAS.FirstOrDefault(x => x.Id == context.AreaId)!.Name
                         </TemplateColumn>
                         <TemplateColumn Title="Addition Info" Align="@Align.Center">
                             <button type="button" class="btn btn-grid-update" @onclick="@(() => OpenAddDetails(context))"><div style="color: #faf9f9;font-size: 12px;font-family: 'Sugoe';">i</div></button>
                         </TemplateColumn>
                         <TemplateColumn Title="Actions" Align="@Align.Center">
-                            <button type="button" class="btn btn-grid-update" @onclick="@(() => OpenEditDialog(context))"><FluentIcon Value="@(new Icons.Filled.Size20.Edit())" /></button>
+                            <FluentStack>
+                                <button type="button" class="btn btn-grid-update" @onclick="@(() => OpenEditDialog(context))"><FluentIcon Value="@(new Icons.Filled.Size20.Edit())" /></button>
+                                <button type="button" class="btn btn-grid-delete" @onclick="@(() => DeletePosition(context))"><FluentIcon Value="@(new Icons.Filled.Size20.Delete())" /></button>
+                            </FluentStack>
                         </TemplateColumn>
                     </ChildContent>
                     <EmptyContent>
@@ -99,27 +133,14 @@
     PaginationState pagination = new PaginationState { ItemsPerPage = 15 };
     GridSort<PositionT> sortDiv = GridSort<PositionT>.ByAscending(x => x.DivisionId).ThenAscending(x => x.DivisionId);
     GridSort<PositionT> sortDept = GridSort<PositionT>.ByAscending(x => x.DepartmentId).ThenAscending(x => x.DepartmentId);
+    GridSort<PositionT> sortSect = GridSort<PositionT>.ByAscending(x => x.SectionId).ThenAscending(x => x.SectionId);
     GridSort<PositionT> sortArea = GridSort<PositionT>.ByAscending(x => x.AreaId).ThenAscending(x => x.AreaId);
     FluentSearch? searchTest;
     string? searchValue = string.Empty;
 
-    private string cmbDivisionText { get; set; } = "All Division";
-    private string cmbDeptText { get; set; } = "All Department";
-    private int selectedcmbIdDiv, selectedcmbIdDept;
 
     protected override async Task OnInitializedAsync()
     {
-        #region CURRENT USER
-        if (TblCons.EMPLOYEES.Count == 0)
-        {
-            ToastSvc.ShowError("test");
-            TblCons.EMPLOYEES = await EmpSvc.GetAllObj();
-            TblCons.CURRENTUSER = TblCons.EMPLOYEES.FirstOrDefault(x => x.Id == ClaimCons.Emp_Id);
-            var imgbyte = await EmpSvc.GetImageByte(TblCons.CURRENTUSER!.Verify_Id, TblCons.CURRENTUSER.GenderId);
-            TblCons.CURRENTUSERPICTURE = $"data:image/*;base64,{Convert.ToBase64String(imgbyte)}";
-            await InvokeAsync(StateHasChanged);
-        }
-        #endregion
         await LoadList();
     }
 
@@ -158,7 +179,6 @@
         DialogResult? result = await dialog.Result;
         if (result.Cancelled)
         {
-            await LoadList();
             return;
         }
         if (result.Data is not null)
@@ -216,6 +236,39 @@
         }
     }
 
+    private async Task DeletePosition(PositionT obj)
+    {
+        await ShowRemoveConfirmationBox();
+
+        if (canceled == false)
+        {
+            try
+            {
+                await PositionSvc.DeleteObj(obj.Id);
+                ToastSvc.ShowSuccess("Successfully deleted.");
+            }
+            catch (Exception)
+            {
+                await DialogSvc.ShowMessageBoxAsync(new DialogParameters<MessageBoxContent>()
+                    {
+                        Content = new()
+                        {
+                            Title = "Error",
+                            MarkupMessage = new MarkupString($"The record cannot be deleted because it has an active reference."),
+                            Icon = new Icons.Filled.Size24.DismissCircle(),
+                            IconColor = Color.Error
+                        },
+                        PrimaryAction = "Dismiss",
+                        SecondaryAction = "",
+                        Width = "400px",
+                        SecondaryActionEnabled = false,
+                    });
+            }
+        }
+    }
+
+
+    #region FILTER
     private void HandleSearchInput()
     {
         if (string.IsNullOrWhiteSpace(searchValue))
@@ -238,14 +291,20 @@
         }
     }
 
+    private string cmbDivisionText { get; set; } = "All Division";
+    private string cmbDeptText { get; set; } = "All Department";
+    private string cmbSecText { get; set; } = "All Section";
+    private int selectedcmbIdDiv, selectedcmbIdDept, selectedcmbIdSec;
     private void SearchDivisions(int id)
     {
         selectedcmbIdDiv = id;
         if (id == 0)
         {
-            selectedcmbIdDept = 0; cmbDeptText = "All Department";
+            selectedcmbIdDept = 0; cmbDeptText = "All Department"; cmbSecText = "All Section";
         }
         cmbDivisionText = id == 0 ? "All Division" : TblCons.DIVISIONS.Where(_ => _.Id == id).FirstOrDefault()!.Name;
+        selectedcmbIdDept = 0; cmbDeptText = "All Department";
+        selectedcmbIdSec = 0; cmbSecText = "All Section";
         FilterCmbs();
     }
 
@@ -253,6 +312,14 @@
     {
         selectedcmbIdDept = id;
         cmbDeptText = id == 0 ? "All Department" : TblCons.DEPARTMENTS.Where(_ => _.Id == id).FirstOrDefault()!.Name;
+        cmbSecText = "All Section"; selectedcmbIdSec = 0;
+        FilterCmbs();
+    }
+
+    private void SearchSec(int id)
+    {
+        selectedcmbIdSec = id;
+        cmbSecText = id == 0 ? "All Section" : TblCons.SECTIONS.Where(_ => _.Id == id).FirstOrDefault()!.Name;
         FilterCmbs();
     }
 
@@ -274,6 +341,39 @@
         {
             FilteredList = TblCons.POSITIONS.Where(x => x.DivisionId == selectedcmbIdDiv && x.DepartmentId == selectedcmbIdDept).AsQueryable();
         }
-
+        else if (cmbDivisionText != "All Division" && cmbDeptText == "Shared")
+        {
+            FilteredList = TblCons.POSITIONS.Where(x => x.DivisionId == selectedcmbIdDiv).AsQueryable();
+        }
     }
+    #endregion
+
+
+    #region CONFIRMATION BOX
+
+    private bool? canceled;
+
+    private async Task ShowRemoveConfirmationBox()
+    {
+        var dialog = await DialogSvc.ShowMessageBoxAsync(new DialogParameters<MessageBoxContent>()
+            {
+                Content = new()
+                {
+                    Title = "Confirmation",
+                    MarkupMessage = new MarkupString($"<div style='font-weight: 600;'>Are you sure you want to remove this?</div><div style='color: #ed213a;font-size: 12px;'>You can't undo this action.</div>"),
+                    Icon = new Icons.Regular.Size24.QuestionCircle(),
+                    IconColor = Color.Error
+                },
+                PrimaryAction = "Confirm",
+                SecondaryAction = "Cancel",
+                Width = "400px",
+                PreventDismissOnOverlayClick = true,
+                TrapFocus = false,
+                Modal = true
+            });
+        var result = await dialog.Result;
+        canceled = result.Cancelled;
+    }
+
+    #endregion CONFIRMATION BOX
 }

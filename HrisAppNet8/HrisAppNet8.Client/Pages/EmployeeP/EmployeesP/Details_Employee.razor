@@ -1,6 +1,7 @@
 ﻿@page "/employee/details/{id:int}"
 
 @rendermode InteractiveAuto
+
 <div>
     <div class="row">
         @* LEFT PANEL *@
@@ -12,7 +13,14 @@
                     <span class="spantitle">Employee Details</span>
                 </div>
                 <div class="d-flex justify-content-center">
-                    <FluentPersona Class="@ImgBorderStatus(Obj?.EmploymentStatusId ?? 0)" Image="@EmployeeImage" ImageSize="230px"></FluentPersona>
+                    <div style="position: relative;">
+                        <FluentPersona Class="@ImgBorderStatus(Obj?.EmploymentStatusId ?? 0)" Image="@EmployeeImage" ImageSize="230px"></FluentPersona>
+                        <div style="position: absolute;top: 12px;right: 12px;">
+                            <FluentInputFile OnInputFileChange="@UpdateEmpImage" AnchorId="MyUpdateImg" DragDropZoneVisible="false" Mode="InputFileMode.Stream" Multiple="false" Accept="image/*" />
+                            <button id="MyUpdateImg" class="btn btn-update-img"><i class="bi bi-pencil-fill"></i></button>
+                            <FluentTooltip Anchor="MyUpdateImg" Delay="0" Position="TooltipPosition.Bottom">Change Image</FluentTooltip>
+                        </div>
+                    </div>
                 </div>
                 <div class="d-flex flex-column align-items-center gap-1">
                     <div class="left-panel-name">@Obj?.FirstName @Obj?.LastName</div>
@@ -38,11 +46,11 @@
                     </div>
                     <div class="d-flex flex-column my-details-box">
                         <div class="my-labels">Phone</div>
-                        <div class="my-details">+63 @Obj?.MobileNumber</div>
+                        <div class="my-details">@(Obj?.MobileNumber == "" ? "-" : $"+63{@Obj?.MobileNumber}")</div>
                     </div>
                     <div class="d-flex flex-column my-details-box">
                         <div class="my-labels">Position</div>
-                        <div class="my-details">@TblCons.SUBPOSITIONS.FirstOrDefault(e => e.Id == Obj?.PositionId)?.Description</div>
+                        <div class="my-details">@Obj?.SubPosition?.Position?.Name</div>
                     </div>
                 </div>
             </div>
@@ -51,12 +59,13 @@
         <div class="col">
             <FluentTabs Class="empDetails">
                 <FluentTab Label="Personal Data" Icon="@(new Icons.Regular.Size24.BookDatabase())" Id="tab-1">
+                    @* PERSONAL DATA *@
                     <div class="my-tab-content">
                         <div class="d-flex justify-content-between align-items-center" style="margin: 8px 0px 12px 0px;">
                             <span class="spantitle">Personal Data</span>
                             <AuthorizeView Roles="CadAdmin, SysAdmin, HR">
                                 <Authorized>
-                                    <button class="btn-update-expanding">
+                                    <button class="btn-update-expanding" @onclick="OpenPersonalDataPanel">
                                         <div class="sign"><FluentIcon Value="@(new Icons.Filled.Size20.Edit())" /></div>
                                         <div class="text">Update</div>
                                     </button>
@@ -81,7 +90,18 @@
                             <div class="col-sm-12 col-md-4">
                                 <div class="d-flex flex-column my-details-box">
                                     <div class="my-labels">Age</div>
-                                    <div class="my-details">@Obj?.Age</div>
+                                    <div class="my-details">
+                                        @{
+                                            DateTime currentDate = DateTime.Today;
+                                            int? age = currentDate.Year - Obj?.Birthdate.Year;
+
+                                            if (Obj?.Birthdate > currentDate.AddYears((int)-age!))
+                                                age--;
+
+                                            int dispage = (int)age!;
+                                        }
+                                        @dispage
+                                    </div>
                                 </div>
                             </div>
                             <div class="col-sm-12 col-md-4">
@@ -109,13 +129,13 @@
                             <div class="col-sm-12 col-md-6">
                                 <div class="d-flex flex-column my-details-box">
                                     <div class="my-labels">Phone</div>
-                                    <div class="my-details">@Obj?.MobileNumber</div>
+                                    <div class="my-details">@(Obj?.MobileNumber == "" ? "-" : $"+63{@Obj?.MobileNumber}")</div>
                                 </div>
                             </div>
                             <div class="col-sm-12 col-md-6">
                                 <div class="d-flex flex-column my-details-box">
                                     <div class="my-labels">Email</div>
-                                    <div class="my-details">@Obj?.Email</div>
+                                    <div class="my-details">@(Obj?.Email == "" ? "-" : Obj?.Email)</div>
                                 </div>
                             </div>
                         </div>
@@ -123,19 +143,19 @@
                             <div class="col-sm-12 col-md-4">
                                 <div class="d-flex flex-column my-details-box">
                                     <div class="my-labels">Religion</div>
-                                    <div class="my-details">@Obj?.Religion</div>
+                                    <div class="my-details">@(Obj?.Religion == "" ? "-" : Obj?.Religion)</div>
                                 </div>
                             </div>
                             <div class="col-sm-12 col-md-4">
                                 <div class="d-flex flex-column my-details-box">
                                     <div class="my-labels">Weight(kg)</div>
-                                    <div class="my-details">@Obj?.Weight</div>
+                                    <div class="my-details">@(Obj?.Weight == null ? "-" : Obj?.Weight)</div>
                                 </div>
                             </div>
                             <div class="col-sm-12 col-md-4">
                                 <div class="d-flex flex-column my-details-box">
                                     <div class="my-labels">Height(cm)</div>
-                                    <div class="my-details">@Obj?.Height</div>
+                                    <div class="my-details">@(Obj?.Height == null ? "-" : Obj?.Height)</div>
                                 </div>
                             </div>
                         </div>
@@ -168,13 +188,13 @@
                             </div>
                         </div>
                     </div>
-
+                    @* ADDRESS *@
                     <div class="my-tab-content" style="margin-top: 24px;">
                         <div class="d-flex justify-content-between align-items-center" style="margin: 8px 0px 12px 0px;">
                             <span class="spantitle">Address Information</span>
                             <AuthorizeView Roles="CadAdmin, SysAdmin, HR">
                                 <Authorized>
-                                    <button class="btn-update-expanding">
+                                    <button class="btn-update-expanding" @onclick="OpenAddressPanel">
                                         <div class="sign"><FluentIcon Value="@(new Icons.Filled.Size20.Edit())" /></div>
                                         <div class="text">Update</div>
                                     </button>
@@ -186,7 +206,7 @@
                             <div class="col-sm-12">
                                 <div class="d-flex flex-column my-details-box">
                                     <div class="my-labels">(Unit/House/Building/Street Number, Street Name, Barangay Name)</div>
-                                    <div class="my-details">@AddressObj?.CurrentAdd</div>
+                                    <div class="my-details">@(AddressObj?.CurrentAdd == "" ? "-" : AddressObj?.CurrentAdd)</div>
                                 </div>
                             </div>
                         </div>
@@ -194,25 +214,25 @@
                             <div class="col-sm-12 col-md-3">
                                 <div class="d-flex flex-column my-details-box">
                                     <div class="my-labels">City</div>
-                                    <div class="my-details">@AddressObj?.CurrentCity</div>
+                                    <div class="my-details">@(AddressObj?.CurrentCity == "" ? "-" : AddressObj?.CurrentCity)</div>
                                 </div>
                             </div>
                             <div class="col-sm-12 col-md-3">
                                 <div class="d-flex flex-column my-details-box">
                                     <div class="my-labels">Province</div>
-                                    <div class="my-details">@AddressObj?.CurrentProvince</div>
+                                    <div class="my-details">@(AddressObj?.CurrentProvince == "" ? "-" : AddressObj?.CurrentProvince)</div>
                                 </div>
                             </div>
                             <div class="col-sm-12 col-md-3">
                                 <div class="d-flex flex-column my-details-box">
                                     <div class="my-labels">ZipCode</div>
-                                    <div class="my-details">@AddressObj?.CurrentZipCode</div>
+                                    <div class="my-details">@(AddressObj?.CurrentZipCode == "" ? "-" : AddressObj?.CurrentZipCode)</div>
                                 </div>
                             </div>
                             <div class="col-sm-12 col-md-3">
                                 <div class="d-flex flex-column my-details-box">
                                     <div class="my-labels">Country</div>
-                                    <div class="my-details">@AddressObj?.CurrentCountry</div>
+                                    <div class="my-details">@(AddressObj?.CurrentCountry == "" ? "-" : AddressObj?.CurrentCountry)</div>
                                 </div>
                             </div>
                         </div>
@@ -221,7 +241,7 @@
                             <div class="col-sm-12">
                                 <div class="d-flex flex-column my-details-box">
                                     <div class="my-labels">(Unit/House/Building/Street Number, Street Name, Barangay Name)</div>
-                                    <div class="my-details">@AddressObj?.PermanentAdd</div>
+                                    <div class="my-details">@(AddressObj?.PermanentAdd == "" ? "-" : AddressObj?.PermanentAdd)</div>
                                 </div>
                             </div>
                         </div>
@@ -229,36 +249,36 @@
                             <div class="col-sm-12 col-md-3">
                                 <div class="d-flex flex-column my-details-box">
                                     <div class="my-labels">City</div>
-                                    <div class="my-details">@AddressObj?.PermanentCity</div>
+                                    <div class="my-details">@(AddressObj?.PermanentCity == "" ? "-" : AddressObj?.PermanentCity)</div>
                                 </div>
                             </div>
                             <div class="col-sm-12 col-md-3">
                                 <div class="d-flex flex-column my-details-box">
                                     <div class="my-labels">Province</div>
-                                    <div class="my-details">@AddressObj?.PermanentProvince</div>
+                                    <div class="my-details">@(AddressObj?.PermanentProvince == "" ? "-" : AddressObj?.PermanentProvince)</div>
                                 </div>
                             </div>
                             <div class="col-sm-12 col-md-3">
                                 <div class="d-flex flex-column my-details-box">
                                     <div class="my-labels">ZipCode</div>
-                                    <div class="my-details">@AddressObj?.PermanentZipCode</div>
+                                    <div class="my-details">@(AddressObj?.PermanentZipCode == "" ? "-" : AddressObj?.PermanentZipCode)</div>
                                 </div>
                             </div>
                             <div class="col-sm-12 col-md-3">
                                 <div class="d-flex flex-column my-details-box">
                                     <div class="my-labels">Country</div>
-                                    <div class="my-details">@AddressObj?.PermanentCountry</div>
+                                    <div class="my-details">@(AddressObj?.PermanentCountry == "" ? "-" : AddressObj?.PermanentCountry)</div>
                                 </div>
                             </div>
                         </div>
                     </div>
-
+                    @* EMER CONTACT *@
                     <div class="my-tab-content" style="margin-top: 24px;">
                         <div class="d-flex justify-content-between align-items-center" style="margin: 8px 0px 12px 0px;">
                             <span class="spantitle">Person to Notify in Case of Emergency</span>
                             <AuthorizeView Roles="CadAdmin, SysAdmin, HR">
                                 <Authorized>
-                                    <button class="btn-update-expanding">
+                                    <button class="btn-update-expanding" @onclick="OpenEmerPanel">
                                         <div class="sign"><FluentIcon Value="@(new Icons.Filled.Size20.Edit())" /></div>
                                         <div class="text">Update</div>
                                     </button>
@@ -269,7 +289,7 @@
                             <div class="col-sm-12">
                                 <div class="d-flex flex-column my-details-box">
                                     <div class="my-labels">Name</div>
-                                    <div class="my-details">@Obj?.EmerName</div>
+                                    <div class="my-details">@(Obj?.EmerName == "" ? "-" : Obj?.EmerName)</div>
                                 </div>
                             </div>
                         </div>
@@ -283,7 +303,7 @@
                             <div class="col-sm-12 col-md-6">
                                 <div class="d-flex flex-column my-details-box">
                                     <div class="my-labels">Phone</div>
-                                    <div class="my-details">@Obj?.EmerMobNum</div>
+                                    <div class="my-details">@(Obj?.EmerMobNum == "" ? "-" : $"+63{@Obj?.EmerMobNum}")</div>
                                 </div>
                             </div>
                         </div>
@@ -291,29 +311,1070 @@
                             <div class="col-sm-12">
                                 <div class="d-flex flex-column my-details-box">
                                     <div class="my-labels">Address</div>
-                                    <div class="my-details">@Obj?.EmerAddress</div>
+                                    <div class="my-details">@(Obj?.EmerAddress == "" ? "-" : Obj?.EmerAddress)</div>
                                 </div>
                             </div>
                         </div>
                     </div>
                 </FluentTab>
                 <FluentTab Label="Work Data" Icon="@(new Icons.Regular.Size24.HomeDatabase())" Id="tab-2">
-                    <div class="my-tab-content"> Tab one content. This is for testing.</div>
+                    @* WORK INFO *@
+                    <div class="my-tab-content">
+                        <div class="d-flex justify-content-between align-items-center" style="margin: 8px 0px 12px 0px;">
+                            <span class="spantitle">Work Information</span>
+                            <AuthorizeView Roles="CadAdmin, SysAdmin, HR">
+                                <Authorized>
+                                    <button class="btn-update-expanding" @onclick="OpenWorkInfoPanel">
+                                        <div class="sign"><FluentIcon Value="@(new Icons.Filled.Size20.Edit())" /></div>
+                                        <div class="text">Update</div>
+                                    </button>
+                                </Authorized>
+                            </AuthorizeView>
+                        </div>
+                        <div class="row" style="--bs-gutter-x: 1.0rem;margin-bottom: 12px;">
+                            <div class="col-sm-6">
+                                <div class="d-flex flex-column my-details-box">
+                                    <div class="my-labels">Company ID No.</div>
+                                    <div class="my-details">@(Obj?.EmployeeNo == "" ? "-" : Obj?.EmployeeNo)</div>
+                                </div>
+                            </div>
+                            <div class="col-sm-6">
+                                <div class="d-flex flex-column my-details-box">
+                                    <div class="my-labels">Biometric Id No.</div>
+                                    <div class="my-details">@(PayrollObj?.BiometricID == "" ? "-" : PayrollObj?.BiometricID)</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row" style="--bs-gutter-x: 1.0rem;margin-bottom: 12px;">
+                            <div class="col-sm-4">
+                                <div class="d-flex flex-column my-details-box">
+                                    <div class="my-labels">Area of Assignment</div>
+                                    <div class="my-details">@Obj?.Area?.Name</div>
+                                </div>
+                            </div>
+                            <div class="col-sm-4">
+                                <div class="d-flex flex-column my-details-box">
+                                    <div class="my-labels">Agency</div>
+                                    <div class="my-details">@(Obj?.SubPosition?.Position?.Manpower == "Internal" ? "-" : TblCons.POSEXTERNALS.FirstOrDefault(e => e.Id == Obj?.SubPosition?.Position?.PosMPExternalId)?.External_Name)</div>
+                                </div>
+                            </div>
+                            <div class="col-sm-4">
+                                <div class="d-flex flex-column my-details-box">
+                                    <div class="my-labels">Status</div>
+                                    <div class="my-details">
+                                        @Obj?.Status?.Name
+                                        @if (Obj?.StatusId != 1)
+                                        {
+                                            <span style="margin-left: 4px;font-weight: 400;font-size: 13px;">on</span>
+                                            <span style="margin-left: 4px;">@Obj?.DateInactiveStatus?.ToString("MMM dd yyyy")</span>
+                                        }
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row" style="--bs-gutter-x: 1.0rem;margin-bottom: 12px;">
+                            <div class="col">
+                                <div class="d-flex flex-column my-details-box">
+                                    <div class="my-labels">Employment Status</div>
+                                    <div class="my-details">@Obj?.EmploymentStatus?.Name</div>
+                                </div>
+                            </div>
+                            <div class="col-sm-3">
+                                <div class="d-flex flex-column my-details-box">
+                                    <div class="my-labels">Date Hired</div>
+                                    <div class="my-details">@Obj?.DateHired.ToString("MM/dd/yyyy")</div>
+                                </div>
+                            </div>
+                            @if (Obj?.EmploymentStatusId == 1) //REGULAR
+                            {
+                                <div class="col">
+                                    <div class="d-flex flex-column my-details-box">
+                                        <div class="my-labels">Regularization Date</div>
+                                        <div class="my-details">@(EmploymentDateObj.RegularizationDate == null ? "-" : EmploymentDateObj.RegularizationDate?.ToString("MM/dd/yyyy"))</div>
+                                    </div>
+                                </div>
+                            }
+                            @if (Obj?.EmploymentStatusId == 2) //PROBATION
+                            {
+                                <div class="col">
+                                    <div class="d-flex flex-column my-details-box">
+                                        <div class="my-labels">Probation Start Date</div>
+                                        <div class="my-details">@(EmploymentDateObj.ProbationStartDate == null ? "-" : EmploymentDateObj.ProbationStartDate?.ToString("MM/dd/yyyy"))</div>
+                                    </div>
+                                </div>
+                                <div class="col">
+                                    <div class="d-flex flex-column my-details-box">
+                                        <div class="my-labels">Probation End Date</div>
+                                        <div class="my-details">@(EmploymentDateObj.ProbationEndDate == null ? "-" : EmploymentDateObj.ProbationEndDate?.ToString("MM/dd/yyyy"))</div>
+                                    </div>
+                                </div>
+                            }
+                            @if (Obj?.EmploymentStatusId == 3) //CASUAL
+                            {
+                                <div class="col">
+                                    <div class="d-flex flex-column my-details-box">
+                                        <div class="my-labels">Casual Start Date</div>
+                                        <div class="my-details">@(EmploymentDateObj.CasualStartDate == null ? "-" : EmploymentDateObj.CasualStartDate?.ToString("MM/dd/yyyy"))</div>
+                                    </div>
+                                </div>
+                                <div class="col">
+                                    <div class="d-flex flex-column my-details-box">
+                                        <div class="my-labels">Casual End Date</div>
+                                        <div class="my-details">@(EmploymentDateObj.CasualEndDate == null ? "-" : EmploymentDateObj.CasualEndDate?.ToString("MM/dd/yyyy"))</div>
+                                    </div>
+                                </div>
+                            }
+                            @if (Obj?.EmploymentStatusId == 4) //FIXED
+                            {
+                                <div class="col">
+                                    <div class="d-flex flex-column my-details-box">
+                                        <div class="my-labels">Fixed Start Date</div>
+                                        <div class="my-details">@(EmploymentDateObj.FixedStartDate == null ? "-" : EmploymentDateObj.FixedStartDate?.ToString("MM/dd/yyyy"))</div>
+                                    </div>
+                                </div>
+                                <div class="col">
+                                    <div class="d-flex flex-column my-details-box">
+                                        <div class="my-labels">Fixed End Date</div>
+                                        <div class="my-details">@(EmploymentDateObj.FixedEndDate == null ? "-" : EmploymentDateObj.FixedEndDate?.ToString("MM/dd/yyyy"))</div>
+                                    </div>
+                                </div>
+                            }
+                            @if (Obj?.EmploymentStatusId == 5) //PROJECT
+                            {
+                                <div class="col">
+                                    <div class="d-flex flex-column my-details-box">
+                                        <div class="my-labels">Project Based Start Date</div>
+                                        <div class="my-details">@(EmploymentDateObj.ProjStartDate == null ? "-" : EmploymentDateObj.ProjStartDate?.ToString("MM/dd/yyyy"))</div>
+                                    </div>
+                                </div>
+                                <div class="col">
+                                    <div class="d-flex flex-column my-details-box">
+                                        <div class="my-labels">Project Based End Date</div>
+                                        <div class="my-details">@(EmploymentDateObj.ProjEndDate == null ? "-" : EmploymentDateObj.ProjEndDate?.ToString("MM/dd/yyyy"))</div>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                        <div class="row" style="--bs-gutter-x: 1.0rem;margin-bottom: 12px;">
+                            <div class="col-sm-3">
+                                <div class="d-flex flex-column my-details-box">
+                                    <div class="my-labels">Division</div>
+                                    <div class="my-details">@Obj?.Division?.Name</div>
+                                </div>
+                            </div>
+                            <div class="col-sm-3">
+                                <div class="d-flex flex-column my-details-box">
+                                    <div class="my-labels">Department</div>
+                                    <div class="my-details">@Obj?.Department?.Name</div>
+                                </div>
+                            </div>
+                            <div class="col-sm-3">
+                                <div class="d-flex flex-column my-details-box">
+                                    <div class="my-labels">Section</div>
+                                    <div class="my-details">@(Obj?.SectionId == 0 ? "-" : TblCons.SECTIONS.FirstOrDefault(e => e.Id == Obj?.SectionId)?.Name)</div>
+                                </div>
+                            </div>
+                            <div class="col-sm-3">
+                                <div class="d-flex flex-column my-details-box">
+                                    <div class="my-labels">Position</div>
+                                    <div class="my-details">@Obj?.SubPosition?.Position?.Name (@Obj?.SubPosition?.SubPosCode)</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    @* COMPENSATION *@
+                    <div class="my-tab-content" style="margin-top: 24px;">
+                        <div class="d-flex justify-content-between align-items-center" style="margin: 8px 0px 12px 0px;">
+                            <span class="spantitle">Compensation Package</span>
+                            <AuthorizeView Roles="CadAdmin, SysAdmin, HR">
+                                <Authorized>
+                                    <button class="btn-update-expanding" @onclick="OpenCompensationPanel">
+                                        <div class="sign"><FluentIcon Value="@(new Icons.Filled.Size20.Edit())" /></div>
+                                        <div class="text">Update</div>
+                                    </button>
+                                </Authorized>
+                            </AuthorizeView>
+                        </div>
+                        <div class="row" style="--bs-gutter-x: 1.0rem;margin-bottom: 12px;">
+                            <div class="col-sm-4">
+                                <div class="d-flex flex-column my-details-box">
+                                    <div class="my-labels">Rate</div>
+                                    <div class="my-details">@(_rateholder == "" ? "-" : _rateholder)</div>
+                                </div>
+                            </div>
+                            <div class="col-sm-4">
+                                <div class="d-flex flex-column my-details-box">
+                                    <div class="my-labels">Rate Type</div>
+                                    <div class="my-details">@PayrollObj?.RateType?.Name</div>
+                                </div>
+                            </div>
+                            <div class="col-sm-4">
+                                <div class="d-flex flex-column my-details-box">
+                                    <div class="my-labels">Cash-Bond</div>
+                                    <div class="my-details">@PayrollObj?.Cashbond?.Name</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row" style="--bs-gutter-x: 1.0rem;margin-bottom: 12px;">
+                            <div class="col-sm-6">
+                                <div class="d-flex flex-column my-details-box">
+                                    <div class="my-labels">Meal Allowance</div>
+                                    <div class="my-details">@(PayrollObj?.MealAllowance == "" ? "-" : PayrollObj?.MealAllowance)</div>
+                                </div>
+                            </div>
+                            <div class="col-sm-6">
+                                <div class="d-flex flex-column my-details-box">
+                                    <div class="my-labels">Bank Account</div>
+                                    <div class="my-details">@(PayrollObj?.BankAcc == "" ? "-" : PayrollObj?.BankAcc)</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    @* POSITION HISTORY *@
+                    <div class="my-tab-content" style="margin-top: 24px;">
+                        <div class="d-flex justify-content-between align-items-center" style="margin: 8px 0px 12px 0px;">
+                            <span class="spantitle">Position History</span>
+                            <AuthorizeView Roles="CadAdmin, SysAdmin, HR">
+                                <Authorized>
+                                    <button class="btn-update-expanding" @onclick="OpenAddPositionHistoryPanel">
+                                        <div class="sign"><FluentIcon Value="@(new Icons.Filled.Size20.Add())" /></div>
+                                        <div class="text">Add</div>
+                                    </button>
+                                </Authorized>
+                            </AuthorizeView>
+                        </div>
+                        @if (MyPosHistories.Count == 0)
+                        {
+                            <div style="margin: 12px 0px;">
+                                <FluentMessageBar AllowDismiss="false" Title="">
+                                    No Data Found.
+                                </FluentMessageBar>
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="table-responsive" style="max-height: 220px; overflow-y: auto;">
+                                <table class="table table-hover">
+                                    <thead>
+                                        <tr>
+                                            <th scope="col" style="background: #e9ecef !important;color: #757A90;font-weight: 600;">Position</th>
+                                            <th scope="col" style="background: #e9ecef !important;color: #757A90;font-weight: 600;">Employment</th>
+                                            <th scope="col" style="background: #e9ecef !important;color: #757A90;font-weight: 600;">Started</th>
+                                            <th scope="col" style="background: #e9ecef !important;color: #757A90;font-weight: 600;">Ended</th>
+                                            <th scope="col" style="background: #e9ecef !important;color: #757A90;font-weight: 600;">Area</th>
+                                            <th scope="col" style="background: #e9ecef !important;color: #757A90;font-weight: 600;">Department</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @foreach (var item in MyPosHistories)
+                                        {
+                                            <tr>
+                                                <th style="background: #e9ecef !important;color: #6A707D;align-content: center;font-weight:400;">@item.NewPosition?.Position?.Name (@item.NewPosition?.SubPosCode)</th>
+                                                <td style="background: #e9ecef !important;color: #6A707D;align-content: center;">@(item.EmploymentStatus?.Name)</td>
+                                                <td style="background: #e9ecef !important;color: #6A707D;align-content: center;">@(item.DateStarted?.ToString("MM/dd/yyyy"))</td>
+                                                <td style="background: #e9ecef !important;color: #6A707D;align-content: center;">@(item.DateEnded?.ToString("MM/dd/yyyy"))</td>
+                                                <td style="background: #e9ecef !important;color: #6A707D;align-content: center;">@(item.NewArea?.Name)</td>
+                                                <td style="background: #e9ecef !important;color: #6A707D;align-content: center;">@(item.NewDepartment?.Name)</td>
+                                            </tr>
+                                        }
+                                    </tbody>
+                                </table>
+                            </div>
+                        }
+                    </div>
+                    @* RATE HISTORY *@
+                    <div class="my-tab-content" style="margin-top: 24px;">
+                        <div class="d-flex justify-content-between align-items-center" style="margin: 8px 0px 12px 0px;">
+                            <span class="spantitle">Rate History</span>
+                            <div class="d-flex align-items-center gap-2">
+                                <AuthorizeView Roles="CadAdmin, SysAdmin, HR">
+                                    <Authorized>
+                                        <button class="btn-update-expanding ratehs" @onclick="OpenAddRateHistoryPanel">
+                                            <div class="sign"><FluentIcon Value="@(new Icons.Filled.Size20.Add())" /></div>
+                                            <div class="text">Add Previous</div>
+                                        </button>
+                                        <button class="btn-update-expanding ratehscurr" @onclick="OpenUpdateRateHistoryPanel">
+                                            <div class="sign"><FluentIcon Value="@(new Icons.Filled.Size20.Edit())" /></div>
+                                            <div class="text">Update Current</div>
+                                        </button>
+                                    </Authorized>
+                                </AuthorizeView>
+                            </div>
+                        </div>
+                        @if (MyRateHistories.Count == 0)
+                        {
+                            <div style="margin: 12px 0px;">
+                                <FluentMessageBar AllowDismiss="false" Title="">
+                                    No Data Found.
+                                </FluentMessageBar>
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="table-responsive" style="max-height: 220px; overflow-y: auto;">
+                                <table class="table table-hover">
+                                    <thead>
+                                        <tr>
+                                            <th scope="col" style="background: #e9ecef !important;color: #757A90;font-weight: 600;">Rate</th>
+                                            <th scope="col" style="background: #e9ecef !important;color: #757A90;font-weight: 600;">Position</th>
+                                            <th scope="col" style="background: #e9ecef !important;color: #757A90;font-weight: 600;">Effective On</th>
+                                            <th scope="col" style="background: #e9ecef !important;color: #757A90;font-weight: 600;">Ended On</th>
+                                            <th scope="col" style="background: #e9ecef !important;color: #424242;font-weight: 600;text-align:center;">Action</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @foreach (var item in MyRateHistories)
+                                        {
+                                            <tr>
+                                                <th style="background: #e9ecef !important;color: #6A707D;align-content: center;font-weight:400;">
+                                                    @if (ClaimCons.Role == "CadAdmin")
+                                                    {
+                                                        <span>@item.Rate</span>
+                                                    }
+                                                    else
+                                                    {
+                                                        <span>●●●●●●●●●</span>
+                                                    }
+                                                </th>
+                                                <td style="background: #e9ecef !important;color: #6A707D;align-content: center;">@item.Employee?.SubPosition?.Position?.Name (@item.Employee?.SubPosition?.SubPosCode)</td>
+                                                <td style="background: #e9ecef !important;color: #6A707D;align-content: center;">@(item.EffectivityDate?.ToString("MM/dd/yyyy"))</td>
+                                                <td style="background: #e9ecef !important;color: #6A707D;align-content: center;">@(item.EffEndDate?.ToString("MM/dd/yyyy"))</td>
+                                                <td style="background: #e9ecef !important;color: #6A707D;align-content: center;text-align:center;">
+                                                    <button type="button" class="btn delete-educ" id="@($"edtodelete{item.Id}")" @onclick="@(() => DeleteRateHistory(item))"><FluentIcon Value="@(new Icons.Filled.Size20.Delete())" /></button>
+                                                    <FluentTooltip Anchor="@($"edtodelete{item.Id}")" Delay="0" Position="TooltipPosition.Bottom">Remove</FluentTooltip>
+                                                </td>
+                                            </tr>
+                                        }
+                                    </tbody>
+                                </table>
+                            </div>
+                        }
+                    </div>
                 </FluentTab>
                 <FluentTab Label="Education" Icon="@(new Icons.Regular.Size24.BuildingTownhouse())" Id="tab-3">
-                    <div class="my-tab-content"> Tab one content. This is for testing.</div>
+                    <div class="my-tab-content">
+                        @if (EdPrimaries.Count == 0)
+                        {
+                            <div class="d-flex justify-content-between align-items-center" style="margin: 12px 0px;">
+                                <div>No Primary Education Data Found.</div>
+                                <div> <button type="button" class="btn add-educ" @onclick="@(() => OpenAddEduc("primary"))">Add Information </button></div>
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="d-flex justify-content-between align-items-center" style="margin: 8px 0px 12px 0px;">
+                                <span class="spantitle">Primary Education</span>
+                                <AuthorizeView Roles="CadAdmin, SysAdmin, HR">
+                                    <Authorized>
+                                        <button class="btn-update-expanding" @onclick="@(() => OpenAddEduc("primary"))">
+                                            <div class="sign"><FluentIcon Value="@(new Icons.Filled.Size20.Add())" /></div>
+                                            <div class="text">Add</div>
+                                        </button>
+                                    </Authorized>
+                                </AuthorizeView>
+                            </div>
+                            <div class="table-responsive" style="max-height: 350px; overflow-y: auto;">
+                                <table class="table table-hover">
+                                    <thead>
+                                        <tr>
+                                            <th scope="col" style="background: #e9ecef !important;color: #424242;font-weight: 600;width: 30%;">School Name</th>
+                                            <th scope="col" style="background: #e9ecef !important;color: #424242;font-weight: 600;width: 20%;">Location</th>
+                                            <th scope="col" style="background: #e9ecef !important;color: #424242;font-weight: 600;width: 30%;">Honors Received / Earned Units</th>
+                                            <th scope="col" style="background: #e9ecef !important;color: #424242;font-weight: 600;width: 15%;">Inclusive Years</th>
+                                            <th scope="col" style="background: #e9ecef !important;color: #424242;font-weight: 600;width: 5%;text-align:center;">Action</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @foreach (var item in EdPrimaries)
+                                        {
+                                            <tr>
+                                                <th style="background: #e9ecef !important;color: #6A707D;align-content: center;font-weight:400;">@(item.PriSchoolName == "" ? "-" : item.PriSchoolName)</th>
+                                                <td style="background: #e9ecef !important;color: #6A707D;align-content: center;">@(item.PriSchoolLoc == "" ? "-" : item.PriSchoolLoc)</td>
+                                                <td style="background: #e9ecef !important;color: #6A707D;align-content: center;">@(item.PriAward == "" ? "-" : item.PriAward)</td>
+                                                <td style="background: #e9ecef !important;color: #6A707D;align-content: center;">@(item.PriSchoolYear == "" ? "-" : item.PriSchoolYear)</td>
+                                                <td style="background: #e9ecef !important;color: #6A707D;align-content: center;text-align:center;">
+                                                    <button type="button" class="btn delete-educ" id="@($"edtodelete{item.Id}")" @onclick="@(() => DeleteEduc("primary", item.Id))"><FluentIcon Value="@(new Icons.Filled.Size20.Delete())" /></button>
+                                                    <FluentTooltip Anchor="@($"edtodelete{item.Id}")" Delay="0" Position="TooltipPosition.Bottom">Remove</FluentTooltip>
+                                                </td>
+                                            </tr>
+                                        }
+                                    </tbody>
+                                </table>
+                            </div>
+                        }
+                    </div>
+                    <div class="my-tab-content" style="margin-top: 24px;">
+                        @if (EdSecondaries.Count == 0)
+                        {
+                            <div class="d-flex justify-content-between align-items-center" style="margin: 12px 0px;">
+                                <div>No Secondary Education Data Found.</div>
+                                <div> <button type="button" class="btn add-educ" @onclick="@(() => OpenAddEduc("secondary"))">Add Information </button></div>
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="d-flex justify-content-between align-items-center" style="margin: 8px 0px 12px 0px;">
+                                <span class="spantitle">Secondary Education</span>
+                                <AuthorizeView Roles="CadAdmin, SysAdmin, HR">
+                                    <Authorized>
+                                        <button class="btn-update-expanding" @onclick="@(() => OpenAddEduc("secondary"))">
+                                            <div class="sign"><FluentIcon Value="@(new Icons.Filled.Size20.Add())" /></div>
+                                            <div class="text">Add</div>
+                                        </button>
+                                    </Authorized>
+                                </AuthorizeView>
+                            </div>
+                            <div class="table-responsive" style="max-height: 350px; overflow-y: auto;">
+                                <table class="table table-hover">
+                                    <thead>
+                                        <tr>
+                                            <th scope="col" style="background: #e9ecef !important;color: #424242;font-weight: 600;width: 30%;">School Name</th>
+                                            <th scope="col" style="background: #e9ecef !important;color: #424242;font-weight: 600;width: 20%;">Location</th>
+                                            <th scope="col" style="background: #e9ecef !important;color: #424242;font-weight: 600;width: 30%;">Honors Received / Earned Units</th>
+                                            <th scope="col" style="background: #e9ecef !important;color: #424242;font-weight: 600;width: 15%;">Inclusive Years</th>
+                                            <th scope="col" style="background: #e9ecef !important;color: #424242;font-weight: 600;width: 5%;text-align:center;">Action</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @foreach (var item in EdSecondaries)
+                                        {
+                                            <tr>
+                                                <th style="background: #e9ecef !important;color: #6A707D;align-content: center;font-weight:400;">@(item.SecSchoolName == "" ? "-" : item.SecSchoolName)</th>
+                                                <td style="background: #e9ecef !important;color: #6A707D;align-content: center;">@(item.SecSchoolLoc == "" ? "-" : item.SecSchoolLoc)</td>
+                                                <td style="background: #e9ecef !important;color: #6A707D;align-content: center;">@(item.SecAward == "" ? "-" : item.SecAward)</td>
+                                                <td style="background: #e9ecef !important;color: #6A707D;align-content: center;">@(item.SecSchoolYear == "" ? "-" : item.SecSchoolYear)</td>
+                                                <td style="background: #e9ecef !important;color: #6A707D;align-content: center;text-align:center;">
+                                                    <button type="button" class="btn delete-educ" id="@($"edsectodelete{item.Id}")" @onclick="@(() => DeleteEduc("secondary", item.Id))"><FluentIcon Value="@(new Icons.Filled.Size20.Delete())" /></button>
+                                                    <FluentTooltip Anchor="@($"edsectodelete{item.Id}")" Delay="0" Position="TooltipPosition.Bottom">Remove</FluentTooltip>
+                                                </td>
+                                            </tr>
+                                        }
+                                    </tbody>
+                                </table>
+                            </div>
+                        }
+                    </div>
+                    <div class="my-tab-content" style="margin-top: 24px;">
+                        @if (EdShs.Count == 0)
+                        {
+                            <div class="d-flex justify-content-between align-items-center" style="margin: 12px 0px;">
+                                <div>No Senior HS Education Data Found.</div>
+                                <div> <button type="button" class="btn add-educ" @onclick="@(() => OpenAddEduc("shs"))">Add Information </button></div>
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="d-flex justify-content-between align-items-center" style="margin: 8px 0px 12px 0px;">
+                                <span class="spantitle">Senior HS Education</span>
+                                <AuthorizeView Roles="CadAdmin, SysAdmin, HR">
+                                    <Authorized>
+                                        <button class="btn-update-expanding" @onclick="@(() => OpenAddEduc("shs"))">
+                                            <div class="sign"><FluentIcon Value="@(new Icons.Filled.Size20.Add())" /></div>
+                                            <div class="text">Add</div>
+                                        </button>
+                                    </Authorized>
+                                </AuthorizeView>
+                            </div>
+                            <div class="table-responsive" style="max-height: 350px; overflow-y: auto;">
+                                <table class="table table-hover">
+                                    <thead>
+                                        <tr>
+                                            <th scope="col" style="background: #e9ecef !important;color: #424242;font-weight: 600;width: 30%;">School Name</th>
+                                            <th scope="col" style="background: #e9ecef !important;color: #424242;font-weight: 600;width: 20%;">Location</th>
+                                            <th scope="col" style="background: #e9ecef !important;color: #424242;font-weight: 600;width: 30%;">Honors Received / Earned Units</th>
+                                            <th scope="col" style="background: #e9ecef !important;color: #424242;font-weight: 600;width: 15%;">Inclusive Years</th>
+                                            <th scope="col" style="background: #e9ecef !important;color: #424242;font-weight: 600;width: 5%;text-align:center;">Action</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @foreach (var item in EdShs)
+                                        {
+                                            <tr>
+                                                <th style="background: #e9ecef !important;color: #6A707D;align-content: center;font-weight:400;">@(item.ShsSchoolName == "" ? "-" : item.ShsSchoolName)</th>
+                                                <td style="background: #e9ecef !important;color: #6A707D;align-content: center;">@(item.ShsSchoolLoc == "" ? "-" : item.ShsSchoolLoc)</td>
+                                                <td style="background: #e9ecef !important;color: #6A707D;align-content: center;">@(item.ShsAward == "" ? "-" : item.ShsAward)</td>
+                                                <td style="background: #e9ecef !important;color: #6A707D;align-content: center;">@(item.ShsSchoolYear == "" ? "-" : item.ShsSchoolYear)</td>
+                                                <td style="background: #e9ecef !important;color: #6A707D;align-content: center;text-align:center;">
+                                                    <button type="button" class="btn delete-educ" id="@($"edshstodelete{item.Id}")" @onclick="@(() => DeleteEduc("shs", item.Id))"><FluentIcon Value="@(new Icons.Filled.Size20.Delete())" /></button>
+                                                    <FluentTooltip Anchor="@($"edshstodelete{item.Id}")" Delay="0" Position="TooltipPosition.Bottom">Remove</FluentTooltip>
+                                                </td>
+                                            </tr>
+                                        }
+                                    </tbody>
+                                </table>
+                            </div>
+                        }
+                    </div>
+                    <div class="my-tab-content" style="margin-top: 24px;">
+                        @if (EdUnderGrads.Count == 0)
+                        {
+                            <div class="d-flex justify-content-between align-items-center" style="margin: 12px 0px;">
+                                <div>No Undergraduate Education Data Found.</div>
+                                <div> <button type="button" class="btn add-educ" @onclick="@(() => OpenAddEduc("ug"))">Add Information </button></div>
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="d-flex justify-content-between align-items-center" style="margin: 8px 0px 12px 0px;">
+                                <span class="spantitle">Undergraduate Education</span>
+                                <AuthorizeView Roles="CadAdmin, SysAdmin, HR">
+                                    <Authorized>
+                                        <button class="btn-update-expanding" @onclick="@(() => OpenAddEduc("ug"))">
+                                            <div class="sign"><FluentIcon Value="@(new Icons.Filled.Size20.Add())" /></div>
+                                            <div class="text">Add</div>
+                                        </button>
+                                    </Authorized>
+                                </AuthorizeView>
+                            </div>
+                            <div class="table-responsive" style="max-height: 350px; overflow-y: auto;">
+                                <table class="table table-hover">
+                                    <thead>
+                                        <tr>
+                                            <th scope="col" style="background: #e9ecef !important;color: #424242;font-weight: 600;width: 20%;">School Name</th>
+                                            <th scope="col" style="background: #e9ecef !important;color: #424242;font-weight: 600;width: 20%;">Location</th>
+                                            <th scope="col" style="background: #e9ecef !important;color: #424242;font-weight: 600;width: 20%;">Course</th>
+                                            <th scope="col" style="background: #e9ecef !important;color: #424242;font-weight: 600;width: 20%;">Honors Received / Earned Units</th>
+                                            <th scope="col" style="background: #e9ecef !important;color: #424242;font-weight: 600;width: 15%;">Inclusive Years</th>
+                                            <th scope="col" style="background: #e9ecef !important;color: #424242;font-weight: 600;width: 5%;text-align:center;">Action</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @foreach (var item in EdUnderGrads)
+                                        {
+                                            <tr>
+                                                <th style="background: #e9ecef !important;color: #6A707D;align-content: center;font-weight:400;">@(item.UGSchoolName == "" ? "-" : item.UGSchoolName)</th>
+                                                <td style="background: #e9ecef !important;color: #6A707D;align-content: center;">@(item.UGSchoolLoc == "" ? "-" : item.UGSchoolLoc)</td>
+                                                <td style="background: #e9ecef !important;color: #6A707D;align-content: center;">@(item.UGCourse == "" ? "-" : item.UGCourse)</td>
+                                                <td style="background: #e9ecef !important;color: #6A707D;align-content: center;">@(item.UGAward == "" ? "-" : item.UGAward)</td>
+                                                <td style="background: #e9ecef !important;color: #6A707D;align-content: center;">@(item.UGSchoolYear == "" ? "-" : item.UGSchoolYear)</td>
+                                                <td style="background: #e9ecef !important;color: #6A707D;align-content: center;text-align:center;">
+                                                    <button type="button" class="btn delete-educ" id="@($"edugtodelete{item.Id}")" @onclick="@(() => DeleteEduc("ug", item.Id))"><FluentIcon Value="@(new Icons.Filled.Size20.Delete())" /></button>
+                                                    <FluentTooltip Anchor="@($"edugtodelete{item.Id}")" Delay="0" Position="TooltipPosition.Bottom">Remove</FluentTooltip>
+                                                </td>
+                                            </tr>
+                                        }
+                                    </tbody>
+                                </table>
+                            </div>
+                        }
+                    </div>
+                    <div class="my-tab-content" style="margin-top: 24px;">
+                        @if (EdColleges.Count == 0)
+                        {
+                            <div class="d-flex justify-content-between align-items-center" style="margin: 12px 0px;">
+                                <div>No College Education Data Found.</div>
+                                <div> <button type="button" class="btn add-educ" @onclick="@(() => OpenAddEduc("college"))">Add Information </button></div>
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="d-flex justify-content-between align-items-center" style="margin: 8px 0px 12px 0px;">
+                                <span class="spantitle">College Education</span>
+                                <AuthorizeView Roles="CadAdmin, SysAdmin, HR">
+                                    <Authorized>
+                                        <button class="btn-update-expanding" @onclick="@(() => OpenAddEduc("college"))">
+                                            <div class="sign"><FluentIcon Value="@(new Icons.Filled.Size20.Add())" /></div>
+                                            <div class="text">Add</div>
+                                        </button>
+                                    </Authorized>
+                                </AuthorizeView>
+                            </div>
+                            <div class="table-responsive" style="max-height: 350px; overflow-y: auto;">
+                                <table class="table table-hover">
+                                    <thead>
+                                        <tr>
+                                            <th scope="col" style="background: #e9ecef !important;color: #424242;font-weight: 600;width: 20%;">School Name</th>
+                                            <th scope="col" style="background: #e9ecef !important;color: #424242;font-weight: 600;width: 20%;">Location</th>
+                                            <th scope="col" style="background: #e9ecef !important;color: #424242;font-weight: 600;width: 20%;">Course</th>
+                                            <th scope="col" style="background: #e9ecef !important;color: #424242;font-weight: 600;width: 20%;">Honors Received / Earned Units</th>
+                                            <th scope="col" style="background: #e9ecef !important;color: #424242;font-weight: 600;width: 15%;">Inclusive Years</th>
+                                            <th scope="col" style="background: #e9ecef !important;color: #424242;font-weight: 600;width: 5%;text-align:center;">Action</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @foreach (var item in EdColleges)
+                                        {
+                                            <tr>
+                                                <th style="background: #e9ecef !important;color: #6A707D;align-content: center;font-weight:400;">@(item.CollSchoolName == "" ? "-" : item.CollSchoolName)</th>
+                                                <td style="background: #e9ecef !important;color: #6A707D;align-content: center;">@(item.CollSchoolLoc == "" ? "-" : item.CollSchoolLoc)</td>
+                                                <td style="background: #e9ecef !important;color: #6A707D;align-content: center;">@(item.CollCourse == "" ? "-" : item.CollCourse)</td>
+                                                <td style="background: #e9ecef !important;color: #6A707D;align-content: center;">@(item.CollAward == "" ? "-" : item.CollAward)</td>
+                                                <td style="background: #e9ecef !important;color: #6A707D;align-content: center;">@(item.CollSchoolYear == "" ? "-" : item.CollSchoolYear)</td>
+                                                <td style="background: #e9ecef !important;color: #6A707D;align-content: center;text-align:center;">
+                                                    <button type="button" class="btn delete-educ" id="@($"edcollegetodelete{item.Id}")" @onclick="@(() => DeleteEduc("college", item.Id))"><FluentIcon Value="@(new Icons.Filled.Size20.Delete())" /></button>
+                                                    <FluentTooltip Anchor="@($"edcollegetodelete{item.Id}")" Delay="0" Position="TooltipPosition.Bottom">Remove</FluentTooltip>
+                                                </td>
+                                            </tr>
+                                        }
+                                    </tbody>
+                                </table>
+                            </div>
+                        }
+                    </div>
+                    <div class="my-tab-content" style="margin-top: 24px;">
+                        @if (EdMasters.Count == 0)
+                        {
+                            <div class="d-flex justify-content-between align-items-center" style="margin: 12px 0px;">
+                                <div>No Masteral Education Data Found.</div>
+                                <div> <button type="button" class="btn add-educ" @onclick="@(() => OpenAddEduc("masteral"))">Add Information </button></div>
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="d-flex justify-content-between align-items-center" style="margin: 8px 0px 12px 0px;">
+                                <span class="spantitle">Masteral Education</span>
+                                <AuthorizeView Roles="CadAdmin, SysAdmin, HR">
+                                    <Authorized>
+                                        <button class="btn-update-expanding" @onclick="@(() => OpenAddEduc("masteral"))">
+                                            <div class="sign"><FluentIcon Value="@(new Icons.Filled.Size20.Add())" /></div>
+                                            <div class="text">Add</div>
+                                        </button>
+                                    </Authorized>
+                                </AuthorizeView>
+                            </div>
+                            <div class="table-responsive" style="max-height: 350px; overflow-y: auto;">
+                                <table class="table table-hover">
+                                    <thead>
+                                        <tr>
+                                            <th scope="col" style="background: #e9ecef !important;color: #424242;font-weight: 600;width: 20%;">School Name</th>
+                                            <th scope="col" style="background: #e9ecef !important;color: #424242;font-weight: 600;width: 20%;">Location</th>
+                                            <th scope="col" style="background: #e9ecef !important;color: #424242;font-weight: 600;width: 20%;">Course</th>
+                                            <th scope="col" style="background: #e9ecef !important;color: #424242;font-weight: 600;width: 20%;">Honors Received / Earned Units</th>
+                                            <th scope="col" style="background: #e9ecef !important;color: #424242;font-weight: 600;width: 15%;">Inclusive Years</th>
+                                            <th scope="col" style="background: #e9ecef !important;color: #424242;font-weight: 600;width: 5%;text-align:center;">Action</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @foreach (var item in EdMasters)
+                                        {
+                                            <tr>
+                                                <th style="background: #e9ecef !important;color: #6A707D;align-content: center;font-weight:400;">@(item.MasSchoolName == "" ? "-" : item.MasSchoolName)</th>
+                                                <td style="background: #e9ecef !important;color: #6A707D;align-content: center;">@(item.MasSchoolLoc == "" ? "-" : item.MasSchoolLoc)</td>
+                                                <td style="background: #e9ecef !important;color: #6A707D;align-content: center;">@(item.MasCourse == "" ? "-" : item.MasCourse)</td>
+                                                <td style="background: #e9ecef !important;color: #6A707D;align-content: center;">@(item.MasAward == "" ? "-" : item.MasAward)</td>
+                                                <td style="background: #e9ecef !important;color: #6A707D;align-content: center;">@(item.MasSchoolYear == "" ? "-" : item.MasSchoolYear)</td>
+                                                <td style="background: #e9ecef !important;color: #6A707D;align-content: center;text-align:center;">
+                                                    <button type="button" class="btn delete-educ" id="@($"edmasteraltodelete{item.Id}")" @onclick="@(() => DeleteEduc("masteral", item.Id))"><FluentIcon Value="@(new Icons.Filled.Size20.Delete())" /></button>
+                                                    <FluentTooltip Anchor="@($"edmasteraltodelete{item.Id}")" Delay="0" Position="TooltipPosition.Bottom">Remove</FluentTooltip>
+                                                </td>
+                                            </tr>
+                                        }
+                                    </tbody>
+                                </table>
+                            </div>
+                        }
+                    </div>
+                    <div class="my-tab-content" style="margin-top: 24px;">
+                        @if (EdDoctors.Count == 0)
+                        {
+                            <div class="d-flex justify-content-between align-items-center" style="margin: 12px 0px;">
+                                <div>No Doctorate Education Data Found.</div>
+                                <div> <button type="button" class="btn add-educ" @onclick="@(() => OpenAddEduc("doctor"))">Add Information </button></div>
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="d-flex justify-content-between align-items-center" style="margin: 8px 0px 12px 0px;">
+                                <span class="spantitle">Doctorate Education</span>
+                                <AuthorizeView Roles="CadAdmin, SysAdmin, HR">
+                                    <Authorized>
+                                        <button class="btn-update-expanding" @onclick="@(() => OpenAddEduc("doctor"))">
+                                            <div class="sign"><FluentIcon Value="@(new Icons.Filled.Size20.Add())" /></div>
+                                            <div class="text">Add</div>
+                                        </button>
+                                    </Authorized>
+                                </AuthorizeView>
+                            </div>
+                            <div class="table-responsive" style="max-height: 350px; overflow-y: auto;">
+                                <table class="table table-hover">
+                                    <thead>
+                                        <tr>
+                                            <th scope="col" style="background: #e9ecef !important;color: #424242;font-weight: 600;width: 20%;">School Name</th>
+                                            <th scope="col" style="background: #e9ecef !important;color: #424242;font-weight: 600;width: 20%;">Location</th>
+                                            <th scope="col" style="background: #e9ecef !important;color: #424242;font-weight: 600;width: 20%;">Course</th>
+                                            <th scope="col" style="background: #e9ecef !important;color: #424242;font-weight: 600;width: 20%;">Honors Received / Earned Units</th>
+                                            <th scope="col" style="background: #e9ecef !important;color: #424242;font-weight: 600;width: 15%;">Inclusive Years</th>
+                                            <th scope="col" style="background: #e9ecef !important;color: #424242;font-weight: 600;width: 5%;text-align:center;">Action</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @foreach (var item in EdDoctors)
+                                        {
+                                            <tr>
+                                                <th style="background: #e9ecef !important;color: #6A707D;align-content: center;font-weight:400;">@(item.DocSchoolName == "" ? "-" : item.DocSchoolName)</th>
+                                                <td style="background: #e9ecef !important;color: #6A707D;align-content: center;">@(item.DocSchoolLoc == "" ? "-" : item.DocSchoolLoc)</td>
+                                                <td style="background: #e9ecef !important;color: #6A707D;align-content: center;">@(item.DocCourse == "" ? "-" : item.DocCourse)</td>
+                                                <td style="background: #e9ecef !important;color: #6A707D;align-content: center;">@(item.DocAward == "" ? "-" : item.DocAward)</td>
+                                                <td style="background: #e9ecef !important;color: #6A707D;align-content: center;">@(item.DocSchoolYear == "" ? "-" : item.DocSchoolYear)</td>
+                                                <td style="background: #e9ecef !important;color: #6A707D;align-content: center;text-align:center;">
+                                                    <button type="button" class="btn delete-educ" id="@($"eddoctortodelete{item.Id}")" @onclick="@(() => DeleteEduc("doctor", item.Id))"><FluentIcon Value="@(new Icons.Filled.Size20.Delete())" /></button>
+                                                    <FluentTooltip Anchor="@($"eddoctortodelete{item.Id}")" Delay="0" Position="TooltipPosition.Bottom">Remove</FluentTooltip>
+                                                </td>
+                                            </tr>
+                                        }
+                                    </tbody>
+                                </table>
+                            </div>
+                        }
+                    </div>
+                    <div class="my-tab-content" style="margin-top: 24px;">
+                        @if (EdOthers.Count == 0)
+                        {
+                            <div class="d-flex justify-content-between align-items-center" style="margin: 12px 0px;">
+                                <div>No Other Education Data Found.</div>
+                                <div> <button type="button" class="btn add-educ" @onclick="@(() => OpenAddEduc("other"))">Add Information </button></div>
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="d-flex justify-content-between align-items-center" style="margin: 8px 0px 12px 0px;">
+                                <span class="spantitle">Other Education</span>
+                                <AuthorizeView Roles="CadAdmin, SysAdmin, HR">
+                                    <Authorized>
+                                        <button class="btn-update-expanding" @onclick="@(() => OpenAddEduc("other"))">
+                                            <div class="sign"><FluentIcon Value="@(new Icons.Filled.Size20.Add())" /></div>
+                                            <div class="text">Add</div>
+                                        </button>
+                                    </Authorized>
+                                </AuthorizeView>
+                            </div>
+                            <div class="table-responsive" style="max-height: 350px; overflow-y: auto;">
+                                <table class="table table-hover">
+                                    <thead>
+                                        <tr>
+                                            <th scope="col" style="background: #e9ecef !important;color: #424242;font-weight: 600;width: 20%;">School Type</th>
+                                            <th scope="col" style="background: #e9ecef !important;color: #424242;font-weight: 600;width: 15%;">School Name</th>
+                                            <th scope="col" style="background: #e9ecef !important;color: #424242;font-weight: 600;width: 15%;">Location</th>
+                                            <th scope="col" style="background: #e9ecef !important;color: #424242;font-weight: 600;width: 15%;">Course</th>
+                                            <th scope="col" style="background: #e9ecef !important;color: #424242;font-weight: 600;width: 15%;">Honors Received</th>
+                                            <th scope="col" style="background: #e9ecef !important;color: #424242;font-weight: 600;width: 15%;">Inclusive Years</th>
+                                            <th scope="col" style="background: #e9ecef !important;color: #424242;font-weight: 600;width: 5%;text-align:center;">Action</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @foreach (var item in EdOthers)
+                                        {
+                                            <tr>
+                                                <th style="background: #e9ecef !important;color: #6A707D;align-content: center;font-weight:400;">@(item.OthersSchoolType == "" ? "-" : item.OthersSchoolType)</th>
+                                                <th style="background: #e9ecef !important;color: #6A707D;align-content: center;font-weight:400;">@(item.OthersSchoolName == "" ? "-" : item.OthersSchoolName)</th>
+                                                <td style="background: #e9ecef !important;color: #6A707D;align-content: center;">@(item.OthersSchoolLoc == "" ? "-" : item.OthersSchoolLoc)</td>
+                                                <td style="background: #e9ecef !important;color: #6A707D;align-content: center;">@(item.OthersCourse == "" ? "-" : item.OthersCourse)</td>
+                                                <td style="background: #e9ecef !important;color: #6A707D;align-content: center;">@(item.OthersAward == "" ? "-" : item.OthersAward)</td>
+                                                <td style="background: #e9ecef !important;color: #6A707D;align-content: center;">@(item.OthersSchoolYear == "" ? "-" : item.OthersSchoolYear)</td>
+                                                <td style="background: #e9ecef !important;color: #6A707D;align-content: center;text-align:center;">
+                                                    <button type="button" class="btn delete-educ" id="@($"edothertodelete{item.Id}")" @onclick="@(() => DeleteEduc("other", item.Id))"><FluentIcon Value="@(new Icons.Filled.Size20.Delete())" /></button>
+                                                    <FluentTooltip Anchor="@($"edothertodelete{item.Id}")" Delay="0" Position="TooltipPosition.Bottom">Remove</FluentTooltip>
+                                                </td>
+                                            </tr>
+                                        }
+                                    </tbody>
+                                </table>
+                            </div>
+                        }
+                    </div>
                 </FluentTab>
                 <FluentTab Label="Professional Background" Icon="@(new Icons.Regular.Size24.Briefcase())" Id="tab-4">
-                    <div class="my-tab-content"> Tab one content. This is for testing.</div>
+                    <div class="my-tab-content">
+                        @if (EdProfs.Count == 0)
+                        {
+                            <div class="d-flex justify-content-between align-items-center" style="margin: 12px 0px;">
+                                <div>No Professional Background Data Found.</div>
+                                <div> <button type="button" class="btn add-educ" @onclick="@(() => OpenAddEduc("prof"))">Add Information </button></div>
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="d-flex justify-content-between align-items-center" style="margin: 8px 0px 12px 0px;">
+                                <span class="spantitle">Professional Background</span>
+                                <AuthorizeView Roles="CadAdmin, SysAdmin, HR">
+                                    <Authorized>
+                                        <button class="btn-update-expanding" @onclick="@(() => OpenAddEduc("prof"))">
+                                            <div class="sign"><FluentIcon Value="@(new Icons.Filled.Size20.Add())" /></div>
+                                            <div class="text">Add</div>
+                                        </button>
+                                    </Authorized>
+                                </AuthorizeView>
+                            </div>
+                            <div class="table-responsive" style="max-height: 350px; overflow-y: auto;">
+                                <table class="table table-hover">
+                                    <thead>
+                                        <tr>
+                                            <th scope="col" style="background: #e9ecef !important;color: #424242;font-weight: 600;">Date From</th>
+                                            <th scope="col" style="background: #e9ecef !important;color: #424242;font-weight: 600;">Date To</th>
+                                            <th scope="col" style="background: #e9ecef !important;color: #424242;font-weight: 600;">Company Name</th>
+                                            <th scope="col" style="background: #e9ecef !important;color: #424242;font-weight: 600;">Position</th>
+                                            <th scope="col" style="background: #e9ecef !important;color: #424242;font-weight: 600;">Basic Salary</th>
+                                            <th scope="col" style="background: #e9ecef !important;color: #424242;font-weight: 600;">Reason for Leaving</th>
+                                            <th scope="col" style="background: #e9ecef !important;color: #424242;font-weight: 600;text-align:center;">Action</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @foreach (var item in EdProfs)
+                                        {
+                                            <tr>
+                                                <th style="background: #e9ecef !important;color: #6A707D;align-content: center;font-weight:400;">@(item.DateFrom == null ? "-" : item.DateFrom?.ToString("MM/dd/yyyy"))</th>
+                                                <th style="background: #e9ecef !important;color: #6A707D;align-content: center;font-weight:400;">@(item.DateTo == null ? "-" : item.DateTo?.ToString("MM/dd/yyyy"))</th>
+                                                <td style="background: #e9ecef !important;color: #6A707D;align-content: center;">@(item.CompanyName == "" ? "-" : item.CompanyName)</td>
+                                                <td style="background: #e9ecef !important;color: #6A707D;align-content: center;">@(item.Position == "" ? "-" : item.Position)</td>
+                                                <td style="background: #e9ecef !important;color: #6A707D;align-content: center;">@(item.BasicSalary == "" ? "-" : item.BasicSalary)</td>
+                                                <td style="background: #e9ecef !important;color: #6A707D;align-content: center;">@(item.RSLeaving == "" ? "-" : item.RSLeaving)</td>
+                                                <td style="background: #e9ecef !important;color: #6A707D;align-content: center;text-align:center;">
+                                                    <button type="button" class="btn delete-educ" id="@($"edproftodelete{item.Id}")" @onclick="@(() => DeleteEduc("prof", item.Id))"><FluentIcon Value="@(new Icons.Filled.Size20.Delete())" /></button>
+                                                    <FluentTooltip Anchor="@($"edproftodelete{item.Id}")" Delay="0" Position="TooltipPosition.Bottom">Remove</FluentTooltip>
+                                                </td>
+                                            </tr>
+                                        }
+                                    </tbody>
+                                </table>
+                            </div>
+                        }
+                    </div>
+                    <div class="my-tab-content" style="margin-top: 24px;">
+                        @if (EdLicenses.Count == 0)
+                        {
+                            <div class="d-flex justify-content-between align-items-center" style="margin: 12px 0px;">
+                                <div>No Licenses Data Found.</div>
+                                <div> <button type="button" class="btn add-educ" @onclick="@(() => OpenAddEduc("license"))">Add Information </button></div>
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="d-flex justify-content-between align-items-center" style="margin: 8px 0px 12px 0px;">
+                                <span class="spantitle">Licenses</span>
+                                <AuthorizeView Roles="CadAdmin, SysAdmin, HR">
+                                    <Authorized>
+                                        <button class="btn-update-expanding" @onclick="@(() => OpenAddEduc("license"))">
+                                            <div class="sign"><FluentIcon Value="@(new Icons.Filled.Size20.Add())" /></div>
+                                            <div class="text">Add</div>
+                                        </button>
+                                    </Authorized>
+                                </AuthorizeView>
+                            </div>
+                            <div class="table-responsive" style="max-height: 350px; overflow-y: auto;">
+                                <table class="table table-hover">
+                                    <thead>
+                                        <tr>
+                                            <th scope="col" style="background: #e9ecef !important;color: #424242;font-weight: 600;">Professional Licenses/Board Examinations Taken</th>
+                                            <th scope="col" style="background: #e9ecef !important;color: #424242;font-weight: 600;">Date</th>
+                                            <th scope="col" style="background: #e9ecef !important;color: #424242;font-weight: 600;">License No.</th>
+                                            <th scope="col" style="background: #e9ecef !important;color: #424242;font-weight: 600;">Rating %</th>
+                                            <th scope="col" style="background: #e9ecef !important;color: #424242;font-weight: 600;text-align:center;">Action</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @foreach (var item in EdLicenses)
+                                        {
+                                            <tr>
+                                                <th style="background: #e9ecef !important;color: #6A707D;align-content: center;font-weight:400;">@(item.Examination == "" ? "-" : item.Examination)</th>
+                                                <td style="background: #e9ecef !important;color: #6A707D;align-content: center;">@(item.Date == null ? "-" : item.Date?.ToString("MM/dd/yyyy"))</td>
+                                                <td style="background: #e9ecef !important;color: #6A707D;align-content: center;">@(item.LicenseNo == "" ? "-" : item.LicenseNo)</td>
+                                                <td style="background: #e9ecef !important;color: #6A707D;align-content: center;">@(item.Rating == "" ? "-" : item.Rating)</td>
+                                                <td style="background: #e9ecef !important;color: #6A707D;align-content: center;text-align:center;">
+                                                    <button type="button" class="btn delete-educ" id="@($"edlicensetodelete{item.Id}")" @onclick="@(() => DeleteEduc("license", item.Id))"><FluentIcon Value="@(new Icons.Filled.Size20.Delete())" /></button>
+                                                    <FluentTooltip Anchor="@($"edlicensetodelete{item.Id}")" Delay="0" Position="TooltipPosition.Bottom">Remove</FluentTooltip>
+                                                </td>
+                                            </tr>
+                                        }
+                                    </tbody>
+                                </table>
+                            </div>
+                        }
+                    </div>
+                    <div class="my-tab-content" style="margin-top: 24px;">
+                        @if (EdTrainings.Count == 0)
+                        {
+                            <div class="d-flex justify-content-between align-items-center" style="margin: 12px 0px;">
+                                <div>No Trainings Data Found.</div>
+                                <div> <button type="button" class="btn add-educ" @onclick="@(() => OpenAddEduc("training"))">Add Information </button></div>
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="d-flex justify-content-between align-items-center" style="margin: 8px 0px 12px 0px;">
+                                <span class="spantitle">Trainings</span>
+                                <AuthorizeView Roles="CadAdmin, SysAdmin, HR">
+                                    <Authorized>
+                                        <button class="btn-update-expanding" @onclick="@(() => OpenAddEduc("training"))">
+                                            <div class="sign"><FluentIcon Value="@(new Icons.Filled.Size20.Add())" /></div>
+                                            <div class="text">Add</div>
+                                        </button>
+                                    </Authorized>
+                                </AuthorizeView>
+                            </div>
+                            <div class="table-responsive" style="max-height: 350px; overflow-y: auto;">
+                                <table class="table table-hover">
+                                    <thead>
+                                        <tr>
+                                            <th scope="col" style="background: #e9ecef !important;color: #424242;font-weight: 600;">Title</th>
+                                            <th scope="col" style="background: #e9ecef !important;color: #424242;font-weight: 600;">Sponsor / Speaker</th>
+                                            <th scope="col" style="background: #e9ecef !important;color: #424242;font-weight: 600;">Date Attended</th>
+                                            <th scope="col" style="background: #e9ecef !important;color: #424242;font-weight: 600;text-align:center;">Action</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @foreach (var item in EdTrainings)
+                                        {
+                                            <tr>
+                                                <th style="background: #e9ecef !important;color: #6A707D;align-content: center;font-weight:400;">@(item.TrainingName == "" ? "-" : item.TrainingName)</th>
+                                                <th style="background: #e9ecef !important;color: #6A707D;align-content: center;font-weight:400;">@(item.SponsorSpeaker == "" ? "-" : item.SponsorSpeaker)</th>
+                                                <td style="background: #e9ecef !important;color: #6A707D;align-content: center;">@(item.TrainingDate == null ? "-" : item.TrainingDate?.ToString("MM/dd/yyyy"))</td>
+                                                <td style="background: #e9ecef !important;color: #6A707D;align-content: center;text-align:center;">
+                                                    <button type="button" class="btn delete-educ" id="@($"edtrainingtodelete{item.Id}")" @onclick="@(() => DeleteEduc("training", item.Id))"><FluentIcon Value="@(new Icons.Filled.Size20.Delete())" /></button>
+                                                    <FluentTooltip Anchor="@($"edtrainingtodelete{item.Id}")" Delay="0" Position="TooltipPosition.Bottom">Remove</FluentTooltip>
+                                                </td>
+                                            </tr>
+                                        }
+                                    </tbody>
+                                </table>
+                            </div>
+                        }
+                    </div>
                 </FluentTab>
                 <FluentTab Label="Attachment" Icon="@(new Icons.Regular.Size24.DocumentPdf())" Id="tab-5">
-                    <div class="my-tab-content"> Tab one content. This is for testing.</div>
+                    <div class="my-tab-content">
+                        @if (Documents.Count == 0)
+                        {
+                            <div class="d-flex justify-content-between align-items-center" style="margin: 12px 0px;">
+                                <span class="spantitle">PDF Files (TOR, Certificates, & etc.)</span>
+                                <div>
+                                    <FluentInputFile Id="my-file-uploader"
+                                                     Mode="InputFileMode.Stream"
+                                                     Multiple="true"
+                                                     AnchorId="UploadFILES"
+                                                     Accept=".pdf"
+                                                     DragDropZoneVisible="false"
+                                                     OnInputFileChange="@UploadPDF" />
+                                    <button type="button" id="UploadFILES" class="btn add-educ">Add Document </button>
+                                </div>
+                            </div>
+                            <FluentMessageBar AllowDismiss="false" Title="">
+                                No PDF Files Found.
+                            </FluentMessageBar>
+                        }
+                        else
+                        {
+                            <div class="d-flex justify-content-between align-items-center" style="margin: 8px 0px 12px 0px;">
+                                <span class="spantitle">PDF Files (TOR, Certificates, & etc.)</span>
+                                <AuthorizeView Context="auth" Roles="CadAdmin, SysAdmin, HR">
+                                    <Authorized>
+                                        <FluentInputFile Id="my-file-uploader"
+                                                         Mode="InputFileMode.Stream"
+                                                         Multiple="true"
+                                                         AnchorId="UploadFILES1"
+                                                         Accept=".pdf"
+                                                         DragDropZoneVisible="false"
+                                                         OnInputFileChange="@UploadPDF" />
+                                        <button type="button" id="UploadFILES1" class="btn add-educ">Add Document </button>
+                                    </Authorized>
+                                </AuthorizeView>
+                            </div>
+                            <div style="height: 75vh;overflow: auto;">
+                                @foreach (var item in Documents)
+                                {
+                                    <div class="d-flex align-items-center row-document" @onclick="@(() => OpenViewPdfDialog(item))">
+                                        <div><FluentIcon Value="@(new Icons.Filled.Size20.DocumentPdf())" Style="fill: #e9564c;width: 36px;margin-right: 8px;" /></div>
+                                        <div class="d-flex flex-column">
+                                            <div style="color: #6A707D;font-weight: 600;text-transform: uppercase;">@item.Img_Filename</div>
+                                            <div style="font-size: 12px;color: #6A707D;">@item.Img_Date.ToString("MMM dd yyyy")</div>
+                                            <div></div>
+                                        </div>
+                                    </div>
+                                }
+                            </div>
+                        }
+                    </div>
                 </FluentTab>
                 <FluentTab Label="Attendance" Icon="@(new Icons.Regular.Size24.Calendar())" Id="tab-6">
-                    <div class="my-tab-content"> Tab one content. This is for testing.</div>
+                    <div class="my-tab-content">
+                    </div>
                 </FluentTab>
                 <FluentTab Label="Assets" Icon="@(new Icons.Regular.Size24.PhoneDesktop())" Id="tab-7">
-                    <div class="my-tab-content"> Tab one content. This is for testing.</div>
+                    <div class="my-tab-content">
+                        @if (MyMainAssets.Count == 0)
+                        {
+                            <div class="d-flex justify-content-between align-items-center" style="margin: 12px 0px;">
+                                <div>No Main Assets Found.</div>
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="d-flex justify-content-between align-items-center" style="margin: 8px 0px 12px 0px;">
+                                <span class="spantitle">Assigned Main Assets</span>
+                            </div>
+                            <div class="table-responsive" style="max-height: 325px; overflow-y: auto;">
+                                <table class="table table-hover">
+                                    <thead>
+                                        <tr>
+                                            <th scope="col" style="background: #e9ecef !important;color: #424242;font-weight: 600;">Asset</th>
+                                            <th scope="col" style="background: #e9ecef !important;color: #424242;font-weight: 600;">Name</th>
+                                            <th scope="col" style="background: #e9ecef !important;color: #424242;font-weight: 600;">Model</th>
+                                            <th scope="col" style="background: #e9ecef !important;color: #424242;font-weight: 600;">Category</th>
+                                            <th scope="col" style="background: #e9ecef !important;color: #424242;font-weight: 600;">Assigned On</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @foreach (var item in MyMainAssets)
+                                        {
+                                            <tr @onclick="@(() => NavManager.NavigateTo($"/main-asset/details/{item.Id}"))" style="cursor: pointer;">
+
+                                                <th style="background: #e9ecef !important;color: #6A707D;align-content: center;font-weight:400;">
+                                                    <AssetSquareImage assetcode="@item.AssetCode" assettype="main" />
+                                                    <span style="font-weight:600;margin-left: 6px;">@item.AssetCode</span>
+                                                </th>
+                                                <td style="background: #e9ecef !important;color: #6A707D;align-content: center;">@(item.Name == "" ? "-" : item.Name)</td>
+                                                <td style="background: #e9ecef !important;color: #6A707D;align-content: center;">@(item.Model == "" ? "-" : item.Model)</td>
+                                                <td style="background: #e9ecef !important;color: #6A707D;align-content: center;">@(item.Category?.ACat_Name)</td>
+                                                <td style="background: #e9ecef !important;color: #6A707D;align-content: center;">@item.AssignedDateReleased?.ToString("MMM dd yyyy")</td>
+                                            </tr>
+                                        }
+                                    </tbody>
+                                </table>
+                            </div>
+                        }
+                    </div>
+                    <div class="my-tab-content" style="margin-top: 24px;">
+                        @if (MyLicenseAssets.Count == 0)
+                        {
+                            <div class="d-flex justify-content-between align-items-center" style="margin: 12px 0px;">
+                                <div>No Licenses Found.</div>
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="d-flex justify-content-between align-items-center" style="margin: 8px 0px 12px 0px;">
+                                <span class="spantitle">Assigned Licenses</span>
+                            </div>
+                            <div class="table-responsive" style="max-height: 325px; overflow-y: auto;">
+                                <table class="table table-hover">
+                                    <thead>
+                                        <tr>
+                                            <th scope="col" style="background: #e9ecef !important;color: #424242;font-weight: 600;">Asset</th>
+                                            <th scope="col" style="background: #e9ecef !important;color: #424242;font-weight: 600;">Name</th>
+                                            <th scope="col" style="background: #e9ecef !important;color: #424242;font-weight: 600;">Model</th>
+                                            <th scope="col" style="background: #e9ecef !important;color: #424242;font-weight: 600;">Category</th>
+                                            <th scope="col" style="background: #e9ecef !important;color: #424242;font-weight: 600;">Assigned On</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @foreach (var item in MyLicenseAssets)
+                                        {
+                                            <tr @onclick="@(() => NavManager.NavigateTo($"/asset-licenses/details/{item.Id}"))" style="cursor: pointer;">
+
+                                                <th style="background: #e9ecef !important;color: #6A707D;align-content: center;font-weight:400;">
+                                                    <AssetSquareImage assetcode="@item.AssetCode" assettype="license" />
+                                                    <span style="font-weight:600;margin-left: 6px;">@item.AssetCode</span>
+                                                </th>
+                                                <td style="background: #e9ecef !important;color: #6A707D;align-content: center;">@(item.Name == "" ? "-" : item.Name)</td>
+                                                <td style="background: #e9ecef !important;color: #6A707D;align-content: center;">@(item.Model == "" ? "-" : item.Model)</td>
+                                                <td style="background: #e9ecef !important;color: #6A707D;align-content: center;">@(item.Category?.ACat_Name)</td>
+                                                <td style="background: #e9ecef !important;color: #6A707D;align-content: center;">@item.MainAssetDateUpdated?.ToString("MMM dd yyyy")</td>
+                                            </tr>
+                                        }
+                                    </tbody>
+                                </table>
+                            </div>
+                        }
+                    </div>
                 </FluentTab>
             </FluentTabs>
         </div>

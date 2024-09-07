@@ -1,0 +1,242 @@
+﻿@implements IDialogContentComponent<ConsumablesT>
+<style>
+    fluent-text-field::part(root) {
+        font-size: 1rem;
+        font-weight: 400;
+        line-height: 1.5;
+        color: var(--bs-body-color);
+        appearance: none;
+        border: var(--bs-border-width) solid var(--bs-border-color);
+        background-color: var(--bs-body-bg);
+        background-clip: padding-box;
+        border-radius: var(--bs-border-radius);
+        transition: border-color .15s ease-in-out,box-shadow .15s ease-in-out;
+        height: 38px;
+    }
+</style>
+<!-- Header -->
+<FluentDialogHeader ShowDismiss="true">
+    <div class="d-flex flex-column">
+        <FluentLabel Typo="Typography.PaneHeader">
+            New Transaction
+        </FluentLabel>
+        <FluentLabel Typo="Typography.Body" Style="color: #b2b4c6;">
+            Fill out the necessary information
+        </FluentLabel>
+    </div>
+</FluentDialogHeader>
+<!-- Body -->
+
+<FluentDialogBody>
+    <EditForm @ref="@_editForm" Model="@Obj" FormName="add_form" OnValidSubmit="SaveButton">
+        <DataAnnotationsValidator />
+        @if (_showAlert)
+        {
+            <FluentMessageBar Intent="@MessageIntent.Error" Style="margin-bottom: 8px;">
+                @_message
+            </FluentMessageBar>
+        }
+        <div class="form-group mb-3">
+            <label class="form-label">Transaction Type</label>
+            <InputSelect @bind-Value="Obj.Transact_Type" class="form-select">
+                <option value="Issue">Issue</option>
+                <option value="Purchase">Purchase</option>
+            </InputSelect>
+            <ValidationMessage For="()=>Obj.Transact_Type" />
+        </div>
+        @if (!string.IsNullOrEmpty(Obj.Transact_Type))
+        {@if (Obj.Transact_Type.Equals("Issue"))
+            {
+                <div class="form-group mb-3">
+                    <label class="form-label">Employee</label>
+                    <FluentAutocomplete TOption="EmployeeT"
+                                        AutoComplete="off"
+                                        OnOptionsSearch="@OnSearchAsync"
+                                        OptionText="@(item => $"{item.FirstName} {item.LastName}")"
+                                        MaximumOptionsSearch="int.MaxValue"
+                                        MaximumSelectedOptions="1"
+                                        @bind-SelectedOptions="@SelectedEmps"
+                                        Appearance="FluentInputAppearance.Filled"
+                                        Width="100%" />
+                </div>
+
+                <div class="form-group mb-3">
+                    <label class="form-label">Quantity (Available: @Content.Quantity @Content?.UOM?.Code)</label>
+                    <InputNumber @bind-Value="Obj.Transact_Qty" class="form-control" />
+                    <ValidationMessage For="()=>Obj.Transact_Qty" />
+                </div>
+            }
+
+            @if (Obj.Transact_Type.Equals("Purchase"))
+            {
+                <div class="form-group mb-3">
+                    <label class="form-label">Quantity</label>
+                    <InputNumber @bind-Value="Obj.Transact_Qty" @bind-Value:after="QuantityTotal" class="form-control" />
+                    <ValidationMessage For="()=>Obj.Transact_Qty" />
+                </div>
+                <div class="form-group mb-3">
+                    <label class="form-label">Purchase Date</label>
+                    <InputDate @bind-Value="Obj.PurchasedDate" class="form-control" />
+                    <ValidationMessage For="()=>Obj.PurchasedDate" />
+                </div>
+
+                <div class="form-group mb-3">
+                    <label class="form-label">Price</label>
+                    <InputNumber @bind-Value="Obj.PricePerUOM" @bind-Value:after="PriceTotal" class="form-control" />
+                    <ValidationMessage For="()=>Obj.PricePerUOM" />
+                </div>
+
+                <div class="form-group mb-3">
+                    <label class="form-label">Purchase Amount</label>
+                    <InputNumber @bind-Value="Obj.PurchaseAmount" class="form-control" />
+                    <ValidationMessage For="()=>Obj.PurchaseAmount" />
+                </div>
+                <div class="form-group mb-3">
+                    <label class="form-label">Invoice No</label>
+                    <InputText @bind-Value="Obj.InvoiceNo" class="form-control" />
+                    <ValidationMessage For="()=>Obj.InvoiceNo" />
+                </div>
+                <div class="form-group mb-3">
+                    <label class="form-label">Vendor</label>
+                    <FluentAutocomplete TOption="VendorT"
+                                        AutoComplete="off"
+                                        OnOptionsSearch="@OnSearchVendorAsync"
+                                        OptionText="@(item => $"{item.Name}")"
+                                        MaximumOptionsSearch="int.MaxValue"
+                                        MaximumSelectedOptions="1"
+                                        @bind-SelectedOptions="@SelectedVendor"
+                                        Appearance="FluentInputAppearance.Filled"
+                                        Width="100%" />
+                </div>
+            }
+        }
+        
+    </EditForm>
+
+</FluentDialogBody>
+
+<!-- Footer -->
+<FluentDialogFooter>
+    <button @onclick="CancelAsync" type="button" class="btn btn-dialog-cancel">Cancel</button>
+    <button type="button" @onclick="SaveButton" class="btn btn-dialog-save">Save</button>
+</FluentDialogFooter>
+
+
+@code {
+    [CascadingParameter] public FluentDialog Dialog { get; set; } = default!;
+    [Parameter] public ConsumablesT Content { get; set; } = default!;
+    public Cons_TransactionT Obj = new();
+    IEnumerable<EmployeeT> SelectedEmps = Array.Empty<EmployeeT>();
+    IEnumerable<VendorT> SelectedVendor = Array.Empty<VendorT>();
+    EditForm? _editForm;
+
+    private bool _showAlert = false;
+    private string _message = "";
+
+    private async Task SaveButton()
+    {
+        if (_editForm!.EditContext!.Validate())
+        {
+            await OnGenerateCode();
+
+            if (Obj.Transact_Type.Equals("Issue"))
+            {
+                var selectedemp = SelectedEmps.FirstOrDefault();
+                if (selectedemp == null)
+                {
+                    _showAlert = true;
+                    _message = "Select employee.";
+                    StateHasChanged();
+                    return;
+                }
+                if (Obj.Transact_Qty > Content.Quantity)
+                {
+                    _showAlert = true;
+                    _message = "Insufficient quantity.";
+                    StateHasChanged();
+                    return;
+                }
+
+                Obj.ConsumableId = Content.Id;
+                Obj.ConsumableCode = Content.AssetCode;
+                Obj.CreatedById = ClaimCons.Emp_Id; ;
+                Obj.EmployeeId = selectedemp.Id;
+                Obj.DepartmentId = selectedemp.DepartmentId;
+
+
+                Obj.Total_Qty = Obj.Transact_Type.Equals("Issue") ? Content.Quantity - Obj.Transact_Qty : Content.Quantity + Obj.Transact_Qty;
+                Content.Quantity = Obj.Transact_Type.Equals("Issue") ? Content.Quantity - Obj.Transact_Qty : Content.Quantity + Obj.Transact_Qty;
+
+                await ConsumbleSvc.UpdateObj(Content);
+                await ConsumbleSvc.CreateTransaction(Obj); 
+                await Dialog.CloseAsync(Content);
+            }
+            else
+            {
+                var selectedVend = SelectedVendor.FirstOrDefault();
+                if (selectedVend == null)
+                {
+                    _showAlert = true;
+                    _message = "Select vendor.";
+                    StateHasChanged();
+                    return;
+                }
+
+                Obj.ConsumableId = Content.Id;
+                Obj.ConsumableCode = Content.AssetCode;
+                Obj.CreatedById = ClaimCons.Emp_Id; ;
+                Obj.EmployeeId = ClaimCons.Emp_Id; ;
+                Obj.DepartmentId = TblCons.EMPLOYEES.FirstOrDefault(e => e.Id == Obj.EmployeeId)!.DepartmentId;
+                Obj.VendorId = selectedVend.Id;
+
+                Obj.Total_Qty = Obj.Transact_Type.Equals("Issue") ? Content.Quantity - Obj.Transact_Qty : Content.Quantity + Obj.Transact_Qty;
+                Content.Quantity = Obj.Transact_Type.Equals("Issue") ? Content.Quantity - Obj.Transact_Qty : Content.Quantity + Obj.Transact_Qty;
+
+
+                await ConsumbleSvc.UpdateObj(Content);
+                await ConsumbleSvc.CreateTransaction(Obj);
+                await Dialog.CloseAsync(Content);
+            }
+        }
+    }
+
+
+    private async Task OnGenerateCode()
+    {
+        int lastCount = await ConsumbleSvc.GetLastTransactionCode() + 1;
+        string rolesCode = lastCount.ToString().PadLeft(6, '0');
+        Obj.Transact_Code = "TXN" + rolesCode;
+    }
+
+    private async Task CancelAsync() => await Dialog.CancelAsync();
+
+
+    private async Task OnSearchAsync(OptionsSearchEventArgs<EmployeeT> e)
+    {
+        await Task.Delay(10);
+
+        e.Items = TblCons.EMPLOYEES.Where(i => i.FirstName.Contains(e.Text, StringComparison.InvariantCultureIgnoreCase) ||
+                                            i.LastName.Contains(e.Text, StringComparison.InvariantCultureIgnoreCase))
+                              .OrderBy(i => i.FirstName);
+    }
+
+    private async Task OnSearchVendorAsync(OptionsSearchEventArgs<VendorT> e)
+    {
+        await Task.Delay(10);
+
+        e.Items = TblCons.VENDORS.Where(i => i.Name.Contains(e.Text, StringComparison.InvariantCultureIgnoreCase))
+                              .OrderBy(i => i.Name);
+    }
+
+    private void QuantityTotal()
+    {
+        if (Obj.PricePerUOM != null)
+        {
+            Obj.PurchaseAmount = Obj.Transact_Qty * (decimal)Obj.PricePerUOM;
+        }
+    }
+    private void PriceTotal()
+    {
+        Obj.PurchaseAmount = Obj.Transact_Qty * (decimal)Obj.PricePerUOM!;
+    }
+}

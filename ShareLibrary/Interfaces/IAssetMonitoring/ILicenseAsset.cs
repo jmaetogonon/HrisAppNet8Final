@@ -13,6 +13,7 @@ namespace ShareLibrary.Interfaces.IAssetMonitoring
         Task<AssetLicenseT> DeleteObj(int id);
 
         Task<List<AssetLicenseT>> GetAllObj();
+        Task<List<AssetLicenseT>> GetAssetsByEmployee(int empid);
 
         Task<AssetLicenseT> GetSingleObj(int id);
 
