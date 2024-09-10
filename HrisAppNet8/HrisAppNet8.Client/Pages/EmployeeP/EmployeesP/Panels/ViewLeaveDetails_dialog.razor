@@ -1,0 +1,146 @@
+﻿@implements IDialogContentComponent<Emp_LeaveHistoryT>
+
+<style>
+    .divsingledetails {
+        display: flex;
+        flex-direction: column;
+        background: #dbdee1;
+        padding: 8px 16px;
+        border-radius: 8px;
+        margin-bottom: 8px;
+    }
+
+    .btn-edit {
+        border: none;
+        background: #dbdee1;
+        transition: all .5s ease;
+    }
+
+        .btn-edit:hover {
+            transform: scale(1.1);
+        }
+
+            .btn-edit:hover svg {
+                fill: #0d47a1 !important;
+            }
+
+    .btnsaveleavestatus {
+        transition: all .5s ease;
+        background: #26446e;
+        color: #fafaf9;
+        border: none;
+        width: auto;
+        padding: 8px 24px;
+        border-radius: 4px;
+        box-shadow: rgba(0, 0, 0, 0.15) 1.95px 1.95px 2.6px;
+    }
+
+        .btnsaveleavestatus:hover {
+            background: #27374d;
+            transform: scale(1.1);
+        }
+
+    .form-select {
+        box-shadow: rgba(0, 0, 0, 0.15) 1.95px 1.95px 2.6px;
+    }
+</style>
+<!-- Header -->
+<FluentDialogHeader ShowDismiss="true">
+    <div class="d-flex flex-column">
+        <FluentLabel Typo="Typography.PaneHeader">
+            Details
+        </FluentLabel>
+    </div>
+</FluentDialogHeader>
+
+<!-- Body -->
+<FluentDialogBody>
+    <FluentDialogBody>
+        <div class="divsingledetails">
+            <label class="form-label" style="font-size: .75rem;">Leave Type</label>
+            <label class="form-label" style="font-size: .875rem;font-weight: 600;">@Content.LeaveType?.Name</label>
+        </div>
+        <div class="row" style="--bs-gutter-x: 0.5rem;">
+            <div class="col-sm-12 col-md-6">
+                <div class="divsingledetails">
+                    <label class="form-label" style="font-size: .75rem;">From</label>
+                    <label class="form-label" style="font-size: .875rem;font-weight: 600;">@Content.From?.ToString("MMM dd yyyy")</label>
+                </div>
+            </div>
+            <div class="col-sm-12 col-md-6">
+                <div class="divsingledetails">
+                    <label class="form-label" style="font-size: .75rem;">To</label>
+                    <label class="form-label" style="font-size: .875rem;font-weight: 600;">@Content.To?.ToString("MMM dd yyyy")</label>
+                </div>
+            </div>
+        </div>
+        <div class="divsingledetails">
+            <label class="form-label" style="font-size: .75rem;">No of Days</label>
+            <label class="form-label" style="font-size: .875rem;font-weight: 600;">@Content.NoOfDays</label>
+        </div>
+        <div class="divsingledetails">
+            <div class="d-flex justify-content-between align-items-center">
+                <label class="form-label" style="font-size: .75rem;">Status</label>
+                <AuthorizeView Roles="SysAdmin, HR">
+                    <Authorized>
+                        @if (Content.Status == "Pending")
+                        {
+                            <button type="button" id="buttoneditleavestatus" @onclick="@(() => isUpdateStatus = !isUpdateStatus)" hidden="@(isUpdateStatus ? true : false)" class="btn-edit"><FluentIcon Value="@(new Icons.Filled.Size20.Edit())" /></button>
+                            <FluentTooltip Anchor="buttoneditleavestatus" Delay="0" Position="TooltipPosition.Bottom">Edit Status</FluentTooltip>
+                        }
+                    </Authorized>
+                </AuthorizeView>
+            </div>
+
+            @if (isUpdateStatus)
+            {
+                <div class="d-flex gap-2 align-items-center">
+                    <div class="flex-grow-1">
+                        <InputSelect @bind-Value="Content.Status" class="form-select">
+                            <option value="Approved">Approve</option>
+                            <option value="Pending">Pending</option>
+                            <option value="Rejected">Reject</option>
+                        </InputSelect>
+                    </div>
+                    <div class="">
+                        <button type="button" @onclick="SaveUpdatedStatus" class="btnsaveleavestatus">Save</button>
+                    </div>
+                </div>
+            }
+            else if (Content.Status == "Approved")
+            {
+                <label class="form-label" style="font-size: .875rem;font-weight: 600;color: #397763;">@Content.Status</label>
+            }
+            else if (Content.Status == "Pending")
+            {
+                <label class="form-label" style="font-size: .875rem;font-weight: 600;color: #7567B8;">@Content.Status</label>
+            }
+            else
+            {
+                <label class="form-label" style="font-size: .875rem;font-weight: 600;color: #BE1313;">@Content.Status</label>
+            }
+        </div>
+    </FluentDialogBody>
+
+</FluentDialogBody>
+
+<!-- Footer -->
+<FluentDialogFooter>
+    <button @onclick="CancelAsync" type="button" class="btn btn-dialog-cancel">Dismiss</button>
+</FluentDialogFooter>
+@code {
+    [Parameter] public Emp_LeaveHistoryT Content { get; set; } = default!;
+
+    [CascadingParameter] public FluentDialog Dialog { get; set; } = default!;
+
+    private bool isUpdateStatus;
+    private async Task CancelAsync() => await Dialog.CancelAsync();
+
+    private async Task SaveUpdatedStatus()
+    {
+        await EmpSvc.UpdateLeaveStatus(Content);
+        isUpdateStatus = false;
+        await UserSvc.CreateAuditlog(ClaimCons.Emp_Id, TokenC.UPDATE_AUDIT, TokenC.CONTENTTYPE_AUDIT, "Employee");
+        ToastSvc.ShowSuccess("Updated Successfully");
+    }
+}

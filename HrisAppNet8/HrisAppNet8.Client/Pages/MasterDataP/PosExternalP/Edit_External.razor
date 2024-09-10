@@ -48,6 +48,7 @@
     private async Task SaveButton()
     {
         await PositionSvc.UpdateMPExternal(Content);
+        await UserSvc.CreateAuditlog(ClaimCons.Emp_Id, TokenC.UPDATE_AUDIT, TokenC.CONTENTTYPE_AUDIT, "External Manpower");
         await Dialog.CloseAsync(Content);
     }
 }

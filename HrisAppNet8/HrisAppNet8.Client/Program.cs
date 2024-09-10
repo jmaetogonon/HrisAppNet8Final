@@ -11,6 +11,8 @@ global using ShareLibrary.Models.AssetMonitoringM.MainAss;
 global using ShareLibrary.Models.AnnouncementM;
 global using ShareLibrary.Models.MasterDataM;
 global using ShareLibrary.Models.StaticDataM;
+global using ShareLibrary.Models.AttendanceM;
+global using ShareLibrary.Models.UserM;
 global using Microsoft.AspNetCore.Components;
 global using Microsoft.AspNetCore.Components.Forms;
 global using Microsoft.FluentUI.AspNetCore.Components;
@@ -32,6 +34,8 @@ using ShareLibrary.Interfaces.IEmployee;
 using ShareLibrary.Interfaces.IMasterData;
 using ShareLibrary.Interfaces.IStaticData;
 using ShareLibrary.Interfaces.IUser;
+using ShareLibrary.Interfaces.IAttendance;
+using HrisAppNet8.Client.Services.AttendanceS;
 
 var builder = WebAssemblyHostBuilder.CreateDefault(args);
 
@@ -44,6 +48,7 @@ builder.Services.AddAuthorizationCore();
 builder.Services.AddTransient<GClaimService>();
 builder.Services.AddTransient<GlobalConfService>();
 builder.Services.AddSingleton<TableCons>();
+builder.Services.AddSingleton<TokenCons>();
 
 builder.Services.AddScoped<IDialogService, DialogService>();
 builder.Services.AddScoped<IToastService, ToastService>();
@@ -79,6 +84,8 @@ builder.Services.AddScoped<IConsumableAsset,ConsumableAssetService>();
 builder.Services.AddScoped<IMainAsset, MainAssetService>();
 
 builder.Services.AddScoped<IUserM, UserService>();
+
+builder.Services.AddScoped<IAttendanceM, AttendanceService>();
 
 builder.Services.AddTransient<ExportExcelPackage>();
 

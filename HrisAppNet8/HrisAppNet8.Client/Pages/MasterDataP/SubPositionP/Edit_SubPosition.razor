@@ -139,6 +139,7 @@
     {
         await PositionSvc.UpdateSubPos(Content);
 
+        await UserSvc.CreateAuditlog(ClaimCons.Emp_Id, TokenC.UPDATE_AUDIT, TokenC.CONTENTTYPE_AUDIT, "Job Position");
         await Dialog.CloseAsync(Content);
     }
 }

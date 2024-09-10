@@ -226,6 +226,7 @@
             }
             await SaveNewRemark(Obj.AssetCode);
 
+            await UserSvc.CreateAuditlog(ClaimCons.Emp_Id, TokenC.CREATE_AUDIT, TokenC.MODELTYPE_AUDIT, "License");
             await Dialog.CloseAsync(Obj);
         }
     }

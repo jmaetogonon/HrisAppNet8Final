@@ -24,9 +24,6 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Folder Include="Pages\AssetsP\MainAssetP\" />
-    <Folder Include="Pages\AssetsP\AccessoriesP\" />
-    <Folder Include="Pages\AssetsP\LicensesP\" />
     <Folder Include="Pages\TestP\" />
   </ItemGroup>
 

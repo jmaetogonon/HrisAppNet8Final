@@ -116,6 +116,7 @@
         isSaving = true;
         await EmpSvc.UpdateAddress(Content);
 
+        await UserSvc.CreateAuditlog(ClaimCons.Emp_Id, TokenC.UPDATE_AUDIT, TokenC.CONTENTTYPE_AUDIT, "Employee");
         await Dialog.CloseAsync(Content);
         isSaving = false;
     }

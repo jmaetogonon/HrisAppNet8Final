@@ -139,6 +139,7 @@
     {
         Obj.Status = "Vacant";
         await PositionSvc.CreateSubPos(Obj);
+        await UserSvc.CreateAuditlog(ClaimCons.Emp_Id, TokenC.CREATE_AUDIT, TokenC.MODELTYPE_AUDIT, "Job Position");
         await Dialog.CloseAsync(Obj);
     }
 

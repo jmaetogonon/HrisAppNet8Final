@@ -12,9 +12,12 @@ namespace HrisAppNet8.Client.Pages.EmployeeP.EmployeesP
         private Emp_AddressT AddressObj = new();
         private Emp_PayrollT PayrollObj = new();
         private Emp_EmploymentDateT EmploymentDateObj = new();
+        private Emp_LeaveCreditT LeaveCreditObj = new();
 
         private List<Emp_PosHistoryT> MyPosHistories = [];
         private List<Emp_RateHistoryT> MyRateHistories = [];
+
+        private List<Emp_LeaveHistoryT> MyLeaveHistories = [];
 
         private List<Emp_PrimaryT> EdPrimaries = [];
         private List<Emp_SecondaryT> EdSecondaries = [];
@@ -37,6 +40,8 @@ namespace HrisAppNet8.Client.Pages.EmployeeP.EmployeesP
 
         private string _pHealthHolder = "●●●●●●●●●", _pagIbigHolder = "●●●●●●●●●", _sssHolder = "●●●●●●●●●", _tinHolder = "●●●●●●●●●", _rateholder = "●●●●●●●●●";
 
+        private double countSl, countEl, countMl, countPl, countVl, countOl;
+
         protected override async Task OnParametersSetAsync()
         {
             TblCons.EMPSTATUS = await StaticDataSvc.GetAllEmpStatus();
@@ -51,11 +56,22 @@ namespace HrisAppNet8.Client.Pages.EmployeeP.EmployeesP
             TblCons.SECTIONS = await SectionSvc.GetAllObj();
             TblCons.RATETYPES = await StaticDataSvc.GetAllRateTypes();
             TblCons.CASHBONDS = await StaticDataSvc.GetAllCashbond();
+            TblCons.LEAVETYPES = await AttendanceSvc.GetAllLeaveTypes();
 
             Obj = await EmpSvc.GetSingleObj(Id);
             AddressObj = await EmpSvc.GetAllAddressByEmp(Obj.Verify_Id);
             PayrollObj = await EmpSvc.GetAllPayrollByEmp(Obj.Verify_Id);
             EmploymentDateObj = await EmpSvc.GetAllEmploymentDateByEmp(Obj.Verify_Id);
+
+            LeaveCreditObj = await EmpSvc.GetAllLeaveCreditByEmp(Obj.Id);
+            MyLeaveHistories = await EmpSvc.GetAllLeaveHistoryByEmpForThisYear(Obj.Id);
+            MyLeaveHistories = MyLeaveHistories.OrderBy(d => GetStatusOrder(d.Status)).ThenByDescending(d => d.To).ToList();
+            countSl = await EmpSvc.GetCountExistLeaveCred(Obj.Id, "Sick");
+            countEl = await EmpSvc.GetCountExistLeaveCred(Obj.Id, "Emergency");
+            countMl = await EmpSvc.GetCountExistLeaveCred(Obj.Id, "Maternity");
+            countPl = await EmpSvc.GetCountExistLeaveCred(Obj.Id, "Paternity");
+            countVl = await EmpSvc.GetCountExistLeaveCred(Obj.Id, "Vacation");
+            countOl = await EmpSvc.GetCountExistLeaveCred(Obj.Id, "Other");
 
             MyPosHistories = await EmpSvc.GetAllPosHistoryByEmp(Obj.Verify_Id);
             MyRateHistories = await EmpSvc.GetAllRateHistoryByEmp(Obj.Id);
@@ -827,6 +843,18 @@ namespace HrisAppNet8.Client.Pages.EmployeeP.EmployeesP
                 5 => "statusTerminatedChip",
                 6 => "statusRetiredChip",
                 _ => "statusRetiredChip",
+            };
+        }
+
+        private int GetStatusOrder(string status)
+        {
+            return status.ToLowerInvariant() switch
+            {
+                "pending" => 1,
+                "approved" => 2,
+                "rejected" => 3,
+                // Add more cases if needed
+                _ => int.MaxValue,// Any other status is placed at the end
             };
         }
 

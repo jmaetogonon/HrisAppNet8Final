@@ -120,7 +120,7 @@
                         <PropertyColumn Property="@(p => p.Division!.Name)" Title="Division" Sortable="true" Style="font-size:13px;" />
                         <PropertyColumn Property="@(p => p.Department!.Name)" Title="Department" Sortable="true" Style="font-size:13px;" />
                         <PropertyColumn Property="@(p => $"{p.DateHired.ToString("MM/dd/yyyy")}")" Title="Hired On" Sortable="true" Style="font-size:13px;" Width=".6fr" Align="@Align.Center" />
-                        <TemplateColumn Title="Status" Align="@Align.Center" Sortable="true" SortBy="sortStatus" Width=".5fr">
+                        <TemplateColumn Title="Status" Align="@Align.Center" Sortable="true" SortBy="sortStatus" IsDefaultSortColumn="true" Width=".5fr">
                             <div class="@StatusChipColor(context.Status!.Name)">@context.Status?.Name</div>
                         </TemplateColumn>
 
@@ -147,7 +147,7 @@
     PaginationState pagination = new PaginationState { ItemsPerPage = 15 };
     FluentSearch? searchTest;
     GridSort<EmployeeT> sortFullName = GridSort<EmployeeT>.ByAscending(x => x.FirstName).ThenAscending(x => x.FirstName);
-    GridSort<EmployeeT> sortStatus = GridSort<EmployeeT>.ByAscending(x => x.Status!.Name).ThenAscending(x => x.Status!.Name);
+    GridSort<EmployeeT> sortStatus = GridSort<EmployeeT>.ByAscending(x => x.Status!.Id).ThenAscending(x => x.Status!.Id);
 
     private IEnumerable<DateTime> SelectedRange = new List<DateTime>();
     bool _visibleL;
@@ -163,7 +163,26 @@
         TblCons.DEPARTMENTS = await DeptSvc.GetAllObj();
         TblCons.SUBPOSITIONS = await PositionSvc.GetAllSubPos();
 
-        FilteredList = TblCons.EMPLOYEES.AsQueryable();
+        #region FOR DASHBNOARD  BUTTON CLICKED
+        var uri = new Uri(NavManager.Uri);
+        var statusFilterString = uri.Query.Split('=').LastOrDefault();
+
+
+        if (statusFilterString?.ToLower() == "inactive")
+        {
+            FilteredList = TblCons.EMPLOYEES.Where(e=>e.StatusId != 1).AsQueryable();
+        }
+        else if (statusFilterString?.ToLower() == "active")
+        {
+            SearchStatus(1);
+        }
+        else
+        {
+            FilteredList = TblCons.EMPLOYEES.AsQueryable();
+        }
+
+        #endregion
+
     }
 
     private void OpenEditDialog(EmployeeT obj)

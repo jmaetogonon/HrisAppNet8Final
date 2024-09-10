@@ -227,6 +227,7 @@
             }
 
             await SaveNewRemark(Obj.AssetCode);
+            await UserSvc.CreateAuditlog(ClaimCons.Emp_Id, TokenC.CREATE_AUDIT, TokenC.MODELTYPE_AUDIT, "Accessorry");
 
             await Dialog.CloseAsync(Obj); await Dialog.CloseAsync(Obj);
         }

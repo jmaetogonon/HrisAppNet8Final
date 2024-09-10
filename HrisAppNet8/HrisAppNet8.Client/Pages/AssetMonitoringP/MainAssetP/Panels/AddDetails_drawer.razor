@@ -165,6 +165,7 @@
     {
         await MainAssetSvc.UpdateObj(Content);
         await SaveRemarksTODB(Content.AssetCode);
+        await UserSvc.CreateAuditlog(ClaimCons.Emp_Id, TokenC.UPDATE_AUDIT, TokenC.CONTENTTYPE_AUDIT, "Main Asset");
         await Dialog.CloseAsync(Content);
     }
 

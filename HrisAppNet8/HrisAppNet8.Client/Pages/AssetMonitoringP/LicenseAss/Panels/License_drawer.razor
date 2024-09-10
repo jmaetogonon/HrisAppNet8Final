@@ -115,6 +115,7 @@
             Content.StatusDate = null;
         }
         await LicenseAssSvc.UpdateObj(Content);
+        await UserSvc.CreateAuditlog(ClaimCons.Emp_Id, TokenC.UPDATE_AUDIT, TokenC.CONTENTTYPE_AUDIT, "License");
         await Dialog.CloseAsync(Content);
     }
     private void OnChangeCat()

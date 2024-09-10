@@ -53,6 +53,7 @@
         var res = await UomSvc.CreateObj(Obj);
         if (res == 1)
         {
+            await UserSvc.CreateAuditlog(ClaimCons.Emp_Id, TokenC.CREATE_AUDIT, TokenC.MODELTYPE_AUDIT, "UOM");
             await Dialog.CloseAsync(Obj);
         }
         else

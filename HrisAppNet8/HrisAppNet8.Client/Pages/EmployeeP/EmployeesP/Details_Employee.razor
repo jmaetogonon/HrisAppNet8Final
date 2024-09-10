@@ -1,4 +1,5 @@
 ﻿@page "/employee/details/{id:int}"
+@using HrisAppNet8.Client.Pages.EmployeeP.EmployeesP.Components
 
 @rendermode InteractiveAuto
 
@@ -1234,22 +1235,24 @@
                     <div class="my-tab-content">
                         @if (Documents.Count == 0)
                         {
-                            <div class="d-flex justify-content-between align-items-center" style="margin: 12px 0px;">
-                                <span class="spantitle">PDF Files (TOR, Certificates, & etc.)</span>
-                                <div>
-                                    <FluentInputFile Id="my-file-uploader"
-                                                     Mode="InputFileMode.Stream"
-                                                     Multiple="true"
-                                                     AnchorId="UploadFILES"
-                                                     Accept=".pdf"
-                                                     DragDropZoneVisible="false"
-                                                     OnInputFileChange="@UploadPDF" />
-                                    <button type="button" id="UploadFILES" class="btn add-educ">Add Document </button>
+                            <div class="d-flex flex-column" style="margin: 12px 0px;">
+                                <div class="d-flex justify-content-between align-items-center" style="margin: 12px 0px;">
+                                    <span class="spantitle">PDF Files (TOR, Certificates, & etc.)</span>
+                                    <div>
+                                        <FluentInputFile Id="my-file-uploader"
+                                                         Mode="InputFileMode.Stream"
+                                                         Multiple="true"
+                                                         AnchorId="UploadFILES"
+                                                         Accept=".pdf"
+                                                         DragDropZoneVisible="false"
+                                                         OnInputFileChange="@UploadPDF" />
+                                        <button type="button" id="UploadFILES" class="btn add-educ">Add Document </button>
+                                    </div>
                                 </div>
+                                <FluentMessageBar AllowDismiss="false" Title="">
+                                    No PDF Files Found.
+                                </FluentMessageBar>
                             </div>
-                            <FluentMessageBar AllowDismiss="false" Title="">
-                                No PDF Files Found.
-                            </FluentMessageBar>
                         }
                         else
                         {
@@ -1285,15 +1288,19 @@
                     </div>
                 </FluentTab>
                 <FluentTab Label="Attendance" Icon="@(new Icons.Regular.Size24.Calendar())" Id="tab-6">
-                    <div class="my-tab-content">
-                    </div>
+                        <LeaveCredits LeaveCreditsObj="@LeaveCreditObj" EmployeeObj="@Obj" MyHistories="@MyLeaveHistories" countSl="countSl" countEl="countEl" countMl="countMl" countPl="countPl" countVl="countVl" countOl="countOl" />
                 </FluentTab>
                 <FluentTab Label="Assets" Icon="@(new Icons.Regular.Size24.PhoneDesktop())" Id="tab-7">
                     <div class="my-tab-content">
                         @if (MyMainAssets.Count == 0)
                         {
-                            <div class="d-flex justify-content-between align-items-center" style="margin: 12px 0px;">
-                                <div>No Main Assets Found.</div>
+                            <div class="d-flex flex-column" style="margin: 12px 0px;">
+                                <div class="d-flex justify-content-between align-items-center" style="margin: 12px 0px;">
+                                    <span class="spantitle">Assigned Main Assets</span>
+                                </div>
+                                <FluentMessageBar AllowDismiss="false" Title="">
+                                    No Main Assets Found.
+                                </FluentMessageBar>
                             </div>
                         }
                         else
@@ -1335,8 +1342,13 @@
                     <div class="my-tab-content" style="margin-top: 24px;">
                         @if (MyLicenseAssets.Count == 0)
                         {
-                            <div class="d-flex justify-content-between align-items-center" style="margin: 12px 0px;">
-                                <div>No Licenses Found.</div>
+                            <div class="d-flex flex-column" style="margin: 12px 0px;">
+                                <div class="d-flex justify-content-between align-items-center" style="margin: 12px 0px;">
+                                    <span class="spantitle">Assigned Licenses</span>
+                                </div>
+                                <FluentMessageBar AllowDismiss="false" Title="">
+                                    No Licenses Found.
+                                </FluentMessageBar>
                             </div>
                         }
                         else

@@ -60,6 +60,7 @@
             if (isExist == 0)
             {
                 await DeptSvc.CreateObj(Obj);
+                await UserSvc.CreateAuditlog(ClaimCons.Emp_Id, TokenC.CREATE_AUDIT, TokenC.MODELTYPE_AUDIT, "Department");
                 await Dialog.CloseAsync(Obj);
             }
             else
@@ -70,6 +71,7 @@
         else
         {
             await DeptSvc.CreateObj(Obj);
+            await UserSvc.CreateAuditlog(ClaimCons.Emp_Id, TokenC.CREATE_AUDIT, TokenC.MODELTYPE_AUDIT, "Department");
             await Dialog.CloseAsync(Obj);
         }
     }

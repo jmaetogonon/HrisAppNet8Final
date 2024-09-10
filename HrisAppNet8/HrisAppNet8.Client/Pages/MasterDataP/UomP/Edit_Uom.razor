@@ -53,6 +53,7 @@
     private async Task SaveButton()
     {
         await UomSvc.UpdateObj(Content);
+        await UserSvc.CreateAuditlog(ClaimCons.Emp_Id, TokenC.UPDATE_AUDIT, TokenC.CONTENTTYPE_AUDIT, "UOM");
         await Dialog.CloseAsync(Content);
     }
 }

@@ -7,6 +7,7 @@ global using ShareLibrary.Interfaces.IEmployee;
 global using ShareLibrary.Interfaces.IMasterData;
 global using ShareLibrary.Interfaces.IStaticData;
 global using ShareLibrary.Interfaces.IUser;
+global using ShareLibrary.Interfaces.IAttendance;
 global using ShareLibrary.Models.AnnouncementM;
 global using ShareLibrary.Models.AssetMasterDataM;
 global using ShareLibrary.Models.EmployeeM;
@@ -19,6 +20,7 @@ global using ShareLibrary.Models.AssetMonitoringM.Consumable;
 global using ShareLibrary.Models.AssetMonitoringM.License;
 global using ShareLibrary.Models.AssetMonitoringM.Accessory;
 global using ShareLibrary.Models.AssetMonitoringM.MainAss;
+global using ShareLibrary.Models.AttendanceM;
 using HrisAppNet8.Client.GlobalService;
 using HrisAppNet8.Client.Services.ExportExcelS;
 using HrisAppNet8.Components;
@@ -32,6 +34,7 @@ using HrisAppNet8.Implementations.UserR;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.FluentUI.AspNetCore.Components;
 using Microsoft.FluentUI.AspNetCore.Components.Components.Tooltip;
+using HrisAppNet8.Implementations.AttendaceR;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -70,6 +73,7 @@ builder.Services.AddServerSideBlazor().AddCircuitOptions(option => { option.Deta
 builder.Services.AddControllers();
 
 builder.Services.AddSingleton<TableCons>();
+builder.Services.AddSingleton<TokenCons>();
 
 builder.Services.AddScoped<IDialogService, DialogService>();
 builder.Services.AddScoped<IToastService, ToastService>();
@@ -110,6 +114,8 @@ builder.Services.AddTransient<GlobalConfService>();
 builder.Services.AddTransient<ExportExcelPackage>();
 
 builder.Services.AddScoped<IUserM, UserRepo>();
+
+builder.Services.AddScoped<IAttendanceM, AttendanceRepo>();
 
 var app = builder.Build();
 

@@ -90,7 +90,7 @@
                 </div>
             </div>
             <div style="width: 100%;border-radius: 12px;">
-                <FluentDataGrid Items="@FilteredList" Pagination="@pagination" ShowHover="true" GenerateHeader="GenerateHeaderOption.Sticky">
+                <FluentDataGrid @ref="myGrid" Items="@FilteredList" Pagination="@pagination" ShowHover="true" GenerateHeader="GenerateHeaderOption.Sticky">
                     <ChildContent>
                         <TemplateColumn Title="Full Name" Sortable="true" SortBy="sortFullName" Width="300px">
                             <NameEmailWithBordersImg VERIFYID="@context.Verify_Id" />
@@ -100,7 +100,7 @@
                         <PropertyColumn Property="@(p => p.Division!.Name)" Title="Division" Sortable="true" Style="font-size:13px;" />
                         <PropertyColumn Property="@(p => p.Department!.Name)" Title="Department" Sortable="true" Style="font-size:13px;" />
                         <PropertyColumn Property="@(p => $"{p.DateHired.ToString("MM/dd/yyyy")}")" Title="Hired On" Sortable="true" Style="font-size:13px;" Width=".6fr" Align="@Align.Center" />
-                        <TemplateColumn Title="Status" Align="@Align.Center" Sortable="true" SortBy="sortStatus">
+                        <TemplateColumn Title="Status" Align="@Align.Center" Sortable="true" SortBy="sortStatus" IsDefaultSortColumn="true">
                             <div class="@StatusChipColor(context.Status!.Name)">@context.Status?.Name</div>
                         </TemplateColumn>
                     </ChildContent>
@@ -119,6 +119,7 @@
 </FluentStack>
 
 @code {
+    FluentDataGrid<EmployeeT>? myGrid;
     IQueryable<EmployeeT>? FilteredList;
     PaginationState pagination = new PaginationState { ItemsPerPage = 15 };
     GridSort<EmployeeT> sortFullName = GridSort<EmployeeT>.ByAscending(x => x.FirstName).ThenAscending(x => x.FirstName);
@@ -136,9 +137,8 @@
         TblCons.EMPSTATUS = await StaticDataSvc.GetAllEmpStatus();
         TblCons.DIVISIONS = await DivisionSvc.GetAllObj();
         TblCons.DEPARTMENTS = await DeptSvc.GetAllObj();
-        TblCons.SUBPOSITIONS = await PositionSvc.GetAllSubPos();
 
-        FilteredList = TblCons.EMPLOYEES.Where(e => e.DateInactiveStatus == null || e.DateInactiveStatus >= DateTime.Now).AsQueryable();
+        FilteredList = TblCons.EMPLOYEES.AsQueryable();
     }
 
     public static string StatusChipColor(string status)
@@ -181,7 +181,7 @@
             _processing = true;
             ToastSvc.ShowInfo("Please wait...");
             await Task.Delay(2000);
-            var fileBytes = await ExportExSvc.Export201PayrollAssist(FilteredList!.ToList(), TblCons.SUBPOSITIONS);
+            var fileBytes = await ExportExSvc.Export201PayrollAssist(FilteredList!.ToList());
             string fileName = $"201FileForPayrollAssists__{DateTime.Now.ToString("MM.dd.yy")}.xlsx";
             if (cmbDivisionText != "All Division")
             {
@@ -190,6 +190,7 @@
             await jsRuntime.InvokeAsync<object>("saveAsFile", fileName, Convert.ToBase64String(fileBytes));
             _processing = false;
 
+            await UserSvc.CreateAuditlog(ClaimCons.Emp_Id, TokenC.EXPORT_AUDIT, TokenC.MODELTYPE_AUDIT, "Payroll Assist");
         }
         catch (Exception ex)
         {
@@ -294,7 +295,7 @@
 
     private void FilterCmbs()
     {
-        var activeEMps = TblCons.EMPLOYEES.Where(e => e.DateInactiveStatus == null || e.DateInactiveStatus >= DateTime.Now).ToList();
+        var activeEMps = TblCons.EMPLOYEES.ToList();
         if (cmbDivisionText == "All Division" && cmbDeptText == "All Department")
         {
             if (DateCmbStart == null && DateCmbEnd == null)

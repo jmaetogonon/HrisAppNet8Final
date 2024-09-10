@@ -27,9 +27,10 @@
 
         if (_httpContext!.User.Identity!.IsAuthenticated)
         {
-            // var user = await UsersSvc.GetSingleObj(GClaimSvc.User_Id);
-            // user.LoginStatus = false;
-            // await UsersSvc.UpdateLoginStatus(user);
+            var user = await UserSvc.GetSingleObj(ClaimCons.User_Id);
+            user.LoginStatus = "Inactive";
+            await UserSvc.UpdateLoginStatus(user);
+            await UserSvc.CreateAuditlog(ClaimCons.Emp_Id, TokenC.LOGOUT_AUDIT, "Site","HRIS App");
 
             await _httpContext.SignOutAsync();
             NavManager.NavigateTo("/");

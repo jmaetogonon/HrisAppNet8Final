@@ -283,6 +283,7 @@
                 }
             }
 
+            await UserSvc.CreateAuditlog(ClaimCons.Emp_Id, TokenC.CREATE_AUDIT, TokenC.MODELTYPE_AUDIT, "Accessorry");
             await Dialog.CloseAsync(Content); await Dialog.CloseAsync(Content);
         }
     }

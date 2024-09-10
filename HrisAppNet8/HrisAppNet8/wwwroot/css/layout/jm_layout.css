@@ -119,6 +119,9 @@ fluent-tabs.PosHisTab::part(activeIndicator) {
     .UserDropDown .dropdown-menu.show li {
         border-radius: 10px !important;
     }
+        .UserDropDown .dropdown-menu.show li:hover {
+            border-radius: 10px !important;
+        }
 
 .dropdown-item.userdropbtn {
     border-radius: 8px;
@@ -130,8 +133,12 @@ fluent-tabs.PosHisTab::part(activeIndicator) {
     }
 
         .dropdown-item.userdropbtn.profile:hover {
-            background: none;
+            background: #e4e7e8;
         }
+
+    .dropdown-item.userdropbtn:hover {
+        background: #e4e7e8;
+    }
 
 .fluent-persona .initials {
     background: #e9ecef !important;

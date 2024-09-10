@@ -1,0 +1,116 @@
+﻿@implements IDialogContentComponent<EmployeeT>
+
+<EditForm Model="@NewObj" FormName="update_form" OnValidSubmit="SaveButton">
+    <DataAnnotationsValidator />
+    <FluentDialogBody Style="overflow-x: hidden;padding: 0px 4px;">
+        <div class="span-title" style="color: #0d47a1;font-weight: 600;font-size: 15px;margin-bottom: 4px;">Leave Form</div>
+        <div class="" style="color: #6A707D;font-weight: 600;font-size: 15px;margin-bottom: 4px;">Please fill up the form</div>
+
+
+        @if (isShowAlert)
+        {
+            <div style="margin: 8px 0px;">
+                <FluentMessageBar Intent="@MessageIntent.Error" AllowDismiss="false">
+                    @alertmess
+                </FluentMessageBar>
+            </div>
+        }
+
+        <div class="form-group mb-3">
+            <label class="form-label">Leave Type</label>
+            <InputSelect @bind-Value="NewObj.LeaveTypeId" class="form-select">
+                @foreach (var item in TblCons.LEAVETYPES)
+                {
+                    <option value="@item.Id">@item.Name</option>
+                }
+            </InputSelect>
+            <ValidationMessage For="()=>NewObj.LeaveTypeId" />
+        </div>
+        <div class="form-group mb-3">
+            <label class="form-label">From</label>
+            <InputDate @bind-Value="NewObj.From" @bind-Value:after="@HandleDateToChanged" class="form-control" />
+            <ValidationMessage For="()=>NewObj.From" />
+        </div>
+        <div class="form-group mb-3">
+            <label class="form-label">To</label>
+            <InputDate @bind-Value="NewObj.To" @bind-Value:after="@HandleDateToChanged" class="form-control" />
+            <ValidationMessage For="()=>NewObj.To" />
+        </div>
+        <div class="form-group mb-3">
+            <label class="form-label">No. of Days</label>
+            <InputNumber @bind-Value="nodays" class="form-control" required />
+        </div>
+        <div class="form-group mb-3">
+            <label class="form-label">Purpose</label>
+            <InputTextArea @bind-Value="NewObj.Purpose" class="form-control" />
+            <ValidationMessage For="()=>NewObj.Purpose" />
+        </div>
+       
+    </FluentDialogBody>
+
+    <FluentDialogFooter>
+        <div class="d-flex justify-content-center flex-grow-1">
+            @if (isSaving)
+            {
+                <button type="button" disabled class="btn btn-panel-save" style="display: flex;align-items: center;justify-content: center;gap: 6px;">
+                    <FluentProgressRing Width="16px"></FluentProgressRing> Saving
+                </button>
+            }
+            else
+            {
+                <button type="submit" class="btn btn-panel-save">Save</button>
+            }
+        </div>
+    </FluentDialogFooter>
+</EditForm>
+@code {
+
+    [Parameter] public EmployeeT Content { get; set; } = default!;
+    [CascadingParameter] public FluentDialog Dialog { get; set; } = default!;
+
+    private Emp_LeaveHistoryT NewObj = new();
+    decimal nodays = 1;
+    private bool isSaving;
+
+    private bool isShowAlert;
+    private string alertmess = "";
+    private async Task SaveButton()
+    {
+        if (nodays <= 0)
+        {
+            alertmess = "Please enter a valid no. of days.";
+            isShowAlert = true;
+            return;
+        }
+        if (NewObj.To?.Date < NewObj.From?.Date)
+        {
+            alertmess = "To date is less than From date.";
+            isShowAlert = true;
+            return;
+        }
+
+        isSaving = true;
+        NewObj.EmployeeId = Content.Id;
+        NewObj.Status = "Approved";
+        NewObj.NoOfDays = nodays.ToString();
+        await EmpSvc.CreateLeaveHistory(NewObj);
+
+        await UserSvc.CreateAuditlog(ClaimCons.Emp_Id, TokenC.UPDATE_AUDIT, TokenC.CONTENTTYPE_AUDIT, "Employee");
+        await Dialog.CloseAsync(Content);
+        isSaving = false;
+    }
+
+    public void HandleDateToChanged()
+    {
+        TimeSpan? duration = NewObj.To - NewObj.From;
+
+        if (duration.HasValue)
+        {
+            nodays = (duration.Value.Days + 1);
+        }
+        else
+        {
+            Console.WriteLine();
+        }
+    }
+}

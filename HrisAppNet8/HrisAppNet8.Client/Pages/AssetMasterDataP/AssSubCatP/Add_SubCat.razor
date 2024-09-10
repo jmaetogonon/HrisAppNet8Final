@@ -59,6 +59,7 @@
     private async Task SaveButton()
     {
         await SubCatAssetSvc.CreateObj(Obj);
+        await UserSvc.CreateAuditlog(ClaimCons.Emp_Id, TokenC.CREATE_AUDIT, TokenC.MODELTYPE_AUDIT, "Asset SubCategory");
         await Dialog.CloseAsync(Obj);
     }
 

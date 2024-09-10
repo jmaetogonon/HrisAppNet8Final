@@ -63,6 +63,7 @@
     private async Task SaveButton()
     {
         await SubCatAssetSvc.UpdateObj(Content);
+        await UserSvc.CreateAuditlog(ClaimCons.Emp_Id, TokenC.UPDATE_AUDIT, TokenC.CONTENTTYPE_AUDIT, "Asset SubCategory");
         await Dialog.CloseAsync(Content);
     }
 }

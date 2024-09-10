@@ -42,6 +42,7 @@
         var verifyCode = DateTime.Now.ToString("yyyyMMddhhmmssfff");
         Obj.External_VerifyId = verifyCode;
         await PositionSvc.CreateMPExternal(Obj);
+        await UserSvc.CreateAuditlog(ClaimCons.Emp_Id, TokenC.CREATE_AUDIT, TokenC.MODELTYPE_AUDIT, "External Manpower");
         await Dialog.CloseAsync(Obj);
         // await ShowMessageBoxAsync();
 

@@ -1,0 +1,66 @@
+﻿@implements IDialogContentComponent<Emp_LeaveCreditT>
+
+<EditForm Model="@Content" FormName="update_form" OnValidSubmit="SaveButton">
+    <DataAnnotationsValidator />
+    <FluentDialogBody Style="overflow-x: hidden;padding: 0px 4px;">
+        <div class="span-title" style="color: #0d47a1;font-weight: 600;font-size: 15px;margin-bottom: 4px;">Statistical Rule</div>
+
+        <div class="form-group mb-3">
+            <label class="form-label">Emergency</label>
+            <InputNumber @bind-Value="Content.EL" class="form-control" />
+        </div>
+        <div class="form-group mb-3">
+            <label class="form-label">Maternity</label>
+            <InputNumber @bind-Value="Content.ML" class="form-control" />
+        </div>
+        <div class="form-group mb-3">
+            <label class="form-label">Paternity</label>
+            <InputNumber @bind-Value="Content.PL" class="form-control" />
+        </div>
+        <div class="form-group mb-3">
+            <label class="form-label">Sick</label>
+            <InputNumber @bind-Value="Content.SL" class="form-control" />
+        </div>
+        <div class="form-group mb-3">
+            <label class="form-label">Vacation</label>
+            <InputNumber @bind-Value="Content.VL" class="form-control" />
+        </div>
+        <div class="form-group mb-3">
+            <label class="form-label">Other</label>
+            <InputNumber @bind-Value="Content.OL" class="form-control" />
+        </div>
+    </FluentDialogBody>
+
+    <FluentDialogFooter>
+        <div class="d-flex justify-content-center flex-grow-1">
+            @if (isSaving)
+            {
+                <button type="button" disabled class="btn btn-panel-save" style="display: flex;align-items: center;justify-content: center;gap: 6px;">
+                    <FluentProgressRing Width="16px"></FluentProgressRing> Saving
+                </button>
+            }
+            else
+            {
+                <button type="submit" class="btn btn-panel-save">Save</button>
+            }
+        </div>
+    </FluentDialogFooter>
+</EditForm>
+@code {
+
+    [Parameter] public Emp_LeaveCreditT Content { get; set; } = default!;
+    [CascadingParameter] public FluentDialog Dialog { get; set; } = default!;
+
+    private bool isSaving;
+
+    private async Task SaveButton()
+    {
+        isSaving = true;
+        await EmpSvc.UpdateLeaveCredit(Content);
+
+        await UserSvc.CreateAuditlog(ClaimCons.Emp_Id, TokenC.UPDATE_AUDIT, TokenC.CONTENTTYPE_AUDIT, "Employee");
+        await Dialog.CloseAsync(Content);
+        isSaving = false;
+    }
+
+}

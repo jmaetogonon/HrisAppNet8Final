@@ -203,12 +203,11 @@ namespace HrisAppNet8.Implementations.EmployeeR
 
             //UPDATE SUB POSITION IF NAG INACTIVE SI EMPLOYEE
             if (model.StatusId != 1)
-            {            
+            {
                 //UPDATE EMPLOYEE HISTORY IF NAG RESIGN/DEPART SI EMPLOYEE
                 lastHistory!.DateModified = DateTime.Now;
                 lastHistory.DateEnded = model.DateInactiveStatus;
                 lastHistory.EmploymentStatusId = model.EmploymentStatusId;
-
 
                 oldposition!.Status = "Vacant";
                 oldposition.VacantDate = model.DateInactiveStatus;
@@ -443,16 +442,16 @@ namespace HrisAppNet8.Implementations.EmployeeR
 
         public async Task<Emp_PayrollT> GetAllPayrollByEmp(string verid)
         {
-            var obj = await context.Emp_PayrollT.FirstOrDefaultAsync(x => x.Verify_Id == verid);
+            var obj = await context.Emp_PayrollT.Include(e => e.RateType).Include(e => e.Cashbond).FirstOrDefaultAsync(x => x.Verify_Id == verid);
             if (obj is null) return null!;
             return obj;
         }
 
-        public async Task<List<Emp_PayrollT>> GetAllPayrollList() => await context.Emp_PayrollT.ToListAsync();
+        public async Task<List<Emp_PayrollT>> GetAllPayrollList() => await context.Emp_PayrollT.Include(e => e.RateType).Include(e => e.Cashbond).ToListAsync();
 
         public async Task<Emp_PayrollT> GetSinglePayroll(int id)
         {
-            var obj = await context.Emp_PayrollT.FirstOrDefaultAsync(x => x.Id == id);
+            var obj = await context.Emp_PayrollT.Include(e => e.RateType).Include(e => e.Cashbond).FirstOrDefaultAsync(x => x.Id == id);
             if (obj is null) return null!;
 
             return obj;
@@ -887,12 +886,34 @@ namespace HrisAppNet8.Implementations.EmployeeR
             await context.SaveChangesAsync();
         }
 
-        public async Task<Emp_LeaveCreditT> GetAllLeaveCreditByEmp(string verid)
+        public async Task<Emp_LeaveCreditT> GetAllLeaveCreditByEmp(int empid)
         {
-            var obj = await context.Emp_LeaveCreditT.FirstOrDefaultAsync(x => x.Verify_Id == verid);
+            var obj = await context.Emp_LeaveCreditT.FirstOrDefaultAsync(x => x.EmployeeId == empid);
             if (obj is null) return null!;
 
             return obj;
+        }
+
+        public async Task<double> GetCountExistLeaveCred(int empid, string type)
+        {
+            var objlist = await context.Emp_LeaveHistoryT
+                .Include(e => e.LeaveType)
+                .Where(x => x.EmployeeId == empid
+                            && x.LeaveType!.Name == type
+                            && x.Status == "Approved"
+                            && x.From != null
+                            && x.From.Value.Year == DateTime.Now.Year
+                            && x.To != null
+                            && x.To.Value.Year == DateTime.Now.Year)
+                .ToListAsync();
+
+            double sum = 0;
+            foreach (var item in objlist)
+            {
+                sum += double.Parse(item.NoOfDays);
+            }
+
+            return sum;
         }
 
         public async Task<Emp_LeaveCreditT> UpdateLeaveCredit(Emp_LeaveCreditT model)
@@ -911,6 +932,32 @@ namespace HrisAppNet8.Implementations.EmployeeR
             var returnobj = await context.Emp_LeaveCreditT.FirstOrDefaultAsync(x => x.Id == model.Id);
             return returnobj!;
         }
+
+        //======
+        public async Task CreateLeaveHistory(Emp_LeaveHistoryT model)
+        {
+            context.Emp_LeaveHistoryT.Add(model);
+            await context.SaveChangesAsync();
+        }
+
+        public async Task<Emp_LeaveHistoryT> UpdateLeaveStatus(Emp_LeaveHistoryT model)
+        {
+            var obj = await context.Emp_LeaveHistoryT.FirstOrDefaultAsync(x => x.Id == model.Id);
+            if (obj is null) return null!;
+
+            obj.Status = model.Status;
+
+            await context.SaveChangesAsync();
+            var returnobj = await context.Emp_LeaveHistoryT.FirstOrDefaultAsync(x => x.Id == model.Id);
+            return returnobj!;
+        }
+
+        public async Task<List<Emp_LeaveHistoryT>> GetAllLeaveHistoryByEmpForThisYear(int empid) => await context.Emp_LeaveHistoryT
+                        .Include(e => e.LeaveType)
+                        .Where(x => x.EmployeeId == empid
+                                    && x.From != null && x.From.Value.Year == DateTime.Now.Year
+                                    && x.To != null && x.To.Value.Year == DateTime.Now.Year)
+                        .ToListAsync();
 
         #endregion LEAVE CREDITS
 

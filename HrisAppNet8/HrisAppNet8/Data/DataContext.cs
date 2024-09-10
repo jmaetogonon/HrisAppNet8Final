@@ -1,4 +1,6 @@
-﻿namespace HrisAppNet8.Data
+﻿using ShareLibrary.Models.AttendanceM;
+
+namespace HrisAppNet8.Data
 {
     public class DataContext(DbContextOptions<DataContext> options) : DbContext(options)
     {
@@ -34,6 +36,7 @@
         public DbSet<Emp_RateHistoryT> Emp_RateHistoryT { get; set; }
         public DbSet<Emp_EvaluationT> Emp_EvaluationT { get; set; }
         public DbSet<Emp_LeaveCreditT> Emp_LeaveCreditT { get; set; }
+        public DbSet<Emp_LeaveHistoryT> Emp_LeaveHistoryT { get; set; }
 
         //EMPLOYEE - EDUCATIOn
         public DbSet<Emp_CollegeT> Emp_CollegeT { get; set; }
@@ -97,6 +100,11 @@
         public DbSet<ConsumableRemarksT> ConsumableRemarksT { get; set; }
         public DbSet<Cons_TransactionT> Cons_TransactionT { get; set; }
         public DbSet<ConsumableImageT> ConsumableImageT { get; set; }
+
+
+        //ATTENDANCE
+        public DbSet<LeaveTypesT> LeaveTypesT { get; set; }
+
 
     }
 }

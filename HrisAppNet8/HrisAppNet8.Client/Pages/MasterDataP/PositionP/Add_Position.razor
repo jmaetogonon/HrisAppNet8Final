@@ -330,6 +330,7 @@
         await SaveNewKnow(newPosCode);
         await SaveNewApp(newPosCode);
 
+        await UserSvc.CreateAuditlog(ClaimCons.Emp_Id, TokenC.CREATE_AUDIT, TokenC.MODELTYPE_AUDIT, "Job Information");
         await Dialog.CloseAsync(Obj);
     }
 

@@ -1,9 +1,5 @@
 ﻿using HrisAppNet8.Client.Pages.MasterDataP.SubPositionP;
-using Microsoft.AspNetCore.Components;
-using Microsoft.AspNetCore.Components.Forms;
-using Microsoft.FluentUI.AspNetCore.Components;
 using Microsoft.JSInterop;
-using ShareLibrary.Models.EmployeeM.EducationM;
 
 namespace HrisAppNet8.Client.Pages.EmployeeP.EmployeesP
 {
@@ -289,7 +285,7 @@ namespace HrisAppNet8.Client.Pages.EmployeeP.EmployeesP
 
             var _finalLeaveCreds = new Emp_LeaveCreditT()
             {
-                Verify_Id = FINALVERIFYID,
+                EmployeeId = ADDEDEMPLOYEE.Id,
                 EL = 0,
                 ML = 0,
                 PL = 0,
@@ -299,7 +295,7 @@ namespace HrisAppNet8.Client.Pages.EmployeeP.EmployeesP
             };
             await EmpSvc.CreateLeaveCredit(_finalLeaveCreds); //SAVE LEAVE CREDIT
 
-            await UserSvc.CreateAuditlog(ClaimCons.Emp_Id, "CREATE", "Model");
+            await UserSvc.CreateAuditlog(ClaimCons.Emp_Id, TokenC.CREATE_AUDIT, TokenC.MODELTYPE_AUDIT, "Employee");
 
             NavManager.NavigateTo("/employees");
             ToastSvc.ShowSuccess("Added Successfully.");

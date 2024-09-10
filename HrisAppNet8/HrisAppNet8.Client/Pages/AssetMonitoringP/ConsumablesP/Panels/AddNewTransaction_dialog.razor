@@ -195,6 +195,7 @@
 
                 await ConsumbleSvc.UpdateObj(Content);
                 await ConsumbleSvc.CreateTransaction(Obj);
+                await UserSvc.CreateAuditlog(ClaimCons.Emp_Id, TokenC.UPDATE_AUDIT, TokenC.CONTENTTYPE_AUDIT, "Consumable");
                 await Dialog.CloseAsync(Content);
             }
         }

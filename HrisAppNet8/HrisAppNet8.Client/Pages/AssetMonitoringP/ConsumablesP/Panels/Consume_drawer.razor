@@ -125,6 +125,7 @@
     {
         await ConsumbleSvc.UpdateObj(Content); 
         await SaveRemarksTODB(Content.AssetCode);
+        await UserSvc.CreateAuditlog(ClaimCons.Emp_Id, TokenC.UPDATE_AUDIT, TokenC.CONTENTTYPE_AUDIT, "Consumable");
         await Dialog.CloseAsync(Content);
     }
     private void OnChangeCat()

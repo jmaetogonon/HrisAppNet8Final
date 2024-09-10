@@ -52,6 +52,9 @@
 
         public List<string> DIVISIONNAMES { get; set; } = [];
 
+        //ATTENDANCE
+        public List<LeaveTypesT> LEAVETYPES { get; set; } = [];
+
 
         //PARAMETERS
         public List<SubPositionT> ALLSELECTEDSUBPOS = [];

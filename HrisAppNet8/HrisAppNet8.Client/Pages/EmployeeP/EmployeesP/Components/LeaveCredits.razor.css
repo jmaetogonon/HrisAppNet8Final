@@ -1,0 +1,206 @@
+﻿.spantitle {
+    font-weight: 600;
+    color: #26446e;
+    font-size: 16px;
+}
+
+
+
+/*SL*/
+.progress-bar-sl {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    width: 100px;
+    height: 100px;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, #E9ECEF 79%, transparent 80% 100%), conic-gradient(#a6a842 var(--sl), #d5d6a5 0);
+}
+
+/*EL*/
+.progress-bar-el {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    width: 100px;
+    height: 100px;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, #E9ECEF 79%, transparent 80% 100%), conic-gradient(#FD7E14 var(--el), #FFC107 0);
+}
+
+/*ML*/
+.progress-bar-ml {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    width: 100px;
+    height: 100px;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, #E9ECEF 79%, transparent 80% 100%), conic-gradient(#51b5ab var(--ml), #9cd9d2 0);
+}
+
+/*PL*/
+.progress-bar-pl {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    width: 100px;
+    height: 100px;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, #E9ECEF 79%, transparent 80% 100%), conic-gradient(#e890e2 var(--pl), #dbbad9 0);
+}
+
+/*VL*/
+.progress-bar-vl {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    width: 100px;
+    height: 100px;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, #E9ECEF 79%, transparent 80% 100%), conic-gradient(#789cd6 var(--vl), #a1b3cf 0);
+}
+
+/*OL*/
+.progress-bar-ol {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    width: 100px;
+    height: 100px;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, #E9ECEF 79%, transparent 80% 100%), conic-gradient(#71d995 var(--ol), #94e3af 0);
+}
+
+.progress-text {
+    color: #0C0048;
+}
+
+.progress-title {
+    font-size: 12px;
+}
+
+.progress-count {
+    font-weight: 600;
+    font-size: 18px;
+}
+
+.progress-total {
+    color: #6A707D;
+    font-size: 12px;
+}
+
+.slash {
+    color: #6A707D;
+    font-size: 18px;
+}
+
+.maintitlespan {
+    font-size: 20px;
+    font-weight: 600;
+    color: #264487;
+    font-family: 'Poppins', sans-serif !important;
+}
+
+.credtitle {
+    text-align: center;
+    color: #6A707D;
+    font-weight: 600;
+    font-size: 16px;
+    margin-top: 10px;
+    font-family: 'Poppins', sans-serif;
+}
+
+/*#region DETAILS PANEL */
+.btn-update-expanding {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+    transition-duration: .3s;
+    background-color: #26446e;
+    box-shadow: -5px -5px 10px #ffffff, 5px 5px 10px #cacdcf;
+    border: none;
+}
+
+    /* plus sign */
+    .btn-update-expanding .sign {
+        width: 100%;
+        transition-duration: .3s;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+::deep .btn-update-expanding .sign svg {
+    width: 15px !important;
+    fill: #faf9f9 !important;
+}
+/* text */
+.btn-update-expanding .text {
+    position: absolute;
+    right: 0%;
+    width: 0%;
+    opacity: 0;
+    color: #faf9f9;
+    font-size: 14px;
+    font-weight: 600;
+    transition-duration: .3s;
+}
+/* hover effect on button width */
+.btn-update-expanding:hover {
+    width: 140px;
+    border-radius: 40px;
+    transition-duration: .3s;
+    box-shadow: 0 0 0 .25rem rgba(13,110,253,.25) !important;
+}
+
+    .btn-update-expanding:hover .sign {
+        width: 30%;
+        transition-duration: .3s;
+    }
+    /* hover effect button's text */
+    .btn-update-expanding:hover .text {
+        opacity: 1;
+        width: 80%;
+        transition-duration: .3s;
+        padding-left: 0px;
+        padding-right: 10px;
+        color: #faf9f9;
+    }
+
+.btn-update-expanding.ratehs:hover {
+    width: 160px !important;
+}
+
+.btn-update-expanding.ratehscurr:hover {
+    width: 180px !important;
+}
+/* button click effect*/
+.btn-update-expanding:active {
+    transform: translate(2px,2px);
+    box-shadow: 0 0 0 .25rem rgba(13,110,253,.25) !important;
+}
+
+/*#endregion */
+
+
+::deep .empDetails .my-tab-content {
+    background: #e9ecef;
+    border: none;
+    box-shadow: -5px -5px 10px #ffffff, 5px 5px 10px #cacdcf;
+    border-radius: 20px;
+    height: auto;
+    padding: 10px 20px 10px 20px;
+}

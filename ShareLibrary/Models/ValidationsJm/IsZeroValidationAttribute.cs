@@ -13,7 +13,7 @@ namespace ShareLibrary.Models.ValidationsJm
         {
             if (value is int port)
             {
-                if (port == 0)
+                if (port <= 0)
                 {
                     return false;
                 }

@@ -48,6 +48,7 @@
     private async Task SaveButton()
     {
         await AssetTypeSvc.UpdateObj(Content);
+        await UserSvc.CreateAuditlog(ClaimCons.Emp_Id, TokenC.UPDATE_AUDIT, TokenC.CONTENTTYPE_AUDIT, "Asset Type");
         await Dialog.CloseAsync(Content);
     }
 }

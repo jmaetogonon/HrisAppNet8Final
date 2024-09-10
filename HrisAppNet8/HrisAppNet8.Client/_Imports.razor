@@ -12,6 +12,7 @@
 @using ShareLibrary.Interfaces.IAnnouncement
 @using ShareLibrary.Interfaces.IAssetMasterData
 @using ShareLibrary.Interfaces.IAssetMonitoring
+@using ShareLibrary.Interfaces.IAttendance
 @using ShareLibrary.Interfaces.IEmployee
 @using ShareLibrary.Interfaces.IMasterData
 @using ShareLibrary.Interfaces.IStaticData
@@ -61,8 +62,11 @@
 @inject ILicenseAsset LicenseAssSvc
 @inject IConsumableAsset ConsumbleSvc
 
+@inject IAttendanceM AttendanceSvc
+
 
 @inject TableCons TblCons
+@inject TokenCons TokenC
 @inject GClaimService ClaimCons
 @inject GlobalConfService GService
 

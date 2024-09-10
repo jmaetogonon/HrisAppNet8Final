@@ -8,7 +8,6 @@ namespace ShareLibrary.Models.EmployeeM
         [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
         [Key]
         public int Id { get; set; }
-        public string Verify_Id { get; set; } = string.Empty;
 
         public int EL { get; set; }
         //public int Left_EL { get; set; }
@@ -22,5 +21,9 @@ namespace ShareLibrary.Models.EmployeeM
         //public int Left_VL { get; set; }
         public int OL { get; set; }
         //public int Left_OL { get; set; }
+
+
+        public EmployeeT? Employee { get; set; }
+        public int EmployeeId { get; set; }
     }
 }

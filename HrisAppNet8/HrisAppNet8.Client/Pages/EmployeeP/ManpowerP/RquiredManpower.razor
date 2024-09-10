@@ -1,0 +1,106 @@
+﻿@page "/required-manpower"
+@rendermode InteractiveAuto
+@attribute [Authorize(Roles = "CadAdmin, SysAdmin, GenAdmin, HR")]
+<PageTitle>Requried Manpwoer</PageTitle>
+
+<FluentStack Orientation="Orientation.Vertical" VerticalGap="16">
+    <div style="width: 100%;">
+        <FluentGrid Justify="JustifyContent.SpaceBetween">
+            <FluentGridItem>
+                <FluentLabel Typo="Typography.H3"> Total Required Manpower : <span style="color: #E38D0F;">@totalPlantilla</span> </FluentLabel>
+            </FluentGridItem>
+            <FluentGridItem>
+                <span style="font-size: x-large;">@DateTime.Now.ToString("dddd, dd MMMM yyyy")</span>
+            </FluentGridItem>
+        </FluentGrid>
+    </div>
+    <div class="main-page-box" style="width: 100%;">
+        <FluentStack Orientation="Orientation.Vertical" VerticalGap="10">
+            <div>
+                <div class="dropdown table-filters">
+                    <button class="btn dropdown-toggle cmbFilters" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                        @cmbDivisionText
+                    </button>
+                    <ul class="dropdown-menu">
+                        <li><button class="dropdown-item" type="button" @onclick="@(() => SearchDivisions(0))">All Divisions</button></li>
+                        @foreach (var item in TblCons.DIVISIONS)
+                        {
+                            <li><button class="dropdown-item" type="button" @onclick="@(() => SearchDivisions(item.Id))">@item.Name</button></li>
+                        }
+                    </ul>
+                </div>
+            </div>
+            <div style="width: 100%;border-radius: 12px;">
+                <FluentDataGrid Items="@FilteredList" ShowHover="true" GenerateHeader="GenerateHeaderOption.Sticky">
+                    <ChildContent>
+                        <PropertyColumn Property="@(p => p.Division!.Name)" Title="Division" Sortable="true" />
+                        <PropertyColumn Property="@(p => p.Department!.Name)" Title="Department" Sortable="true" />
+                        <PropertyColumn Property="@(p => p.Name)" Title="Position" Sortable="true" />
+                        <TemplateColumn Title="Required Personnel" Align="@Align.Center">
+                            @TblCons.SUBPOSITIONS.Where(e => e.PositionId == context.Id && e.Status != "Inactive").Count()
+                        </TemplateColumn>
+                        <TemplateColumn Title="Active Employees" Align="@Align.Center">
+                            @if (TblCons.SUBPOSITIONS.Where(e => e.PositionId == context.Id && e.Status == "Active").Count() == TblCons.SUBPOSITIONS.Where(e => e.PositionId == context.Id && e.Status != "Inactive").Count())
+                            {
+                                <span style="color: green; font-weight: 600"> @TblCons.SUBPOSITIONS.Where(e => e.PositionId == context.Id && e.Status == "Active").Count()</span>
+                            }
+                            else
+                            {
+                                <span style="color: red; font-weight: 600">@TblCons.SUBPOSITIONS.Where(e => e.PositionId == context.Id && e.Status == "Active").Count()</span>
+                            }
+                        </TemplateColumn>
+                        <TemplateColumn Title="Vacant" Align="@Align.Center">
+                            @if (TblCons.SUBPOSITIONS.Where(e => e.PositionId == context.Id && e.Status == "Vacant").Count() != 0)
+                            {
+                                <span style="color: #E38D0F; font-weight: 600">@TblCons.SUBPOSITIONS.Where(e => e.PositionId == context.Id && e.Status == "Vacant").Count()</span>
+                            }
+                            else
+                            {
+                                <span>@TblCons.SUBPOSITIONS.Where(e => e.PositionId == context.Id && e.Status == "Vacant").Count()</span>
+                            }
+                        </TemplateColumn>
+                    </ChildContent>
+                    <EmptyContent>
+                        <FluentStack Orientation="Orientation.Vertical" HorizontalAlignment="HorizontalAlignment.Center">
+                            <img src="./images/displays/nodata.png" alt="no data image" style="width: 220px;" />
+                            <div> No Data Found.</div>
+                        </FluentStack>
+                    </EmptyContent>
+                </FluentDataGrid>
+            </div>
+        </FluentStack>
+    </div>
+</FluentStack>
+
+
+@code {
+    IQueryable<PositionT>? FilteredList;
+
+    private int totalPlantilla = 0;
+    private string cmbDivisionText { get; set; } = "All Divisions";
+
+    protected override async Task OnInitializedAsync()
+    {
+        TblCons.POSITIONS = await PositionSvc.GetAllObj();
+        TblCons.SUBPOSITIONS = await PositionSvc.GetAllSubPos();
+        TblCons.DIVISIONS = await DivisionSvc.GetAllObj();
+        TblCons.DEPARTMENTS = await DeptSvc.GetAllObj();
+
+        FilteredList = TblCons.POSITIONS.AsQueryable();
+
+        totalPlantilla = TblCons.SUBPOSITIONS.Where(e => e.Status != "Inactive").Count();
+    }
+    private void SearchDivisions(int id)
+    {
+        if (id == 0)
+        {
+            cmbDivisionText = "All Divisions";
+            FilteredList = TblCons.POSITIONS.AsQueryable();
+        }
+        else
+        {
+            cmbDivisionText = TblCons.DIVISIONS.Where(_ => _.Id == id).FirstOrDefault()!.Name;
+            FilteredList = TblCons.POSITIONS.Where(e => e.DivisionId == id).AsQueryable();
+        }
+    }
+}

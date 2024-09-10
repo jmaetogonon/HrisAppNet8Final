@@ -54,6 +54,7 @@
     private async Task SaveButton()
     {
         await AnnounceSvc.CreateObj(Obj);
+        await UserSvc.CreateAuditlog(ClaimCons.Emp_Id, TokenC.CREATE_AUDIT, TokenC.MODELTYPE_AUDIT,"Announcement");
         await Dialog.CloseAsync(Obj);
     }
     private async Task CancelAsync() => await Dialog.CancelAsync();

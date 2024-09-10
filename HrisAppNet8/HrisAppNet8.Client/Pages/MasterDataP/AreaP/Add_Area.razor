@@ -40,6 +40,7 @@
     private async Task SaveButton()
     {
         await AreaSvc.CreateObj(Obj);
+        await UserSvc.CreateAuditlog(ClaimCons.Emp_Id, TokenC.CREATE_AUDIT, TokenC.MODELTYPE_AUDIT, "Area");
         await Dialog.CloseAsync(Obj);
         // await ShowMessageBoxAsync();
 

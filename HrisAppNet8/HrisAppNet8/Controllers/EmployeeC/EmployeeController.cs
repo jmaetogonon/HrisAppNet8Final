@@ -395,7 +395,6 @@ namespace HrisAppNet8.Controllers.EmployeeC
             await irepo.CreateLeaveCredit(model);
             return Ok();
         }
-
         [HttpPut("UpdateLeaveCredit")]
         public async Task<ActionResult<Emp_LeaveCreditT>> UpdateLeaveCredit(Emp_LeaveCreditT model)
         {
@@ -405,9 +404,38 @@ namespace HrisAppNet8.Controllers.EmployeeC
 
 
         [HttpGet("GetAllLeaveCreditByEmp")]
-        public async Task<ActionResult<Emp_LeaveCreditT>> GetAllLeaveCreditByEmp([FromQuery] string verid)
+        public async Task<ActionResult<Emp_LeaveCreditT>> GetAllLeaveCreditByEmp([FromQuery] int empid)
         {
-            var obj = await irepo.GetAllLeaveCreditByEmp(verid);
+            var obj = await irepo.GetAllLeaveCreditByEmp(empid);
+            return Ok(obj);
+        }
+        
+        [HttpGet("GetCountExistLeaveCred")]
+        public async Task<ActionResult<double>> GetCountExistLeaveCred([FromQuery] int empid,[FromQuery] string type)
+        {
+            var obj = await irepo.GetCountExistLeaveCred(empid, type);
+            return Ok(obj);
+        }
+
+        [HttpPost("CreateLeaveHistory")]
+        public async Task<ActionResult> CreateLeaveHistory(Emp_LeaveHistoryT model)
+        {
+            await irepo.CreateLeaveHistory(model);
+            return Ok();
+        }
+
+        [HttpPut("UpdateLeaveStatus")]
+        public async Task<ActionResult<Emp_LeaveHistoryT>> UpdateLeaveStatus(Emp_LeaveHistoryT model)
+        {
+            var obj = await irepo.UpdateLeaveStatus(model);
+            return Ok(obj);
+        }
+
+
+        [HttpGet("GetAllLeaveHistoryByEmpForThisYear")]
+        public async Task<ActionResult<List<Emp_LeaveHistoryT>>> GetAllLeaveHistoryByEmpForThisYear([FromQuery] int empid)
+        {
+            var obj = await irepo.GetAllLeaveHistoryByEmpForThisYear(empid);
             return Ok(obj);
         }
 

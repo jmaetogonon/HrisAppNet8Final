@@ -459,6 +459,7 @@
                 await MainAssetSvc.CreateAssetImage(_newmodelimg);
             }
         }
+        await UserSvc.CreateAuditlog(ClaimCons.Emp_Id, TokenC.CREATE_AUDIT, TokenC.MODELTYPE_AUDIT, "Main Asset");
         await Dialog.CloseAsync(Content);
     }
 

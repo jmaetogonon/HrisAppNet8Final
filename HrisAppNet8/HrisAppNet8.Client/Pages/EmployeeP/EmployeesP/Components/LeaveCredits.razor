@@ -1,0 +1,259 @@
+﻿@using HrisAppNet8.Client.Pages.EmployeeP.EmployeesP.Panels
+
+<div class="my-tab-content">
+
+    <div class="d-flex justify-content-between align-items-center" style="margin: 8px 0px 12px 0px;">
+        <span class="spantitle">Leave Balance</span>
+        <AuthorizeView Roles="CadAdmin, SysAdmin, HR">
+            <Authorized>
+                <button class="btn-update-expanding" @onclick="OpenLeaveBalance">
+                    <div class="sign"><FluentIcon Value="@(new Icons.Filled.Size20.Edit())" /></div>
+                    <div class="text">Update</div>
+                </button>
+            </Authorized>
+        </AuthorizeView>
+    </div>
+
+    <div class="d-flex justify-content-around flex-wrap" style="margin-bottom: 12px;">
+        <div class="d-flex flex-column justify-content-center align-items-center">
+            <div class="progress-bar-el el" style="--el: @availableLeavetextEL">
+                <progress value="@LeaveCreditsObj.EL" min="0" max="@LeaveCreditsObj.EL" style="visibility:hidden;height:0;width:0;"></progress>
+                <div class="progress-text"><span class="progress-title">Available</span> <br> <span class="progress-count">@(LeaveCreditsObj.EL - countEl)</span><span class="slash">/</span><span class="progress-total">@LeaveCreditsObj.EL</span></div>
+            </div>
+            <div class="credtitle">Emergency Leave</div>
+        </div>
+        <div class="d-flex flex-column justify-content-center align-items-center">
+            <div class="progress-bar-ml ml" style="--ml: @availableLeavetextML">
+                <progress value="@LeaveCreditsObj.ML" min="0" max="@LeaveCreditsObj.ML" style="visibility:hidden;height:0;width:0;"></progress>
+                <div class="progress-text"><span class="progress-title">Available</span> <br> <span class="progress-count">@(LeaveCreditsObj.ML - countMl)</span><span class="slash">/</span><span class="progress-total">@LeaveCreditsObj.ML</span></div>
+            </div>
+            <div class="credtitle">Maternity Leave</div>
+        </div>
+        <div class="d-flex flex-column justify-content-center align-items-center">
+            <div class="progress-bar-pl pl" style="--pl: @availableLeavetextPL">
+                <progress value="@LeaveCreditsObj.PL" min="0" max="@LeaveCreditsObj.PL" style="visibility:hidden;height:0;width:0;"></progress>
+                <div class="progress-text"><span class="progress-title">Available</span> <br> <span class="progress-count">@(LeaveCreditsObj.PL - countPl)</span><span class="slash">/</span><span class="progress-total">@LeaveCreditsObj.PL</span></div>
+            </div>
+            <div class="credtitle">Paternity Leave</div>
+        </div>
+        <div class="d-flex flex-column justify-content-center align-items-center">
+            <div class="progress-bar-sl sl" style="--sl: @availableLeavetext">
+                <progress value="@LeaveCreditsObj.SL" min="0" max="@LeaveCreditsObj.SL" style="visibility:hidden;height:0;width:0;"></progress>
+                <div class="progress-text"><span class="progress-title">Available</span> <br> <span class="progress-count">@(LeaveCreditsObj.SL - countSl)</span><span class="slash">/</span><span class="progress-total">@LeaveCreditsObj.SL</span></div>
+            </div>
+            <div class="credtitle">Sick Leave</div>
+        </div>
+        <div class="d-flex flex-column justify-content-center align-items-center">
+            <div class="progress-bar-vl vl" style="--vl: @availableLeavetextVL">
+                <progress value="@LeaveCreditsObj.VL" min="0" max="@LeaveCreditsObj.VL" style="visibility:hidden;height:0;width:0;"></progress>
+                <div class="progress-text"><span class="progress-title">Available</span> <br> <span class="progress-count">@(LeaveCreditsObj.VL - countVl)</span><span class="slash">/</span><span class="progress-total">@LeaveCreditsObj.VL</span></div>
+            </div>
+            <div class="credtitle">Vacation Leave</div>
+        </div>
+        <div class="d-flex flex-column justify-content-center align-items-center">
+            <div class="progress-bar-ol sl" style="--ol: @availableLeavetextOL">
+                <progress value="@LeaveCreditsObj.OL" min="0" max="@LeaveCreditsObj.OL" style="visibility:hidden;height:0;width:0;"></progress>
+                <div class="progress-text"><span class="progress-title">Available</span> <br> <span class="progress-count">@(LeaveCreditsObj.OL - countOl)</span><span class="slash">/</span><span class="progress-total">@LeaveCreditsObj.OL</span></div>
+            </div>
+            <div class="credtitle">Other</div>
+        </div>
+    </div>
+</div>
+<div class="my-tab-content" style="margin-top: 24px;">
+
+    <div class="d-flex justify-content-between align-items-center" style="margin: 8px 0px 12px 0px;">
+        <span class="spantitle">Leave History</span>
+        <AuthorizeView Roles="CadAdmin, SysAdmin, HR">
+            <Authorized>
+                <button class="btn-update-expanding" @onclick="OpenAddLeaveDialog">
+                    <div class="sign"><FluentIcon Value="@(new Icons.Filled.Size20.Add())" /></div>
+                    <div class="text">Add Leave</div>
+                </button>
+            </Authorized>
+        </AuthorizeView>
+    </div>
+
+    @if (MyHistories.Count == 0)
+    {
+        <div style="margin-bottom:8px;">
+            <FluentMessageBar AllowDismiss="false" Title="">
+                No Data Found.
+            </FluentMessageBar>
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive" style="max-height: 48vh; overflow-y: auto;">
+            <table class="table table-hover">
+                <tbody>
+                    @foreach (var item in MyHistories)
+                    {
+                        <tr>
+                            <td style="background: #e9ecef !important;color: #264487;align-content: center;">@item.LeaveType?.Name</td>
+                            <td style="background: #e9ecef !important;color: #6A707D;align-content: center;">@item.From?.ToString("MMM dd") - @item.To?.ToString("MMM dd")</td>
+                            <td style="background: #e9ecef !important;color: #6A707D;align-content: center;">@item.NoOfDays Days</td>
+                            <td style="background: #e9ecef !important;color: #6A707D;align-content: center;text-align: center;">
+                                <div style="display: flex;justify-content: center;">
+                                    @if (item.Status == "Approved")
+                                    {
+                                        <div style="background-color: #C1D4CD; color: #397763;border-radius: 24px;padding: 4px 12px;width: max-content;align-items: center;gap: 2px;">@item.Status <FluentIcon Value="@(new Icons.Regular.Size20.CheckmarkCircle())" Style="fill: #397763" /></div>
+                                    }
+                                    else if (item.Status == "Pending")
+                                    {
+                                        <div style="background-color: #D8D5E8; color: #7567B8;border-radius: 24px;padding: 4px 12px;width: max-content;align-items: center;gap: 2px;">@item.Status <FluentIcon Value="@(new Icons.Regular.Size20.Clock())" Style="fill: #7567B8" /></div>
+                                    }
+                                    else
+                                    {
+                                        <div style="background-color: #EABCBB; color: #BE1313;border-radius: 24px;padding: 4px 12px;width: max-content;align-items: center;gap: 2px;">@item.Status <FluentIcon Value="@(new Icons.Regular.Size20.DismissCircle())" Style="fill: #BE1313" /></div>
+                                    }
+                                </div>
+                            </td>
+                            <td style="background: #e9ecef !important;color: #6A707D;align-content: center;text-align: center;">
+                                <div style="display: flex;justify-content: center;">
+                                    <button type="button" id="@($"ttviewdetails{item.Id}")" class="btn btn-grid-update" @onclick="@(() => OpenViewDetailsDialog(item))"><div style="color: #faf9f9;font-size: 12px;font-family: 'Sugoe';">i</div></button>
+                                    <FluentTooltip Anchor="@($"ttviewdetails{item.Id}")" Delay="0" Position="TooltipPosition.Bottom">View Details</FluentTooltip>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>
+@code {
+    [Parameter] public Emp_LeaveCreditT LeaveCreditsObj { get; set; } = new();
+    [Parameter] public EmployeeT EmployeeObj { get; set; } = new();
+    [Parameter] public List<Emp_LeaveHistoryT> MyHistories { get; set; } = [];
+
+    [Parameter] public double countSl { get; set; }
+    [Parameter] public double countEl { get; set; }
+    [Parameter] public double countMl { get; set; }
+    [Parameter] public double countPl { get; set; }
+    [Parameter] public double countVl { get; set; }
+    [Parameter] public double countOl { get; set; }
+
+    private string availableLeavetext = "", availableLeavetextEL = "", availableLeavetextML = "", availableLeavetextPL = "", availableLeavetextVL = "", availableLeavetextOL = "";
+
+    protected override void OnParametersSet()
+    {
+        availableLeavetext = (((Convert.ToDouble(LeaveCreditsObj.SL) - countSl) / Convert.ToDouble(LeaveCreditsObj.SL)) * 100).ToString() + "%";
+        availableLeavetextEL = (((Convert.ToDouble(LeaveCreditsObj.EL) - countEl) / Convert.ToDouble(LeaveCreditsObj.EL)) * 100).ToString() + "%";
+        availableLeavetextML = (((Convert.ToDouble(LeaveCreditsObj.ML) - countMl) / Convert.ToDouble(LeaveCreditsObj.ML)) * 100).ToString() + "%";
+        availableLeavetextPL = (((Convert.ToDouble(LeaveCreditsObj.PL) - countPl) / Convert.ToDouble(LeaveCreditsObj.PL)) * 100).ToString() + "%";
+        availableLeavetextVL = (((Convert.ToDouble(LeaveCreditsObj.VL) - countVl) / Convert.ToDouble(LeaveCreditsObj.VL)) * 100).ToString() + "%";
+        availableLeavetextOL = (((Convert.ToDouble(LeaveCreditsObj.OL) - countOl) / Convert.ToDouble(LeaveCreditsObj.OL)) * 100).ToString() + "%";
+    }
+
+    private async Task SetValues()
+    {
+        countSl = await EmpSvc.GetCountExistLeaveCred(EmployeeObj.Id, "Sick");
+        countEl = await EmpSvc.GetCountExistLeaveCred(EmployeeObj.Id, "Emergency");
+        countMl = await EmpSvc.GetCountExistLeaveCred(EmployeeObj.Id, "Maternity");
+        countPl = await EmpSvc.GetCountExistLeaveCred(EmployeeObj.Id, "Paternity");
+        countVl = await EmpSvc.GetCountExistLeaveCred(EmployeeObj.Id, "Vacation");
+        countOl = await EmpSvc.GetCountExistLeaveCred(EmployeeObj.Id, "Other");
+
+        availableLeavetext = (((Convert.ToDouble(LeaveCreditsObj.SL) - countSl) / Convert.ToDouble(LeaveCreditsObj.SL)) * 100).ToString() + "%";
+        availableLeavetextEL = (((Convert.ToDouble(LeaveCreditsObj.EL) - countEl) / Convert.ToDouble(LeaveCreditsObj.EL)) * 100).ToString() + "%";
+        availableLeavetextML = (((Convert.ToDouble(LeaveCreditsObj.ML) - countMl) / Convert.ToDouble(LeaveCreditsObj.ML)) * 100).ToString() + "%";
+        availableLeavetextPL = (((Convert.ToDouble(LeaveCreditsObj.PL) - countPl) / Convert.ToDouble(LeaveCreditsObj.PL)) * 100).ToString() + "%";
+        availableLeavetextVL = (((Convert.ToDouble(LeaveCreditsObj.VL) - countVl) / Convert.ToDouble(LeaveCreditsObj.VL)) * 100).ToString() + "%";
+        availableLeavetextOL = (((Convert.ToDouble(LeaveCreditsObj.OL) - countOl) / Convert.ToDouble(LeaveCreditsObj.OL)) * 100).ToString() + "%";
+    }
+
+
+    private IDialogReference? _dialog;
+
+    private async Task OpenLeaveBalance()
+    {
+        _dialog = await DialogSvc.ShowPanelAsync<LeaveBalance_drawer>(LeaveCreditsObj, new DialogParameters<Emp_LeaveCreditT>()
+            {
+                Content = LeaveCreditsObj,
+                Alignment = HorizontalAlignment.Right,
+                Title = "Update",
+                PrimaryAction = "Yes",
+                SecondaryAction = "No",
+                Width = "500px",
+            });
+
+        DialogResult result = await _dialog.Result;
+
+        if (result.Cancelled)
+        {
+            StateHasChanged();
+            return;
+        }
+
+        if (result.Data is not null)
+        {
+            await SetValues();
+            ToastSvc.ShowSuccess("Updated Successfully");
+        }
+    }
+
+    private async Task OpenAddLeaveDialog()
+    {
+        _dialog = await DialogSvc.ShowPanelAsync<AddLeaveHistory_drawer>(EmployeeObj, new DialogParameters<EmployeeT>()
+            {
+                Content = EmployeeObj,
+                Alignment = HorizontalAlignment.Right,
+                Title = "Update",
+                PrimaryAction = "Yes",
+                SecondaryAction = "No",
+                Width = "500px",
+            });
+
+        DialogResult result = await _dialog.Result;
+
+        if (result.Cancelled)
+        {
+            StateHasChanged();
+            return;
+        }
+
+        if (result.Data is not null)
+        {
+            MyHistories = await EmpSvc.GetAllLeaveHistoryByEmpForThisYear(EmployeeObj.Id);
+            MyHistories = MyHistories.OrderBy(d => GetStatusOrder(d.Status)).ThenByDescending(d => d.To).ToList();
+            await SetValues();
+            ToastSvc.ShowSuccess("Added Successfully");
+        }
+    }
+    private async Task OpenViewDetailsDialog(Emp_LeaveHistoryT obj)
+    {
+        _dialog = await DialogSvc.ShowDialogAsync<ViewLeaveDetails_dialog>(obj, new DialogParameters()
+            {
+                TrapFocus = true,
+                Modal = true,
+                Width = "500px",
+                Height = "auto",
+                PreventDismissOnOverlayClick = true,
+            });
+        DialogResult result = await _dialog.Result; 
+        if (result.Cancelled)
+        {
+            StateHasChanged();
+            return;
+        }
+
+        if (result.Data is not null)
+        {
+            MyHistories = await EmpSvc.GetAllLeaveHistoryByEmpForThisYear(EmployeeObj.Id);
+            MyHistories = MyHistories.OrderBy(d => GetStatusOrder(d.Status)).ThenByDescending(d => d.To).ToList();
+            await SetValues();
+        }
+    }
+
+    private int GetStatusOrder(string status)
+    {
+        return status.ToLowerInvariant() switch
+        {
+            "pending" => 1,
+            "approved" => 2,
+            "rejected" => 3,
+            // Add more cases if needed
+            _ => int.MaxValue,// Any other status is placed at the end
+        };
+    }
+}

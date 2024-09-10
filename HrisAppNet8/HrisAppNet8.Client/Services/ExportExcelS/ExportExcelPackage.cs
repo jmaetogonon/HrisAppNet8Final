@@ -1,12 +1,15 @@
-﻿using OfficeOpenXml;
+﻿using HrisAppNet8.Client.GlobalService;
+using OfficeOpenXml;
+using ShareLibrary.Interfaces.IEmployee;
 using System.Net.Http.Json;
 using System.Runtime.ConstrainedExecution;
 
 namespace HrisAppNet8.Client.Services.ExportExcelS
 {
-    public class ExportExcelPackage(HttpClient _httpClient)
+    public class ExportExcelPackage(HttpClient _httpClient, IEmployeeM EmpSvc)
     {
         private readonly HttpClient httpClient = _httpClient;
+        private readonly IEmployeeM EmpSvc = EmpSvc;
 
         public async Task<byte[]> ExportEmployeeList(List<EmployeeT> employees, string cmbStatus, string cmbRangeDate, List<SubPositionT> subpos)
         {
@@ -227,12 +230,11 @@ namespace HrisAppNet8.Client.Services.ExportExcelS
 
         #region PAYROLL ASSIST
 
-        public async Task<byte[]> Export201PayrollAssist(List<EmployeeT> employees, List<SubPositionT> subpos)
+        public async Task<byte[]> Export201PayrollAssist(List<EmployeeT> employees)
         {
-            var payroll = await httpClient.GetFromJsonAsync<List<Emp_PayrollT>>("api/Employee/GetAllPayrollList");
-            var employmentdate = await httpClient.GetFromJsonAsync<List<Emp_EmploymentDateT>>("api/Employee/GetAllEmploymentDateList");
-            await PayrollConvert(payroll!);
-
+            await Task.Delay(1);
+            var payroll = await EmpSvc.GetAllPayrollList();
+            var employmentdate = await EmpSvc.GetAllEmploymentDateList(); ;
             var package = new ExcelPackage();
             package.Workbook.Properties.Title = "EMPLOYEES";
             package.Workbook.Properties.Author = "SSDI";
@@ -261,13 +263,16 @@ namespace HrisAppNet8.Client.Services.ExportExcelS
                 worksheet.Cells[c, 7].Value = r.StatusId != 1 ? "NO" : "YES";
                 worksheet.Cells[c, 8].Value = r.EmploymentStatus?.Name;
 
-                worksheet.Cells[c, 13].Value = Convert.ToDecimal(payroll?.Where(d => d.Verify_Id == r.Verify_Id).FirstOrDefault()?.Rate);
-                worksheet.Cells[c, 13].Style.Numberformat.Format = "#.0000";
+                var lastrate = await EmpSvc.GetLastHistoryWithoutDateEnded(r.Id);
+                double rateValue = lastrate != null && double.TryParse(lastrate.Rate, out var parsedRate) ? parsedRate : 0.0;
+                worksheet.Cells[c, 13].Value = rateValue;
+                worksheet.Cells[c, 13].Style.Numberformat.Format = "#,##0.0000"; // Format with commas
 
-                var lastrate = await httpClient.GetFromJsonAsync<Emp_RateHistoryT>($"api/EmpRateHistory/GetLastHistoryWithoutDateEnded?empid={r.Id}");
-                worksheet.Cells[c, 13].Value = lastrate?.Rate;
 
-                worksheet.Cells[c, 16].Value = r.SubPosition?.Position?.Name;
+
+
+                worksheet.Cells[c, 14].Value = payroll?.Where(d => d.Verify_Id == r.Verify_Id).FirstOrDefault()?.RateType?.Name;
+
                 worksheet.Cells[c, 19].Value = r.DateHired.ToString("MM/dd/yyyy");
                 worksheet.Cells[c, 20].Value = employmentdate?.Where(d => d.Verify_Id == r.Verify_Id).FirstOrDefault()?.RegularizationDate?.ToString("MM/dd/yyyy");
                 worksheet.Cells[c, 21].Value = r.DateInactiveStatus?.ToString("MM/dd/yyyy");
@@ -847,25 +852,6 @@ namespace HrisAppNet8.Client.Services.ExportExcelS
             #endregion
             #endregion
             return package.GetAsByteArray();
-        }
-
-        private List<Emp_PayrollDTO> PayrollDummyList { get; set; } = [];
-    
-        private async Task PayrollConvert(List<Emp_PayrollT> payroll)
-        {
-            await Task.Delay(1);
-            PayrollDummyList.Clear();
-            foreach (var item in payroll)
-            {
-                Emp_PayrollDTO payrollDummy = new()
-                {
-                    Verify_Id = item.Verify_Id,
-                    Rate = Convert.ToDecimal(item.Rate),
-                    BiometricID = item.BiometricID
-                };
-
-                PayrollDummyList.Add(payrollDummy);
-            }
         }
         #endregion
 

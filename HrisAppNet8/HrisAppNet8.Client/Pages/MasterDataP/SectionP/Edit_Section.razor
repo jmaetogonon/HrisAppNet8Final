@@ -74,6 +74,7 @@
     private async Task SaveButton()
     {
         await SectionSvc.UpdateObj(Content);
+        await UserSvc.CreateAuditlog(ClaimCons.Emp_Id, TokenC.UPDATE_AUDIT, TokenC.CONTENTTYPE_AUDIT, "Section");
         await Dialog.CloseAsync(Content);
     }
 }

@@ -75,6 +75,7 @@
             if (isExist == 0)
             {
                 await SectionSvc.CreateObj(Obj);
+                await UserSvc.CreateAuditlog(ClaimCons.Emp_Id, TokenC.CREATE_AUDIT, TokenC.MODELTYPE_AUDIT, "Section");
                 await Dialog.CloseAsync(Obj);
             }
             else
@@ -85,6 +86,7 @@
         else
         {
             await SectionSvc.CreateObj(Obj);
+            await UserSvc.CreateAuditlog(ClaimCons.Emp_Id, TokenC.CREATE_AUDIT, TokenC.MODELTYPE_AUDIT, "Section");
             await Dialog.CloseAsync(Obj);
         }
         

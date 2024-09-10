@@ -257,6 +257,7 @@
                 }
             }
 
+            await UserSvc.CreateAuditlog(ClaimCons.Emp_Id, TokenC.CREATE_AUDIT, TokenC.MODELTYPE_AUDIT, "Consumable");
             await Dialog.CloseAsync(Content); await Dialog.CloseAsync(Content);
         }
     }
