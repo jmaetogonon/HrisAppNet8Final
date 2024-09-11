@@ -42,7 +42,7 @@ namespace ShareLibrary.Models.EmployeeM.DTOs
         public int SectionId { get; set; } //NOT FK
 
         [IsZeroValidation]
-        public int PositionId { get; set; } //FK
+        public int SubPositionId { get; set; } //FK
 
         public StatusT? Status { get; set; }
 

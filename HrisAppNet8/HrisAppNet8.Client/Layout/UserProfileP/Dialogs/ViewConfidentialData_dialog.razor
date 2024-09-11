@@ -1,0 +1,92 @@
+﻿@implements IDialogContentComponent
+
+<style>
+    .btn-save-password {
+        width: 100%;
+        background: #27374d;
+        border-radius: 20px;
+        color: #fafaf9;
+        margin-top: 8px;
+        transition: all .5s ease;
+    }
+
+        .btn-save-password:hover {
+            background: #0d47a1;
+            color: #fafaf9;
+        }
+</style>
+<!-- Header -->
+<FluentDialogHeader ShowDismiss="true">
+    <div class="d-flex flex-column">
+        <FluentLabel Typo="Typography.PaneHeader" Style="color: #27374d;font-size: 20px;font-weight: 600;">
+            Show Confidential Data
+        </FluentLabel>
+    </div>
+</FluentDialogHeader>
+
+<!-- Body -->
+<FluentDialogBody>
+    <EditForm Model="CPassObj" OnValidSubmit="HandleChangePass" Enhance>
+        <DataAnnotationsValidator />
+
+        @if (isShowAlert)
+        {
+            <div style="margin: 8px 0px;">
+                <FluentMessageBar Intent="@MessageIntent.Error" AllowDismiss="false">
+                    @alertmess
+                </FluentMessageBar>
+            </div>
+        }
+        <div class="form-group mb-3">
+            <label class="form-label">Enter password first:</label>
+            <InputText type="password" @bind-Value="CPassObj.CurrentPassword" class="form-control" />
+            <ValidationMessage For="()=>CPassObj.CurrentPassword" />
+        </div>
+
+        @if (isSaving)
+        {
+            <button type="button" class="btn btn-save-password d-flex align-items-center justify-content-center gap-2" disabled><FluentProgressRing></FluentProgressRing> Checking</button>
+        }
+        else
+        {
+            <button type="submit" class="btn btn-save-password">Show</button>
+        }
+    </EditForm>
+</FluentDialogBody>
+@code {
+    [CascadingParameter] public FluentDialog Dialog { get; set; } = default!;
+
+    private ChangePasswordDTO CPassObj = new();
+
+    private bool isShowAlert;
+    private bool isSaving;
+    private string alertmess = "";
+
+    bool? canceled;
+
+    protected override void OnParametersSet()
+    {
+        CPassObj.NewPassword = "aa";
+        CPassObj.RepeatNewPassword = "aa";
+    }
+    private async Task HandleChangePass()
+    {
+        isSaving = true;
+        
+
+        CPassObj.Id = ClaimCons.User_Id;
+
+        var issuccessupdate = await UserSvc.IsPasswordMatched(CPassObj.Id, CPassObj.CurrentPassword);
+        if (!issuccessupdate)
+        {
+            isShowAlert = true;
+            alertmess = "Incorrect Password. Try Again.";
+            isSaving = false;
+            return;
+        }
+
+        isSaving = false;
+        await Dialog.CloseAsync(CPassObj);
+    }
+
+}

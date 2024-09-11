@@ -129,7 +129,7 @@ fluent-tabs.PosHisTab::part(activeIndicator) {
 }
 
     .dropdown-item.userdropbtn.profile {
-        cursor: default;
+        cursor: pointer;
     }
 
         .dropdown-item.userdropbtn.profile:hover {

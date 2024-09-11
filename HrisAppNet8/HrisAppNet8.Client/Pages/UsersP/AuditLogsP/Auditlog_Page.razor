@@ -1,0 +1,228 @@
+﻿@page "/audit-log"
+@attribute [Authorize(Roles = "CadAdmin, SysAdmin")]
+@rendermode InteractiveAuto
+<PageTitle>Audit Logs</PageTitle>
+
+<FluentStack Orientation="Orientation.Vertical" VerticalGap="16">
+    <div style="width: 100%;">
+        <FluentGrid Justify="JustifyContent.SpaceBetween">
+            <FluentGridItem>
+                <FluentLabel Typo="Typography.H3"> Audit Logs </FluentLabel>
+            </FluentGridItem>
+            <FluentGridItem>
+                <FluentStack VerticalAlignment="VerticalAlignment.Center">
+                    <button class="btn-secondary-expanding" @onclick="OnCleanLogs">
+                        @if (!_processing)
+                        {
+                            <div class="sign"><FluentIcon Value="@(new Icons.Filled.Size20.Broom())" /></div>
+                            <div class="text">Clean Logs</div>
+                        }
+                        else
+                        {
+                            <div class="sign">
+                                <FluentProgressRing Width="20px"></FluentProgressRing>
+                            </div>
+                            <div class="text">Cleaning</div>
+                        }
+
+                    </button>
+                </FluentStack>
+            </FluentGridItem>
+        </FluentGrid>
+    </div>
+    <div class="main-page-box" style="width: 100%;">
+        <FluentStack Orientation="Orientation.Vertical" VerticalGap="10">
+            <div class="d-flex" style="width: 100%;">
+                <div class="flex-grow-1 align-items-center">
+                    <div class="dropdown table-filters">
+                        <button class="btn dropdown-toggle cmbFilters" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            @cmbRoleText
+                        </button>
+                        <ul class="dropdown-menu">
+                            <li><button class="dropdown-item" type="button" @onclick="@(() => SearchAction("All"))">All Actions</button></li>
+                            <li><button class="dropdown-item" type="button" @onclick="@(() => SearchAction(TokenC.CREATE_AUDIT))">@TokenC.CREATE_AUDIT</button></li>
+                            <li><button class="dropdown-item" type="button" @onclick="@(() => SearchAction(TokenC.UPDATE_AUDIT))">@TokenC.UPDATE_AUDIT</button></li>
+                            <li><button class="dropdown-item" type="button" @onclick="@(() => SearchAction(TokenC.DELETE_AUDIT))">@TokenC.DELETE_AUDIT</button></li>
+                            <li><button class="dropdown-item" type="button" @onclick="@(() => SearchAction(TokenC.LOGIN_AUDIT))">@TokenC.LOGIN_AUDIT</button></li>
+                            <li><button class="dropdown-item" type="button" @onclick="@(() => SearchAction(TokenC.LOGOUT_AUDIT))">@TokenC.LOGOUT_AUDIT</button></li>
+                            <li><button class="dropdown-item" type="button" @onclick="@(() => SearchAction(TokenC.EXPORT_AUDIT))">@TokenC.EXPORT_AUDIT</button></li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="d-flex align-items-center gap-2">
+                    <div class="">
+                        <button id="myPopoverButtonr" class="table-filters daterange" @onclick="() => _visibleL = !_visibleL"><div style="white-space: nowrap;">@cmbDateHiredText</div></button>
+
+                        <FluentPopover Style="width: auto;height: auto" AnchorId="myPopoverButtonr" @bind-Open="_visibleL">
+                            <Body>
+                                <FluentCalendar Immediate="true"
+                                                @bind-SelectedDates="@SelectedRange" @bind-SelectedDates:after="@DateRangeChange"
+                                                SelectMode="CalendarSelectMode.Range" />
+                            </Body>
+                        </FluentPopover>
+                    </div>
+                    <div class="">
+                        <FluentSearch @ref=searchTest
+                                      @bind-Value="@searchValue"
+                                      @bind-Value:after=HandleSearchInput
+                                      Immediate="true"
+                                      Placeholder="Search"
+                                      Class="form-control main-page-search" Style="padding: 4px;" />
+                    </div>
+                </div>
+            </div>
+            <div style="width: 100%;border-radius: 12px;">
+                <FluentDataGrid Items="@FilteredList" Pagination="@pagination" ShowHover="true" GenerateHeader="GenerateHeaderOption.Sticky">
+                    <ChildContent>
+                        <TemplateColumn Title="User" Width="1.8fr">
+                            <AvatarNamePositionDefaultColor EMPID="@context.EmployeeUserId" />
+                        </TemplateColumn>
+                        <PropertyColumn Property="@(p => p.Action)" Title="Action" Sortable="true" />
+                        <PropertyColumn Property="@(p => p.Module)" Title="Module" Sortable="true" />
+                        <TemplateColumn Title="Timestamp">
+                            <div class="d-flex flex-column">
+                                <div>@context.Date?.ToString("dd MMM yyyy")</div>
+                                <div style="color: #A6AABA;">@context.Date?.ToString("hh:mm tt")</div>
+                            </div>
+                        </TemplateColumn>
+
+                    </ChildContent>
+                    <EmptyContent>
+                        <FluentStack Orientation="Orientation.Vertical" HorizontalAlignment="HorizontalAlignment.Center">
+                            <img src="./images/displays/nodata.png" alt="no data image" style="width: 220px;" />
+                            <div> No Data Found.</div>
+                        </FluentStack>
+                    </EmptyContent>
+                </FluentDataGrid>
+
+                <FluentPaginator State="@pagination" />
+            </div>
+        </FluentStack>
+    </div>
+</FluentStack>
+
+@code {
+    IQueryable<AuditlogsT>? FilteredList;
+    PaginationState pagination = new PaginationState { ItemsPerPage = 15 };
+    private bool _processing;
+    private bool _visibleL;
+
+    protected override async Task OnInitializedAsync()
+    {
+        TblCons.EMPLOYEES = await EmpSvc.GetAllObj();
+        TblCons.AUDITLOGS = await UserSvc.GetAllAuditlogDateRange(DateTime.Now.AddDays(-10), DateTime.Now);
+        FilteredList = TblCons.AUDITLOGS.AsQueryable();
+    }
+
+    private async Task OnCleanLogs()
+    {
+        _processing = true;
+        ToastSvc.ShowInfo("Archiving. Please wait...");
+
+        var res = await UserSvc.CleanAuditLogs();
+        if (res == 1)
+        {
+            ToastSvc.ShowSuccess("Archiving succeeded.");
+            _processing = false;
+
+            FilterCmbs();
+        }
+        else
+        {
+            ToastSvc.ShowError("Archiving failed.");
+            _processing = false;
+
+            FilterCmbs();
+        }
+    }
+
+
+    #region SEARCH/FILTER
+    FluentSearch? searchTest;
+    string? searchValue = string.Empty;
+
+    private string cmbRoleText { get; set; } = "All Actions";
+    public string cmbDateHiredText = "Last 10 Days";
+
+    private void HandleSearchInput()
+    {
+        if (string.IsNullOrWhiteSpace(searchValue))
+        {
+            FilteredList = TblCons.AUDITLOGS.AsQueryable();
+            searchValue = string.Empty;
+        }
+        else
+        {
+            string searchTerm = searchValue.ToLower();
+
+            if (searchTerm.Length > 0)
+            {
+                IQueryable<AuditlogsT> temp = TblCons.AUDITLOGS.Where(str => str.EmployeeUSer!.FirstName.ToLower().Contains(searchTerm) ||
+                    str.EmployeeUSer!.LastName.ToLower().Contains(searchTerm) ||
+                    str.Module.ToLower().Contains(searchTerm) ||
+                    str.Action.ToLower().Contains(searchTerm)).AsQueryable();
+                if (temp.Count() > 0)
+                {
+                    FilteredList = temp;
+                }
+            }
+        }
+    }
+
+    private void SearchAction(string role)
+    {
+        cmbRoleText = role == "All" ? "All Actions" : role;
+        FilterCmbs();
+    }
+
+
+    private IEnumerable<DateTime> SelectedRange = new List<DateTime>();
+    private DateTime? DateCmbStart;
+    private DateTime? DateCmbEnd;
+    public async Task DateRangeChange()
+    {
+        if (SelectedRange != null && SelectedRange.Any())
+        {
+            DateCmbStart = SelectedRange.First();
+            DateCmbEnd = SelectedRange.Last();
+            cmbDateHiredText = $"{DateCmbStart?.ToString("MM/dd/yyyy")} - {DateCmbEnd?.ToString("MM/dd/yyyy")}";
+            TblCons.AUDITLOGS = await UserSvc.GetAllAuditlogDateRange(DateCmbStart, DateCmbEnd);
+        }
+        else
+        {
+            cmbDateHiredText = "Last 10 Days";
+            DateCmbStart = null;
+            DateCmbEnd = null;
+            TblCons.AUDITLOGS = await UserSvc.GetAllAuditlogDateRange(DateTime.Now.AddDays(-10), DateTime.Now);
+        }
+        FilterCmbs();
+    }
+
+    private void FilterCmbs()
+    {
+        if (cmbRoleText == "All Actions")
+        {
+            if (DateCmbStart == null && DateCmbEnd == null)
+            {
+                FilteredList = TblCons.AUDITLOGS.AsQueryable();
+            }
+            else
+            {
+                FilteredList = TblCons.AUDITLOGS.Where(x => x.Date >= DateCmbStart && x.Date <= DateCmbEnd).AsQueryable();
+            }
+
+        }
+        else
+        {
+            if (DateCmbStart == null && DateCmbEnd == null)
+            {
+                FilteredList = TblCons.AUDITLOGS.Where(x => x.Action == cmbRoleText).AsQueryable();
+            }
+            else
+            {
+                FilteredList = TblCons.AUDITLOGS.Where(x => x.Date >= DateCmbStart && x.Date <= DateCmbEnd).AsQueryable();
+            }
+        }
+    }
+    #endregion
+}

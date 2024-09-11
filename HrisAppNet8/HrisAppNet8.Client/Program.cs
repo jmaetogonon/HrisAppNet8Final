@@ -13,6 +13,7 @@ global using ShareLibrary.Models.MasterDataM;
 global using ShareLibrary.Models.StaticDataM;
 global using ShareLibrary.Models.AttendanceM;
 global using ShareLibrary.Models.UserM;
+global using ShareLibrary.Models.UserM.DTO;
 global using Microsoft.AspNetCore.Components;
 global using Microsoft.AspNetCore.Components.Forms;
 global using Microsoft.FluentUI.AspNetCore.Components;

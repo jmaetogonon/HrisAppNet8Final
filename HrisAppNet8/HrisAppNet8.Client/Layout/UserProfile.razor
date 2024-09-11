@@ -1,4 +1,5 @@
-﻿@rendermode InteractiveServer
+﻿@using HrisAppNet8.Client.Layout.UserSettingsD
+@rendermode InteractiveServer
 
 <div class="dropdown UserDropDown" style="cursor: pointer;">
     <FluentPersona Status="PresenceStatus.Available"
@@ -9,7 +10,7 @@
     </FluentPersona>
     <ul class="dropdown-menu" style="width: 270px;">
         <li>
-            <button class="dropdown-item userdropbtn profile" type="button">
+            <button class="dropdown-item userdropbtn profile" type="button" @onclick="ViewProfile">
                 @* @if (TblCons.CURRENTUSER != null)
                 { *@
                     <div class="d-flex align-items-center">
@@ -28,7 +29,7 @@
         </li>
         <FluentDivider Style="width: 100%;" Role="DividerRole.Presentation"></FluentDivider>
         <li>
-            <button class="dropdown-item userdropbtn" type="button">
+            <button class="dropdown-item userdropbtn" type="button" @onclick="OpenSettingDialog">
                 <div class="d-flex">
                     <div style="margin-right: 8px;"><FluentIcon Value="@(new Icons.Regular.Size20.LauncherSettings())" /></div>
                     <div style="font-weight: 500;font-size: 15px;">Settings</div>
@@ -49,4 +50,23 @@
 @code {
     private void Logout() => NavManager.NavigateTo("/logoutpage", forceLoad: true);
 
+    private async Task ViewProfile()
+    {
+        var currentuser = await UserSvc.GetSingleObj(ClaimCons.User_Id);
+        NavManager.NavigateTo($"/my-profile/{currentuser.Username}");
+    }
+
+    private async Task OpenSettingDialog()
+    {
+        var dialog = await DialogSvc.ShowDialogAsync<UserSetting_dialog>(null!, new DialogParameters()
+            {
+                Modal = true,
+                Width = "600px",
+                Height = "auto",
+                PreventDismissOnOverlayClick = true,
+                TrapFocus = false,
+                PrimaryAction = "",
+                SecondaryAction = ""
+            });
+    }
 }

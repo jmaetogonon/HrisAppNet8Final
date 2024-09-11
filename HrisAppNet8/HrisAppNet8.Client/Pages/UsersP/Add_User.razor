@@ -1,0 +1,174 @@
+﻿@implements IDialogContentComponent
+<style>
+    fluent-text-field::part(root) {
+        font-size: 1rem;
+        font-weight: 400;
+        line-height: 1.5;
+        color: var(--bs-body-color);
+        appearance: none;
+        border: var(--bs-border-width) solid var(--bs-border-color);
+        background-color: var(--bs-body-bg);
+        background-clip: padding-box;
+        border-radius: var(--bs-border-radius);
+        transition: border-color .15s ease-in-out,box-shadow .15s ease-in-out;
+        height: 38px;
+    }
+</style>
+<!-- Header -->
+<FluentDialogHeader ShowDismiss="true">
+    <div class="d-flex flex-column">
+        <FluentLabel Typo="Typography.PaneHeader">
+            New Account
+        </FluentLabel>
+        <FluentLabel Typo="Typography.Body" Style="color: #b2b4c6;">
+            Fill out the necessary information
+        </FluentLabel>
+    </div>
+</FluentDialogHeader>
+
+<!-- Body -->
+<EditForm Model="@Obj" FormName="add_form" OnValidSubmit="SaveButton">
+    <DataAnnotationsValidator />
+
+    @if (isShowAlert)
+    {
+        <div style="margin: 8px 0px;">
+            <FluentMessageBar Intent="@MessageIntent.Error" AllowDismiss="false">
+                @alertmess
+            </FluentMessageBar>
+        </div>
+    }
+
+    <FluentDialogBody>
+        <div class="form-group mb-2">
+            <label class="form-label">Employee</label>
+            <FluentAutocomplete TOption="EmployeeT"
+                                AutoComplete="off"
+                                OnOptionsSearch="@OnSearchAsync"
+                                OptionText="@(item => $"{item.FirstName} {item.MiddleName} {item.LastName}")"
+                                MaximumOptionsSearch="int.MaxValue"
+                                MaximumSelectedOptions="1"
+                                @bind-SelectedOptions="@SelectedItems"
+                                Appearance="FluentInputAppearance.Filled"
+                                Width="100%" />
+        </div>
+        <div class="form-group mb-2">
+            <label class="form-label">Role</label>
+            <InputSelect @bind-Value="Obj.Role" class="form-select">
+                @foreach (var item in TblCons.USERROLES)
+                {
+                    <option value="@item.RoleCode">@item.Name</option>
+                }
+            </InputSelect>
+        </div>
+
+
+        <div class="form-group mb-2">
+            <label class="form-label">Username</label>
+            @if (readonlyvar)
+            {
+                <InputText Value="@GetFormattedUsername()" ValueExpression="@( () => Obj.Username )" readonly="@readonlyvar" class="form-control" style="font-weight:500;" />
+            }
+            else
+            {
+                <InputText @bind-Value="Obj.Username" class="form-control" style="font-weight:500;" />
+            }
+        </div>
+    </FluentDialogBody>
+
+    <!-- Footer -->
+    <FluentDialogFooter>
+        <button @onclick="CancelAsync" type="button" class="btn btn-dialog-cancel">Cancel</button>
+        @if (isSaving)
+        {
+            <button type="button" disabled class="btn btn-panel-save" style="display: flex;align-items: center;justify-content: center;gap: 6px;">
+                <FluentProgressRing Width="16px"></FluentProgressRing> Saving
+            </button>
+        }
+        else
+        {
+            <button type="submit" class="btn btn-panel-save">Save</button>
+        }
+    </FluentDialogFooter>
+</EditForm>
+
+@code {
+    [CascadingParameter] public FluentDialog Dialog { get; set; } = default!;
+
+    private UserMasterT Obj { get; set; } = new();
+    private bool readonlyvar = true;
+    private bool isShowAlert;
+    private bool isSaving;
+    private string alertmess = "";
+    private async Task CancelAsync() => await Dialog.CancelAsync();
+
+    private async Task SaveButton()
+    {
+        var selectedemp = SelectedItems.FirstOrDefault();
+        if (selectedemp == null)
+        {
+            isShowAlert = true;
+            alertmess = "Select Employee.";
+            return;
+        }
+        if (Obj.Role == "")
+        {
+            isShowAlert = true;
+            alertmess = "Select Role.";
+            return;
+        }
+        var isUsernameExist = await UserSvc.IsUsernameexist(Obj.Username);
+        if (isUsernameExist)
+        {
+            isShowAlert = true;
+            alertmess = "Username already exists.";
+            readonlyvar = false;
+            return;
+        }
+        isSaving = true;
+
+        Obj.EmployeeId = selectedemp.Id;
+        Obj.Emp_VerifyId = selectedemp.Verify_Id;
+        await UserSvc.CreateObj(Obj);
+        await UserSvc.CreateAuditlog(ClaimCons.Emp_Id, TokenC.CREATE_AUDIT, TokenC.MODELTYPE_AUDIT, "User");
+        await Dialog.CloseAsync(Obj);
+    }
+
+    string GetFormattedUsername()
+    {
+        var selectedemp = SelectedItems.FirstOrDefault();
+
+        if (readonlyvar)
+        {
+            if (selectedemp != null)
+            {
+                Obj.Username = !string.IsNullOrEmpty(selectedemp.FirstName) && !string.IsNullOrEmpty(selectedemp.LastName)
+                    ? $"{selectedemp.FirstName[0].ToString().ToLower()}.{selectedemp.LastName.ToLower()}"
+                    : "";
+
+                return !string.IsNullOrEmpty(selectedemp.FirstName) && !string.IsNullOrEmpty(selectedemp.LastName)
+                    ? $"{selectedemp.FirstName[0].ToString().ToLower()}.{selectedemp.LastName.ToLower()}"
+                    : "";
+            }
+            else
+                return "";
+        }
+        else
+            return "";
+    }
+
+
+    #region AUTOCOMPLETE
+    IEnumerable<EmployeeT> SelectedItems = Array.Empty<EmployeeT>();
+    private async Task OnSearchAsync(OptionsSearchEventArgs<EmployeeT> e)
+    {
+        await Task.Delay(10);
+
+        var emplist = TblCons.EMPLOYEES.Where(e => e.StatusId == 1 && !TblCons.EXISTINGEMPIDINUSERS.Contains(e.Id.ToString()));
+
+        e.Items = emplist.Where(i => i.FirstName.Contains(e.Text, StringComparison.InvariantCultureIgnoreCase) ||
+                                            i.LastName.Contains(e.Text, StringComparison.InvariantCultureIgnoreCase))
+                              .OrderBy(i => i.FirstName);
+    }
+    #endregion
+}

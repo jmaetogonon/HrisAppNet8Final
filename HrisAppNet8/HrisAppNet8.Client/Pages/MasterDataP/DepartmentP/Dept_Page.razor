@@ -69,10 +69,6 @@
     private IQueryable<DepartmentT>? FilteredList;
 
     PaginationState pagination = new PaginationState { ItemsPerPage = 15 };
-    FluentSearch? searchTest;
-    string? searchValue = string.Empty;
-
-    private string cmbDivisionText { get; set; } = "All Divisions";
 
     protected override async Task OnInitializedAsync()
     {
@@ -125,6 +121,12 @@
         }
     }
 
+    #region SEARCH/FILTER
+    FluentSearch? searchTest;
+    string? searchValue = string.Empty;
+
+    private string cmbDivisionText { get; set; } = "All Divisions";
+
     private void HandleSearchInput()
     {
         if (string.IsNullOrWhiteSpace(searchValue))
@@ -160,4 +162,5 @@
             FilteredList = TblCons.DEPARTMENTS.Where(_ => _.DivisionId == id).ToList().AsQueryable();
         }
     }
+    #endregion
 }

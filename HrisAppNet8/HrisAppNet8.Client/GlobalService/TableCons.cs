@@ -54,6 +54,11 @@
 
         //ATTENDANCE
         public List<LeaveTypesT> LEAVETYPES { get; set; } = [];
+        //USERS
+        public List<UserMasterT> USERS { get; set; } = [];
+        public List<UserRoleT> USERROLES { get; set; } = [];
+        public List<AuditlogsT> AUDITLOGS { get; set; } = [];
+        public List<string> EXISTINGEMPIDINUSERS { get; set; } = [];
 
 
         //PARAMETERS
@@ -67,7 +72,7 @@
 
 
 
-        //USER 
+        //CURRENTUSER 
         public EmployeeT? CURRENTUSER { get; set; }
         public string CURRENTUSERPICTURE { get; set; } = "./images/icons/avatarorimage.jpg";
     }

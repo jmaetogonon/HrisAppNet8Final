@@ -27,11 +27,30 @@ namespace HrisAppNet8.Client.Services.UserS
             var response = await obj.Content.ReadFromJsonAsync<List<UserMasterT>>();
             return response!;
         }
+        
+        public async Task<List<string>> GetAllExistingEmployeeId()
+        {
+            var obj = await http.GetAsync("api/User/GetAllExistingEmployeeId");
+            var response = await obj.Content.ReadFromJsonAsync<List<string>>();
+            return response!;
+        }
 
         public async Task<UserMasterT> GetSingleObj(int id)
         {
             var obj = await http.GetAsync($"api/User/Single-Obj?id={id}");
             var response = await obj.Content.ReadFromJsonAsync<UserMasterT>();
+            return response!;
+        }
+        public async Task<bool> IsUsernameexist(string username)
+        {
+            var obj = await http.GetAsync($"api/User/IsUsernameexist?username={username}");
+            var response = await obj.Content.ReadFromJsonAsync<bool>();
+            return response!;
+        }
+        public async Task<bool> IsPasswordMatched(int userid, string password)
+        {
+            var obj = await http.GetAsync($"api/User/IsPasswordMatched?userid={userid}&password={password}");
+            var response = await obj.Content.ReadFromJsonAsync<bool>();
             return response!;
         }
 
@@ -45,6 +64,12 @@ namespace HrisAppNet8.Client.Services.UserS
         {
             var obj = await http.PutAsJsonAsync($"api/User/UpdateLoginStatus", model);
             var response = await obj.Content.ReadFromJsonAsync<UserMasterT>();
+            return response!;
+        }
+        public async Task<int> UpdatePassword(ChangePasswordDTO model)
+        {
+            var obj = await http.PutAsJsonAsync($"api/User/UpdatePassword", model);
+            var response = await obj.Content.ReadFromJsonAsync<int>();
             return response!;
         }
 
@@ -73,11 +98,30 @@ namespace HrisAppNet8.Client.Services.UserS
             var response = await obj.Content.ReadFromJsonAsync<List<AuditlogsT>>();
             return response!;
         }
+        
+        public async Task<List<AuditlogsT>> GetAllAuditlogDateRange(DateTime? start, DateTime? end)
+        {
+            var obj = await http.GetAsync($"api/User/GetAllAuditlogDateRange?start={start}&end={end}");
+            var response = await obj.Content.ReadFromJsonAsync<List<AuditlogsT>>();
+            return response!;
+        }
+        public async Task<List<AuditlogsT>> GetAllAuditlogDateRangeByUser(DateTime? start, DateTime? end, int empid)
+        {
+            var obj = await http.GetAsync($"api/User/GetAllAuditlogDateRangeByUser?start={start}&end={end}&empid={empid}");
+            var response = await obj.Content.ReadFromJsonAsync<List<AuditlogsT>>();
+            return response!;
+        }
 
         public async Task<List<AuditlogsT>> GetAllAuditlogByEmp(int id)
         {
             var obj = await http.GetAsync($"api/User/GetAllAuditlogByEmp?id={id}");
             var response = await obj.Content.ReadFromJsonAsync<List<AuditlogsT>>();
+            return response!;
+        }
+        public async Task<int> CleanAuditLogs()
+        {
+            var obj = await http.GetAsync($"api/User/CleanAuditLogs");
+            var response = await obj.Content.ReadFromJsonAsync<int>();
             return response!;
         }
 

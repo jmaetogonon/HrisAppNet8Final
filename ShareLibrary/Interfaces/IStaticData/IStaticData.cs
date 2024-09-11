@@ -1,5 +1,6 @@
 ﻿using ShareLibrary.Models.MasterDataM;
 using ShareLibrary.Models.StaticDataM;
+using ShareLibrary.Models.UserM;
 
 namespace ShareLibrary.Interfaces.IStaticData
 {
@@ -15,5 +16,7 @@ namespace ShareLibrary.Interfaces.IStaticData
 
         Task<List<AssetStatusT>> GetAllAssetStatus();
         Task<List<UOMT>> GetAllUOM();
+
+        Task<List<UserRoleT>> GetAllUserRoles();
     }
 }

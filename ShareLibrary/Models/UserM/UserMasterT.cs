@@ -14,17 +14,15 @@ namespace ShareLibrary.Models.UserM
         public int EmployeeId { get; set; }
         public string Emp_VerifyId { get; set; } = string.Empty;
 
-        [Required]
         public string Username { get; set; } = string.Empty;
 
-        [Required]
-        public string Password { get; set; } = string.Empty;
+        public string Password { get; set; } = "p@ssw0rd";
 
         public string UserStatus { get; set; } = string.Empty;
-        public string Role { get; set; } = string.Empty;
+        public string Role { get; set; } = "User";
         public byte[]? PasswordHash { get; set; }
         public byte[]? PasswordSalt { get; set; }
-        public string LoginStatus { get; set; } = string.Empty;
+        public string LoginStatus { get; set; } = "Inactive";
         public string ReferralCode { get; set; } = string.Empty;
 
         public int IsUsernameUpdated { get; set; }

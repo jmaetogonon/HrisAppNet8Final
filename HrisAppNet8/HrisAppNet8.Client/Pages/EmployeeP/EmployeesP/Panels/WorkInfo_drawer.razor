@@ -190,26 +190,26 @@
             </div>
             <div class="form-group mb-2">
                 <label class="form-label">Position</label>
-                <InputSelect @bind-Value="Content.PositionId" class="form-select">
+                <InputSelect @bind-Value="Content.SubPositionId" class="form-select">
                     @foreach (var item in TblCons.SUBPOSITIONS.Where(e => e.DivisionId == Content.DivisionId && e.DepartmentId == Content.DepartmentId && e.SectionId == Content.SectionId && e.Status == "Vacant" || (e.Emp_VerifyId == Content.Verify_Id && e.Status == "Active")))
                     {
                         <option value="@item.Id">@item.Position?.Name (@item.SubPosCode)</option>
                     }
                 </InputSelect>
-                <ValidationMessage For="()=>Content.PositionId" />
+                <ValidationMessage For="()=>Content.SubPositionId" />
             </div>
         }
         else //IF WAY SECTION
         {
             <div class="form-group mb-2">
                 <label class="form-label">Position</label>
-                <InputSelect @bind-Value="Content.PositionId" class="form-select">
+                <InputSelect @bind-Value="Content.SubPositionId" class="form-select">
                     @foreach (var item in TblCons.SUBPOSITIONS.Where(e => e.DivisionId == Content.DivisionId && e.DepartmentId == Content.DepartmentId && e.Status == "Vacant" || (e.Emp_VerifyId == Content.Verify_Id && e.Status == "Active")))
                     {
                         <option value="@item.Id">@item.Position?.Name (@item.SubPosCode)</option>
                     }
                 </InputSelect>
-                <ValidationMessage For="()=>Content.PositionId" />
+                <ValidationMessage For="()=>Content.SubPositionId" />
             </div>
         }
     </FluentDialogBody>
@@ -244,7 +244,7 @@
         var lastHistory = await EmpSvc.GetLastEmpPosHistory(Content.Verify_Id);
 
         //UPDATE THE LAST EMPLOYEE HISTORY END and MODIFIED DATE
-        if (lastHistory!.NewAreaId != Content.AreaId || lastHistory.NewDivisionId != Content.DivisionId || lastHistory.NewDepartmentId != Content.DepartmentId || lastHistory.NewSectionId != Content.SectionId || lastHistory.NewPositionId != Content.PositionId)
+        if (lastHistory!.NewAreaId != Content.AreaId || lastHistory.NewDivisionId != Content.DivisionId || lastHistory.NewDepartmentId != Content.DepartmentId || lastHistory.NewSectionId != Content.SectionId || lastHistory.NewPositionId != Content.SubPositionId)
         {
             lastHistory.DateModified = DateTime.Now;
             lastHistory.DateEnded = DateTime.Now;
@@ -259,7 +259,7 @@
                     NewDivisionId = Content.DivisionId,
                     NewDepartmentId = Content.DepartmentId,
                     NewSectionId = Content.SectionId,
-                    NewPositionId = Content.PositionId,
+                    NewPositionId = Content.SubPositionId,
                     EmploymentStatusId = Content.EmploymentStatusId,
                 };
             await EmpSvc.CreatePosHistory(newHistory);

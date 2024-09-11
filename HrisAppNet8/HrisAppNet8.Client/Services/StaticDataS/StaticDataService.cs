@@ -62,5 +62,11 @@ namespace HrisAppNet8.Client.Services.StaticDataS
             var response = await obj.Content.ReadFromJsonAsync<List<UOMT>>();
             return response!;
         }
+        public async Task<List<UserRoleT>> GetAllUserRoles()
+        {
+            var obj = await http.GetAsync("api/StaticData/GetAllUserRoles");
+            var response = await obj.Content.ReadFromJsonAsync<List<UserRoleT>>();
+            return response!;
+        }
     }
 }

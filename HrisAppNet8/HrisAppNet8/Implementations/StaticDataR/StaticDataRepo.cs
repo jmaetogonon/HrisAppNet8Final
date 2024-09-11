@@ -12,6 +12,7 @@
         public async Task<List<CashBondT>> GetAllCashbond() => await context.CashBondT.ToListAsync();
         public async Task<List<AssetStatusT>> GetAllAssetStatus() => await context.AssetStatusT.ToListAsync();
         public async Task<List<UOMT>> GetAllUOM() => await context.UOMT.ToListAsync();
+        public async Task<List<UserRoleT>> GetAllUserRoles() => await context.UserRoleT.ToListAsync();
 
     }
 }

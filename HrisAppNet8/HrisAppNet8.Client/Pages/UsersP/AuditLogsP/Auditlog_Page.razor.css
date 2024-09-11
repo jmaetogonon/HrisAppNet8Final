@@ -1,0 +1,17 @@
+﻿
+.table-filters.daterange {
+    min-width: 140px;
+    border-radius: 28px;
+    font-weight: 500;
+    font-size: 13px;
+    color: #424242;
+    padding: 10px 22px 8px 24px;
+    background: padding-box linear-gradient(#adbbc9,#adbbc9),border-box var(--neutral-stroke-control-rest);
+    transition: all .5s ease;
+    border: none;
+    max-width: 305px;
+}
+
+    .table-filters.daterange:hover {
+        transform: scale(1.1);
+    }

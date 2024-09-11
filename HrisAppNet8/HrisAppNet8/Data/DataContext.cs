@@ -67,7 +67,9 @@ namespace HrisAppNet8.Data
 
         //USER
         public DbSet<UserMasterT> UserMasterT { get; set; }
+        public DbSet<UserRoleT> UserRoleT { get; set; }
         public DbSet<AuditlogsT> AuditlogsT { get; set; }
+        public DbSet<AuditLogsArchiveT> AuditLogsArchiveT { get; set; }
 
 
         //ASSET MASTER DATA

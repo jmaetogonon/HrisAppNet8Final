@@ -1,0 +1,80 @@
+﻿@implements IDialogContentComponent<UserMasterT>
+
+<!-- Header -->
+<FluentDialogHeader ShowDismiss="true">
+    <div class="d-flex flex-column">
+        <FluentLabel Typo="Typography.PaneHeader">
+            Update
+        </FluentLabel>
+        <FluentLabel Typo="Typography.Body" Style="color: #b2b4c6;">
+            Change the necessary information
+        </FluentLabel>
+    </div>
+</FluentDialogHeader>
+
+<!-- Body -->
+<EditForm Model="@Content" FormName="edit_form" OnValidSubmit="SaveButton">
+    <FluentDialogBody>
+        <DataAnnotationsValidator />
+
+        <FluentDialogBody>
+            <div style ="font-weight: bold;font-size: 16px;color: #27374D;">Details</div>
+            <div class="form-group mb-2">
+                <label class="form-label">Full Name</label>
+                <InputText @bind-Value="fullname" class="form-control" readonly/>
+            </div>
+            <div class="form-group mb-2">
+                <label class="form-label">Username</label>
+                <InputText @bind-Value="Username" class="form-control" readonly/>
+            </div>
+            <div class="form-group mb-2">
+                <label class="form-label">Department</label>
+                <InputText @bind-Value="Department" class="form-control" readonly/>
+            </div>
+
+            <div style="font-weight: bold;font-size: 16px;color: #27374D;margin-top: 32px;">Change Role</div>
+            <div class="form-group mb-2">
+                <label class="form-label">Role</label>
+                <InputSelect @bind-Value="Content.Role" class="form-select">
+                    @foreach (var item in TblCons.USERROLES)
+                    {
+                        <option value="@item.RoleCode">@item.Name</option>
+                    }
+                </InputSelect>
+            </div>
+        </FluentDialogBody>
+
+    </FluentDialogBody>
+
+    <!-- Footer -->
+    <FluentDialogFooter>
+        <button @onclick="CancelAsync" type="button" class="btn btn-dialog-cancel">Cancel</button>
+        <button type="submit" class="btn btn-dialog-save">Save</button>
+    </FluentDialogFooter>
+</EditForm>
+
+@code {
+    [Parameter] public UserMasterT Content { get; set; } = default!;
+
+    [CascadingParameter] public FluentDialog Dialog { get; set; } = default!;
+
+    private string fullname = "", Username = "", Department = "";
+
+    protected override void OnParametersSet()
+    {
+        fullname = Content.Employee!.FirstName;
+        Username = Content.Username;
+        Department = Content.Employee!.Department!.Name;
+    }
+    private async Task CancelAsync()
+    {
+        await Dialog.CancelAsync();
+    }
+
+    private async Task SaveButton()
+    {
+        await UserSvc.UpdateObj(Content);
+        await UserSvc.CreateAuditlog(ClaimCons.Emp_Id, TokenC.UPDATE_AUDIT, TokenC.CONTENTTYPE_AUDIT, "User");
+        await Dialog.CloseAsync(Content);
+    }
+}

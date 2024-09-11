@@ -5,6 +5,18 @@
 <FluentDialogProvider />
 <FluentTooltipProvider />
 <FluentMessageBarProvider />
+
+<style>
+    .nav-menu-hr {
+        margin: 6px 8px;
+        color: inherit;
+        border: 0;
+        border-top: var(--bs-border-width) solid;
+        opacity: 0.03;
+    }
+</style>
+
+
 <div class="navmenu">
     @if (expanded)
     {
@@ -29,6 +41,7 @@
             }
             <FluentNavLink Href="/dashboard" Match="NavLinkMatch.All" Icon="@(new Icons.Regular.Size20.Home())" IconColor="Color.Accent">Dashboard</FluentNavLink>
             <FluentNavLink Href="/announcements" Match="NavLinkMatch.All" Icon="@(new Icons.Regular.Size20.MegaphoneLoud())" IconColor="Color.Accent">Announcement</FluentNavLink>
+            <hr class="nav-menu-hr" />
             <FluentNavGroup Id="Employee" Title="Employee" Icon="@(new Icons.Regular.Size20.DatabasePerson())">
                 <FluentNavLink Href="/employees" Icon="@(new Icons.Regular.Size20.PeopleList())">Employees</FluentNavLink>
                 <FluentNavLink Href="/evaluations" Icon="@(new Icons.Regular.Size20.ChartPerson())">Evaluation</FluentNavLink>
@@ -46,6 +59,7 @@
                 <FluentNavLink Href="/uom" Icon="@(new Icons.Regular.Size20.Scales())">Unit of Measurement</FluentNavLink>
                 <FluentNavLink Href="/vendors" Icon="@(new Icons.Regular.Size20.BuildingRetail())">Vendors</FluentNavLink>
             </FluentNavGroup>
+            <hr class="nav-menu-hr" />
             <FluentNavGroup Id="AssetMasterData" Title="Asset Master Data" Icon="@(new Icons.Regular.Size20.DatabasePlugConnected())">
                 <FluentNavLink Href="/asset-types" Icon="@(new Icons.Regular.Size20.Apps())">Types</FluentNavLink>
                 <FluentNavLink Href="/asset-categories" Icon="@(new Icons.Regular.Size20.Album())">Category</FluentNavLink>
@@ -58,11 +72,13 @@
                 <FluentNavLink Href="/asset-licenses" Icon="@(new Icons.Regular.Size20.DocumentKey())">License</FluentNavLink>
                 <FluentNavLink Href="/asset-consumables" Icon="@(new Icons.Regular.Size20.ShoppingBag())">Consumables</FluentNavLink>
             </FluentNavGroup>
+            <hr class="nav-menu-hr" />
             <FluentNavGroup Id="Report" Title="Reports" Icon="@(new Icons.Regular.Size20.ArrowTrendingLines())">
                 <FluentNavLink Href="/headcount-report" Icon="@(new Icons.Regular.Size20.LayerDiagonalPerson())">Headcount Report</FluentNavLink>
                 <FluentNavLink Href="/payroll-assist-report" Icon="@(new Icons.Regular.Size20.ReceiptMoney())">201 File for Payroll Assist</FluentNavLink>
             </FluentNavGroup>
-            <FluentNavGroup Id="Account" Title="Reports" Icon="@(new Icons.Regular.Size20.PersonAccounts())">
+            <hr class="nav-menu-hr" />
+            <FluentNavGroup Id="Account" Title="Accounts" Icon="@(new Icons.Regular.Size20.PersonAccounts())">
                 <FluentNavLink Href="/users" Icon="@(new Icons.Regular.Size20.ShieldPerson())">Users</FluentNavLink>
                 <FluentNavLink Href="/audit-log" Icon="@(new Icons.Regular.Size20.BookArrowClockwise())">Audit Logs</FluentNavLink>
             </FluentNavGroup>

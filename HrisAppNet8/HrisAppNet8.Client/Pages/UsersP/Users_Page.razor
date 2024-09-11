@@ -1,0 +1,190 @@
+﻿@page "/users"
+@attribute [Authorize(Roles = "CadAdmin, SysAdmin")]
+@rendermode InteractiveAuto
+<PageTitle>Users</PageTitle>
+
+<FluentStack Orientation="Orientation.Vertical" VerticalGap="16">
+    <div style="width: 100%;">
+        <FluentGrid Justify="JustifyContent.SpaceBetween">
+            <FluentGridItem>
+                <FluentLabel Typo="Typography.H3"> Users Management </FluentLabel>
+            </FluentGridItem>
+            <FluentGridItem>
+                <FluentStack VerticalAlignment="VerticalAlignment.Center">
+                    <button @onclick="OpenAddDialog" type="button" class="btn btn-primary-page"> <FluentIcon Value="@(new Icons.Filled.Size20.Add())" /> Add</button>
+                </FluentStack>
+            </FluentGridItem>
+        </FluentGrid>
+    </div>
+    <div class="main-page-box" style="width: 100%;">
+        <FluentStack Orientation="Orientation.Vertical" VerticalGap="10">
+            <div class="d-flex justify-content-between" style="width: 100%;">
+                <div>
+                    <div class="dropdown table-filters">
+                        <button class="btn dropdown-toggle cmbFilters" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            @cmbRoleText
+                        </button>
+                        <ul class="dropdown-menu">
+                            <li><button class="dropdown-item" type="button" @onclick="@(() => SearchRoles("All"))">All Roles</button></li>
+                            @foreach (var item in TblCons.USERROLES)
+                            {
+                                <li><button class="dropdown-item" type="button" @onclick="@(() => SearchRoles(item.RoleCode))">@item.Name</button></li>
+                            }
+                        </ul>
+                    </div>
+                </div>
+                <div class="col-sm-12 col-md-3">
+                    <FluentSearch @ref=searchTest
+                                  @bind-Value="@searchValue"
+                                  @bind-Value:after=HandleSearchInput
+                                  Immediate="true"
+                                  Placeholder="Search"
+                                  Class="form-control main-page-search" Style="padding: 4px;" />
+                </div>
+            </div>
+            <div style="width: 100%;border-radius: 12px;">
+                <FluentDataGrid Items="@FilteredList" Pagination="@pagination" ShowHover="true" GenerateHeader="GenerateHeaderOption.Sticky">
+                    <ChildContent>
+                        <TemplateColumn Title="User" Width="1.8fr">
+                            <AvatarNamePositionDefaultColor EMPID="@context.EmployeeId" />
+                        </TemplateColumn>
+                        <PropertyColumn Property="@(p => p.Username)" Title="Username" Sortable="true" />
+                        <TemplateColumn Title="Role">
+                            @TblCons.USERROLES.FirstOrDefault(e => e.RoleCode == context.Role)?.Name
+                        </TemplateColumn>
+                        <PropertyColumn Property="@(p => p.Employee!.Department!.Name)" Title="Department" Sortable="true" />
+                        <TemplateColumn Title="Login Status" Align="@Align.Center" Width=".5fr">
+                            @if (context.LoginStatus == "Active")
+                            {
+                                <div style="width: 20px;height: 20px;background: #79AC78;border-radius: 50%;"></div>
+                            }else
+                            {
+                                <div style="width: 20px;height: 20px;background: #E97777;border-radius: 50%;"></div>
+                            }
+                        </TemplateColumn>
+                        <TemplateColumn Title="Actions" Align="@Align.Center" Width=".5fr">
+                            <FluentStack>
+                                <button type="button" id="@($"ttviewdetails{context.Id}")" class="btn btn-grid-update" @onclick="@(() => OpenEditDialog(context))"><FluentIcon Value="@(new Icons.Filled.Size20.Edit())" /></button>
+                                <FluentTooltip Anchor="@($"ttviewdetails{context.Id}")" Delay="0" Position="TooltipPosition.Bottom">Update</FluentTooltip>
+                                <button type="button" id="@($"ttcopyto{context.Id}")" class="btn btn-grid-update" @onclick="@(() => NavManager.NavigateTo($"audit-logs/{context.Id}"))"><FluentIcon Value="@(new Icons.Regular.Size20.BookArrowClockwise())" /></button>
+                                <FluentTooltip Anchor="@($"ttcopyto{context.Id}")" Delay="0" Position="TooltipPosition.Bottom">View Logs</FluentTooltip>
+                            </FluentStack>
+                        </TemplateColumn>
+                    </ChildContent>
+                    <EmptyContent>
+                        <FluentStack Orientation="Orientation.Vertical" HorizontalAlignment="HorizontalAlignment.Center">
+                            <img src="./images/displays/nodata.png" alt="no data image" style="width: 220px;" />
+                            <div> No Data Found.</div>
+                        </FluentStack>
+                    </EmptyContent>
+                </FluentDataGrid>
+
+                <FluentPaginator State="@pagination" />
+            </div>
+        </FluentStack>
+    </div>
+</FluentStack>
+
+@code {
+    IQueryable<UserMasterT>? FilteredList;
+    PaginationState pagination = new PaginationState { ItemsPerPage = 15 };
+    protected override async Task OnInitializedAsync()
+    {
+        TblCons.EMPLOYEES = await EmpSvc.GetAllObj();
+        TblCons.USERROLES = await StaticDataSvc.GetAllUserRoles();
+        TblCons.USERS = await UserSvc.GetAllObj();
+        FilteredList = TblCons.USERS.AsQueryable();
+    }
+
+    private async Task OpenEditDialog(UserMasterT obj)
+    {
+        var dialog = await DialogSvc.ShowDialogAsync<Edit_User>(obj, new DialogParameters()
+            {
+                TrapFocus = true,
+                Modal = true,
+                Width = "500px",
+                Height = "auto",
+                PreventDismissOnOverlayClick = true,
+            });
+
+        DialogResult? result = await dialog.Result;
+        if (result.Cancelled)
+        {
+            return;
+        }
+        if (result.Data is not null)
+        {
+            TblCons.USERS = await UserSvc.GetAllObj();
+            FilteredList = TblCons.USERS.AsQueryable();
+            ToastSvc.ShowSuccess("Updated Successfully");
+        }
+    }
+
+    private async Task OpenAddDialog()
+    {
+        TblCons.EXISTINGEMPIDINUSERS.Clear();
+        TblCons.EXISTINGEMPIDINUSERS = await UserSvc.GetAllExistingEmployeeId();
+        var dialog = await DialogSvc.ShowDialogAsync<Add_User>(null!, new DialogParameters()
+            {
+                TrapFocus = true,
+                Modal = true,
+                Width = "500px",
+                Height = "auto",
+                PreventDismissOnOverlayClick = true,
+            });
+
+        DialogResult? result = await dialog.Result;
+        if (result.Data is not null)
+        {
+            TblCons.USERS = await UserSvc.GetAllObj();
+            FilteredList = TblCons.USERS.AsQueryable();
+            ToastSvc.ShowSuccess("Added Successfully");
+        }
+    }
+
+
+
+    #region SEARCH/FILTER
+    FluentSearch? searchTest;
+    string? searchValue = string.Empty;
+
+    private string cmbRoleText { get; set; } = "All Roles";
+
+    private void HandleSearchInput()
+    {
+        if (string.IsNullOrWhiteSpace(searchValue))
+        {
+            FilteredList = TblCons.USERS.AsQueryable();
+            searchValue = string.Empty;
+        }
+        else
+        {
+            string searchTerm = searchValue.ToLower();
+
+            if (searchTerm.Length > 0)
+            {
+                IQueryable<UserMasterT> temp = TblCons.USERS.Where(str => str.Employee!.FirstName.ToLower().Contains(searchTerm) ||
+                    str.Employee!.LastName.ToLower().Contains(searchTerm)).AsQueryable();
+                if (temp.Count() > 0)
+                {
+                    FilteredList = temp;
+                }
+            }
+        }
+    }
+
+    private void SearchRoles(string role)
+    {
+        if (role == "All")
+        {
+            cmbRoleText = "All Roles";
+            FilteredList = TblCons.USERS.AsQueryable();
+        }
+        else
+        {
+            cmbRoleText = TblCons.USERROLES.Where(_ => _.RoleCode == role).FirstOrDefault()!.Name;
+            FilteredList = TblCons.USERS.Where(_ => _.Role == role).ToList().AsQueryable();
+        }
+    }
+    #endregion
+}

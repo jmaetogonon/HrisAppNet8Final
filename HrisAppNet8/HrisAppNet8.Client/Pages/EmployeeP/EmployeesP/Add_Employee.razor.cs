@@ -87,7 +87,6 @@ namespace HrisAppNet8.Client.Pages.EmployeeP.EmployeesP
             _workInfoDTO.AreaId = 1;
             _workInfoDTO.DivisionId = 2;
             _workInfoDTO.DepartmentId = 11;
-            _workInfoDTO.PositionId = 2002;
             _workInfoDTO.RateTypeId = 1;
             _workInfoDTO.CashBondId = 1;
             _workInfoDTO.Rate = "1";
@@ -143,7 +142,7 @@ namespace HrisAppNet8.Client.Pages.EmployeeP.EmployeesP
                 DivisionId = _workInfoDTO.DivisionId,
                 DepartmentId = _workInfoDTO.DepartmentId,
                 SectionId = _workInfoDTO.SectionId,
-                SubPositionId = _workInfoDTO.PositionId,
+                SubPositionId = _workInfoDTO.SubPositionId,
                 StatusId = 1,
             };
             var FINALVERIFYID = await EmpSvc.CreateObj(_finalEmp); // SAVE EMPLOYEE
@@ -295,6 +294,30 @@ namespace HrisAppNet8.Client.Pages.EmployeeP.EmployeesP
             };
             await EmpSvc.CreateLeaveCredit(_finalLeaveCreds); //SAVE LEAVE CREDIT
 
+
+
+            //AUTOMATIC CREATE ACOCUNT
+            var username = !string.IsNullOrEmpty(ADDEDEMPLOYEE.FirstName) && !string.IsNullOrEmpty(ADDEDEMPLOYEE.LastName)
+                                        ? $"{ADDEDEMPLOYEE.FirstName[0].ToString().ToLower()}.{ADDEDEMPLOYEE.LastName.ToLower()}"
+                                        : "";
+
+            string finalusername = "";
+
+            bool isUsernameExist = await UserSvc.IsUsernameexist(username);
+
+            finalusername = isUsernameExist ? GenerateUsername(username) : username;
+
+            var _userAccount = new UserMasterT()
+            {
+                Username = finalusername,
+                EmployeeId = ADDEDEMPLOYEE.Id,
+                Emp_VerifyId = ADDEDEMPLOYEE.Verify_Id,
+                Password = "p@ssw0rd",
+                LoginStatus = "Inactive",
+                Role = "User"
+            };
+            await UserSvc.CreateObj(_userAccount);
+
             await UserSvc.CreateAuditlog(ClaimCons.Emp_Id, TokenC.CREATE_AUDIT, TokenC.MODELTYPE_AUDIT, "Employee");
 
             NavManager.NavigateTo("/employees");
@@ -324,10 +347,20 @@ namespace HrisAppNet8.Client.Pages.EmployeeP.EmployeesP
 
         #region FUNCTIONS
 
+        private string GenerateUsername(string username)
+        {
+            // Generate random 5-digit number
+            Random rnd = new();
+            int randomNumber = rnd.Next(10000, 99999);
+
+            // Concatenate random number to username
+            var finalusername = username+= randomNumber.ToString();
+            return finalusername;
+        }
         private void DepatmentSelectChanged()
         {
             _workInfoDTO.SectionId = 0;
-            _workInfoDTO.PositionId = 0;
+            _workInfoDTO.SubPositionId = 0;
         }
 
         public void IsUsePermanentAddress(bool? love)

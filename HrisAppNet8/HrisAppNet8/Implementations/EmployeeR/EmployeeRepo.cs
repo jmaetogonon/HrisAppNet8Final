@@ -40,6 +40,7 @@ namespace HrisAppNet8.Implementations.EmployeeR
                 .Include(em => em.Area)
                 .Include(em => em.SubPosition)
                 .Include(em => em.SubPosition!.Position)
+                .OrderBy(em=>em.Id)
             .ToListAsync();
 
         public async Task<List<EmployeeT>> GetAllActiveEmployees() => await context.EmployeeT
@@ -183,7 +184,7 @@ namespace HrisAppNet8.Implementations.EmployeeR
             obj.DivisionId = model.DivisionId;
             obj.DepartmentId = model.DepartmentId;
             obj.SectionId = model.SectionId;
-            obj.SubPositionId = model.PositionId;
+            obj.SubPositionId = model.SubPositionId;
             obj.StatusId = model.StatusId;
             payrollobj!.BiometricID = model.BiometricID;
 
@@ -217,7 +218,7 @@ namespace HrisAppNet8.Implementations.EmployeeR
             else
             {
                 //UPDATE SUB POSITION IF NAG CHANGE SYAG POSITION WHILE ACTIVE
-                if (oldposition?.Id != model.PositionId)
+                if (oldposition?.Id != model.SubPositionId)
                 {
                     oldposition!.Status = "Vacant";
                     oldposition.Emp_VerifyId = string.Empty;

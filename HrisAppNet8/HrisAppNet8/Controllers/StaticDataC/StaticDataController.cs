@@ -66,5 +66,11 @@ namespace HrisAppNet8.Controllers.StaticDataC
             var obj = await irepo.GetAllUOM();
             return Ok(obj);
         }
+        [HttpGet("GetAllUserRoles")]
+        public async Task<ActionResult<List<UserRoleT>>> GetAllUserRoles()
+        {
+            var obj = await irepo.GetAllUserRoles();
+            return Ok(obj);
+        }
     }
 }

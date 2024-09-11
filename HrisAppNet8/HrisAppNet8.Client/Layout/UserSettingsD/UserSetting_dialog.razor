@@ -1,0 +1,132 @@
+﻿@implements IDialogContentComponent
+
+<style>
+    fluent-tab[aria-selected="true"] {
+        color: #0d47a1 !important;
+        border-radius: 2px !important;
+        border-right: 3px solid #0d47a1 !important;
+    }
+
+        fluent-tab[aria-selected="true"] svg {
+            fill: #0d47a1 !important;
+        }
+
+    fluent-tabs fluent-tab {
+        padding-right: 48px !important;
+        padding-left: 16px;
+        color: #27374d !important;
+    }
+
+    .vertical {
+        gap: 8px !important;
+    }
+
+    fluent-tabs::part(tablist) {
+        border-right: 1px solid rgba(0,0,0,0.11764705882352941) !important;
+    }
+</style>
+<!-- Header -->
+<FluentDialogHeader ShowDismiss="true">
+    <div class="d-flex flex-column">
+        <FluentLabel Typo="Typography.PaneHeader" Style="color: #27374d;font-size: 20px;font-weight: 600;">
+            Settings
+        </FluentLabel>
+    </div>
+</FluentDialogHeader>
+
+<!-- Body -->
+<FluentDialogBody>
+    <FluentTabs Orientation="Orientation.Vertical" ShowActiveIndicator="false">
+        <FluentTab Label="Account" Icon="@(new Icons.Regular.Size24.PersonAccounts())" Id="tab-v1">
+            <div style="padding: 16px 8px;">
+                <EditForm Model="CPassObj" OnValidSubmit="HandleChangePass" Enhance>
+                    <DataAnnotationsValidator />
+
+                    @if (isShowAlert)
+                    {
+                        <div style="margin: 8px 0px;">
+                            <FluentMessageBar Intent="@MessageIntent.Error" AllowDismiss="false">
+                                @alertmess
+                            </FluentMessageBar>
+                        </div>
+                    }
+                    <div class="form-group mb-3">
+                        <label class="form-label">Current Password</label>
+                        <InputText type="password" @bind-Value="CPassObj.CurrentPassword" class="form-control" />
+                        <ValidationMessage For="()=>CPassObj.CurrentPassword" />
+                    </div>
+                    <div class="form-group mb-3">
+                        <label class="form-label">New Password</label>
+                        <InputText type="password" @bind-Value="CPassObj.NewPassword" class="form-control" />
+                        <ValidationMessage For="()=>CPassObj.NewPassword" />
+                    </div>
+                    <div class="form-group mb-3">
+                        <label class="form-label">Repeat New Password</label>
+                        <InputText type="password" @bind-Value="CPassObj.RepeatNewPassword" class="form-control" />
+                        <ValidationMessage For="()=>CPassObj.RepeatNewPassword" />
+                    </div>
+
+                    @if (isSaving)
+                    {
+                        <button type="button" class="btn btn-save-password d-flex align-items-center justify-content-center gap-2" disabled><FluentProgressRing></FluentProgressRing> Saving</button>
+                    }
+                    else
+                    {
+                        <button type="submit" class="btn btn-save-password">Save</button>
+                    }
+                </EditForm>
+            </div>
+        </FluentTab>
+    </FluentTabs>
+</FluentDialogBody>
+@code {
+    [CascadingParameter] public FluentDialog Dialog { get; set; } = default!;
+
+    private ChangePasswordDTO CPassObj = new();
+
+    private bool isShowAlert;
+    private bool isSaving;
+    private string alertmess = "";
+
+    bool? canceled;
+    private async Task HandleChangePass()
+    {
+        isSaving = true;
+
+        CPassObj.Id = ClaimCons.User_Id;
+        var issuccessupdate = await UserSvc.UpdatePassword(CPassObj);
+        if (issuccessupdate == 0)
+        {
+            isShowAlert = true;
+            alertmess = "Current password is incorrect";
+            isSaving = false;
+            return;
+        }
+
+        isSaving = false;
+
+        var dialog = await DialogSvc.ShowMessageBoxAsync(new DialogParameters<MessageBoxContent>()
+            {
+                Content = new()
+                {
+                    Title = "Success",
+                    Message = "Password changed successfully. You need to login again.",
+                    Icon = new Icons.Regular.Size24.Info(),
+                    IconColor = Color.Success
+                },
+                Modal = true,
+                PrimaryAction = "Confirm",
+                SecondaryAction = "",
+                PreventDismissOnOverlayClick = true,
+                TrapFocus = false,
+                ShowDismiss=false
+            });
+        var result = await dialog.Result;
+        canceled = result.Cancelled;
+        if (canceled == false)
+        {
+            NavManager.NavigateTo("/logoutpage");
+        }
+    }
+
+}

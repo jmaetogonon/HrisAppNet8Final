@@ -1,6 +1,6 @@
 ﻿using System.ComponentModel.DataAnnotations;
 
-namespace ShareLibrary.Models.UserM
+namespace ShareLibrary.Models.UserM.DTO
 {
     public class LoginDTO
     {
