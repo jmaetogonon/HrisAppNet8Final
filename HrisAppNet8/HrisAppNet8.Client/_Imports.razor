@@ -15,6 +15,7 @@
 @using ShareLibrary.Interfaces.IAttendance
 @using ShareLibrary.Interfaces.IEmployee
 @using ShareLibrary.Interfaces.IMasterData
+@using ShareLibrary.Interfaces.ISettings.ForAttendance
 @using ShareLibrary.Interfaces.IStaticData
 @using ShareLibrary.Interfaces.IUser
 @using ShareLibrary.Models.MasterDataM
@@ -26,6 +27,7 @@
 @using ShareLibrary.Models.AssetMonitoringM.License
 @using ShareLibrary.Models.UserM
 @using ShareLibrary.Models.UserM.DTO
+@using ShareLibrary.Models.AttendanceM.DTO
 
 @using Microsoft.AspNetCore.Components.Authorization
 @using Microsoft.AspNetCore.Authorization
@@ -65,6 +67,8 @@
 @inject IConsumableAsset ConsumbleSvc
 
 @inject IAttendanceM AttendanceSvc
+
+@inject IAttendanceSettings AttendanceSettingSvc
 
 
 @inject TableCons TblCons

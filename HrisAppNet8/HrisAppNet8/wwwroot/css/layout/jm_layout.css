@@ -52,6 +52,10 @@ body {
 
 /*#region NAV MENU */
 /*EXPANDER*/
+#main-menu {
+    max-height: 87vh;
+    overflow-y: auto;
+}
 #main-menu #main-menu-expander .positioning-region {
     background: transparent;
 }
@@ -82,10 +86,12 @@ body {
     #main-menu .fluent-nav-item .fluent-nav-link .positioning-region:hover {
         background: rgba(0,0,0,0.058823529411764705);
     }
+
+#main-menu .fluent-nav-text {
+    text-wrap: wrap;
+}
 /*#endregion */
-
 /*#region JOB INFORMATION ADDITIONAL INFO TAB */
-
 fluent-tabs.PosHisTab::part(activeIndicator) {
     width: 100%;
     background-color: #0d47a1;

@@ -40,7 +40,7 @@ namespace HrisAppNet8.Implementations.EmployeeR
                 .Include(em => em.Area)
                 .Include(em => em.SubPosition)
                 .Include(em => em.SubPosition!.Position)
-                .OrderBy(em=>em.Id)
+                .OrderBy(em => em.Id)
             .ToListAsync();
 
         public async Task<List<EmployeeT>> GetAllActiveEmployees() => await context.EmployeeT
@@ -955,8 +955,16 @@ namespace HrisAppNet8.Implementations.EmployeeR
 
         public async Task<List<Emp_LeaveHistoryT>> GetAllLeaveHistoryByEmpForThisYear(int empid) => await context.Emp_LeaveHistoryT
                         .Include(e => e.LeaveType)
+                        .Include(e => e.Employee)
                         .Where(x => x.EmployeeId == empid
                                     && x.From != null && x.From.Value.Year == DateTime.Now.Year
+                                    && x.To != null && x.To.Value.Year == DateTime.Now.Year)
+                        .ToListAsync();
+
+        public async Task<List<Emp_LeaveHistoryT>> GetAllLeaveHistoryForThisYear() => await context.Emp_LeaveHistoryT
+                        .Include(e => e.LeaveType)
+                        .Include(e => e.Employee)
+                        .Where(x => x.From != null && x.From.Value.Year == DateTime.Now.Year
                                     && x.To != null && x.To.Value.Year == DateTime.Now.Year)
                         .ToListAsync();
 

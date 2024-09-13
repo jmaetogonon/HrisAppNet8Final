@@ -1,0 +1,498 @@
+﻿@page "/extract-logs"
+@rendermode InteractiveAuto
+@attribute [Authorize(Roles = "CadAdmin, SysAdmin")]
+<PageTitle>Extract Logs</PageTitle>
+
+<style>
+    fluent-text-field::part(root) {
+        background: none;
+    }
+
+    .fluent-datepicker.form-control {
+        padding: 2px 2px;
+    }
+</style>
+<FluentStack Orientation="Orientation.Vertical" VerticalGap="16">
+    <div style="width: 100%;">
+        <FluentGrid Justify="JustifyContent.SpaceBetween">
+            <FluentGridItem>
+                <FluentLabel Typo="Typography.H3"> Extract Logs </FluentLabel>
+            </FluentGridItem>
+            <FluentGridItem>
+                <FluentStack VerticalAlignment="VerticalAlignment.Center">
+
+                    <button class="btn-secondary-expanding" @onclick="OnCleanLogs">
+                        @if (!_processingClean)
+                        {
+                            <div class="sign"><FluentIcon Value="@(new Icons.Filled.Size20.Broom())" /></div>
+                            <div class="text">Clean Logs</div>
+                        }
+                        else
+                        {
+                            <div class="sign">
+                                <FluentProgressRing Width="20px"></FluentProgressRing>
+                            </div>
+                            <div class="text">Cleaning</div>
+                        }
+                    </button>
+
+                    <FluentDatePicker @bind-Value="@dateextract" Class="form-control" DisabledDateFunc="@((DateTime dt) => dt.Date >= DateTime.Today.AddDays(1))" Style="width: 180px;" />
+
+
+                    <InputSelect @bind-Value="selectedLocation" class="form-select" style="width: 180px;">
+                        <option style="color: #c4c4c4" value="0">Select Location</option>
+                        @foreach (var item in TblCons.BIOMETRICDEVICES)
+                        {
+                            <option value="@item.Id">@TblCons.AREAS.FirstOrDefault(e => e.Id == item.AreaId)?.Name (@item.Device_Info)</option>
+                        }
+                    </InputSelect>
+
+                    @if (!ISPROCESSING)
+                    {
+                        <button @onclick="ExtractLogs" type="button" class="btn btn-primary-page" style="min-width: 155px;"> <FluentIcon Value="@(new Icons.Filled.Size20.ArrowDownload())" /> Extract</button>
+                    }
+                    else
+                    {
+                        <button type="button" class="btn btn-primary-page d-flex align-items-center gap-2 justify-content-center" style="min-width: 155px;"> <FluentProgressRing Width="20px"></FluentProgressRing> Extracting</button>
+                    }
+                </FluentStack>
+            </FluentGridItem>
+        </FluentGrid>
+    </div>
+    <div class="main-page-box" style="width: 100%;">
+        <FluentStack Orientation="Orientation.Vertical" VerticalGap="10">
+            <div class="d-flex justify-content-end" style="width: 100%;">
+                <div class="col-sm-12 col-md-3">
+                    <FluentSearch @ref=searchTest
+                                  @bind-Value="@searchValue"
+                                  @bind-Value:after=HandleSearchInput
+                                  Immediate="true"
+                                  Placeholder="Search"
+                                  Class="form-control main-page-search" Style="padding: 4px;" />
+                </div>
+            </div>
+            <div style="width: 100%;border-radius: 12px;">
+                <FluentDataGrid Items="@FilteredList" Pagination="@pagination" ShowHover="true" GenerateHeader="GenerateHeaderOption.Sticky">
+                    <ChildContent>
+                        <TemplateColumn Title="Extracted By">
+                            @if (context.EmployeeUserId == 0)
+                            {
+                                <FluentStack HorizontalAlignment="HorizontalAlignment.Center">
+                                    <FluentIcon Value="@(new Icons.Filled.Size20.BotAdd())" />
+                                </FluentStack>
+                            }
+                            else
+                            {
+                                <NameOnly EMPID="context.EmployeeUserId" />
+                            }
+                        </TemplateColumn>
+                        <TemplateColumn Title="Action" Width=".5fr">
+                            @if (context.Action.Equals("Extract"))
+                            {
+                                <span style="color: #0084ff">@context.Action</span>
+                            }
+                            else
+                            {
+                                <span style="color: #be1313">@context.Action</span>
+                            }
+                        </TemplateColumn>
+                        <TemplateColumn Title="Type" Width=".5fr">
+                            @if (context.Type.Equals("Ongoing"))
+                            {
+                                <span style="color: #7567b8">@context.Type</span>
+                            }
+                            else if (context.Type.Equals("Stop"))
+                            {
+                                <span style="color: #27374d">@context.Type</span>
+                            }
+                            else if (context.Type.Equals("Error"))
+                            {
+                                <span style="color: #be1313">@context.Type</span>
+                            }
+                            else if (context.Type.Equals("Start"))
+                            {
+                                <span style="color: #fb7a1b">@context.Type</span>
+                            }
+                            else
+                            {
+                                <span style="color: #397763">@context.Type</span>
+                            }
+                        </TemplateColumn>
+                        <PropertyColumn Property="@(p => p.Description)" Title="Description" Sortable="true" />
+                        <TemplateColumn Title="Started On" Width=".5fr">
+                            <div class="d-flex flex-column">
+                                @if (context.Date_Start.Date.ToString("MM-dd-yyyy") == "01-01-0001")
+                                {
+                                    <span>--</span>
+                                }
+                                else
+                                {
+                                    <div style="font-weight:600">@context.Date_Start.ToString("hh:mm tt")</div>
+                                    <div style="font-size: 12px;color: #757A90;">@context.Date_Start.ToString("MMM dd yyyy")</div>
+                                }
+                            </div>
+                        </TemplateColumn>
+                        <TemplateColumn Title="Stopped On" Width=".5fr">
+                            <div class="d-flex flex-column">
+                                @if (context.Date_Stop.Date.ToString("MM-dd-yyyy") == "12-31-9999" || context.Date_Stop.Date.ToString("MM-dd-yyyy") == "01-01-0001")
+                                {
+                                    <span>--</span>
+                                }
+                                else
+                                {
+                                    <div style="font-weight:600">@context.Date_Stop.ToString("hh:mm tt")</div>
+                                    <div style="font-size: 12px;color: #757A90;">@context.Date_Stop.ToString("MMM dd yyyy")</div>
+                                }
+                            </div>
+                        </TemplateColumn>
+                        <PropertyColumn Property="@(p => p.Date_Extract.ToString("MMM dd yyyy"))" Title="Extracted On" Sortable="true" Width=".5fr" />
+
+                        <TemplateColumn Title="Status" Align="Align.Center" Width=".5fr">
+                            @if (context.Status.Equals("Processing"))
+                            {
+                                <div style="color: #ff8000;background-color:#e4d9ca;padding: 4px 16px;border-radius: 35px;">@context.Status</div>
+                            }
+                            else if (context.Status.Equals("Failed"))
+                            {
+                                <div style="color: #be1313;background-color:#e3cfd1;padding: 4px 16px;border-radius: 35px;">@context.Status</div>
+                            }
+                            else
+                            {
+                                <div style="color: #397763;background-color:#c5dfd4;padding: 4px 16px;border-radius: 35px;">@context.Status</div>
+                            }
+                        </TemplateColumn>
+                    </ChildContent>
+                    <EmptyContent>
+                        <FluentStack Orientation="Orientation.Vertical" HorizontalAlignment="HorizontalAlignment.Center">
+                            <img src="./images/displays/nodata.png" alt="no data image" style="width: 220px;" />
+                            <div> No Data Found.</div>
+                        </FluentStack>
+                    </EmptyContent>
+                </FluentDataGrid>
+
+                <FluentPaginator State="@pagination" />
+            </div>
+        </FluentStack>
+    </div>
+</FluentStack>
+
+@code {
+    IQueryable<ExtractLogsModel>? FilteredList;
+    PaginationState pagination = new PaginationState { ItemsPerPage = 15 };
+    FluentSearch? searchTest;
+    string? searchValue = string.Empty;
+
+    private int selectedLocation;
+    private DateTime? dateextract = DateTime.Today;
+    private bool ISPROCESSING;
+    private bool _processingClean;
+
+    protected override async Task OnInitializedAsync()
+    {
+        TblCons.EMPLOYEES = await EmpSvc.GetAllObj();
+        TblCons.AREAS = await AreaSvc.GetAllObj();
+        TblCons.BIOMETRICDEVICES = await AttendanceSettingSvc.GetAllObj();
+        TblCons.EXTRACTLOGS = await AttendanceSettingSvc.GetAllExtractLog();
+        FilteredList = TblCons.EXTRACTLOGS.AsQueryable();
+    }
+
+    private async Task ExtractLogs()
+    {
+        ISPROCESSING = true;
+        if (selectedLocation == 0)
+        {
+            ToastSvc.ShowError("Select a location first.");
+            ISPROCESSING = false;
+            return;
+        }
+        if (dateextract == null)
+        {
+            ToastSvc.ShowError("Select a date first.");
+            ISPROCESSING = false;
+            return;
+        }
+
+        await OnUpdateIPStatus("Open"); //UPDATE BIO IP STATUS
+
+        ExtractLogsModel checkcheckcheck = new();
+        ToastSvc.ShowInfo("Extracting, please wait...");
+
+        checkcheckcheck = TblCons.EXTRACTLOGS.OrderByDescending(e => e.Id).FirstOrDefault()!;
+        if (checkcheckcheck == null)
+        {
+            ISPROCESSING = true;
+
+            ExtractLogsModel _model = new ExtractLogsModel()
+                {
+                    EmployeeUserId = ClaimCons.Emp_Id,
+                    Action = "Extract",
+                    Type = "Ongoing",
+                    Description = "Extracting attendance record.",
+                    Is_Start = true,
+                    Date_Start = DateTime.Now,
+                    Date_Stop = DateTime.MaxValue,
+                    Date_Create = DateTime.Now,
+                    Status = "Checking",
+                    Date_Extract = Convert.ToDateTime(dateextract),
+                    Is_Active = false
+                };
+
+            await AttendanceSettingSvc.CreateExtractLog(_model);
+
+            TblCons.EXTRACTLOGS = await AttendanceSettingSvc.GetAllExtractLog();
+            FilteredList = TblCons.EXTRACTLOGS.AsQueryable();
+
+            ExtractLogsModel devicestatus = new();
+            /*// devicestatus = await AttendanceSettingSvc.GetExtractingCheckingModel();
+
+            // if (devicestatus.Is_Active)
+            // {
+            //     var isExist = await AttendanceSettingSvc.GetExistExtract(_model.Status);
+
+            //     if (isExist == 0)
+            //     {
+            //         var timesched = DateTime.Now;
+            //         DateTime pwedena = DateTime.Today.AddHours(10).AddMinutes(25);
+            //         DateTime pwedena2 = DateTime.Today.AddHours(10).AddMinutes(40);
+            //         if (timesched >= pwedena && timesched <= pwedena2)
+            //         {
+            //             ToastSvc.ShowError("The system is auto extracting.");
+            //         }
+            //         else
+            //         {
+            //             devicestatus.Status = "Processing";
+            //             await AttendanceSettingSvc.CreateObj(devicestatus);
+            //             StateService.SetState("ExtractLogsList", await AttendanceSettingSvc.GetObjList());
+            //         }
+
+            //         ISPROCESSING = false;
+            //     }
+            //     else
+            //     {
+            //         StateService.SetState("ExtractLogsList", await AttendanceSettingSvc.GetObjList());
+            //         ToastSvc.ShowError("You have ongoing extracting process.");
+            //         ISPROCESSING = false;
+            //     }
+            // }
+            // else
+            // {
+            //     ExtractLogsModel _model1 = new ExtractLogsModel()
+            //         {
+            //             EmployeeUserId = userid,
+            //             Action = "Exception",
+            //             Type = "Error",
+            //             Description = "The system is offline.",
+            //             Is_Start = true,
+            //             Date_Start = DateTime.Now,
+            //             Date_Stop = DateTime.MinValue,
+            //             Date_Create = DateTime.Now,
+            //             Status = "Failed",
+            //             Date_Extract = Convert.ToDateTime(dateextract),
+            //             Is_Active = true
+            //         };
+
+            //     await AttendanceSettingSvc.CreateObj(_model1);
+
+            //     devicestatus.Is_Active = true;
+            //     devicestatus.Is_Start = true;
+            //     devicestatus.Status = "Failed";
+            //     devicestatus.Type = "Stop";
+            //     await AttendanceSettingSvc.UpdateObj(devicestatus);
+
+            //     ISPROCESSING = false;
+            //     ToastSvc.ShowError("The system is offline.");
+            //     StateService.SetState("ExtractLogsList", await AttendanceSettingSvc.GetObjList());
+            // }*/
+            ISPROCESSING = false;
+        }
+        else
+        {
+            if (checkcheckcheck.Status.Equals("Processing"))
+            {
+                TblCons.EXTRACTLOGS = await AttendanceSettingSvc.GetAllExtractLog();
+                FilteredList = TblCons.EXTRACTLOGS.AsQueryable();
+                ToastSvc.ShowError("You have ongoing extracting process.");
+                ISPROCESSING = false;
+            }
+            else
+            {
+                ISPROCESSING = true;
+
+
+                ExtractLogsModel _model = new ExtractLogsModel()
+                    {
+                        EmployeeUserId = ClaimCons.Emp_Id,
+                        Action = "Extract",
+                        Type = "Ongoing",
+                        Description = "Extracting attendance record.",
+                        Is_Start = true,
+                        Date_Start = DateTime.Now,
+                        Date_Stop = DateTime.MinValue,
+                        Date_Create = DateTime.Now,
+                        Status = "Checking",
+                        Date_Extract = Convert.ToDateTime(dateextract),
+                        Is_Active = false
+                    };
+
+                await AttendanceSettingSvc.CreateExtractLog(_model);
+                //await OnUpdateIPStatus();
+                TblCons.EXTRACTLOGS = await AttendanceSettingSvc.GetAllExtractLog();
+                FilteredList = TblCons.EXTRACTLOGS.AsQueryable();
+                await Task.Delay(10000);
+
+                ExtractLogsModel devicestatus = new();
+                devicestatus = await AttendanceSettingSvc.GetExtractingCheckingModel();
+
+                if (devicestatus.Is_Active)
+                {
+                    var isExist = await AttendanceSettingSvc.GetExistExtract(_model.Status);
+
+                    if (isExist == 0)
+                    {
+                        var timesched = DateTime.Now;
+                        DateTime pwedena = DateTime.Today.AddHours(10).AddMinutes(25);
+                        DateTime pwedena2 = DateTime.Today.AddHours(10).AddMinutes(40);
+                        if (timesched >= pwedena && timesched <= pwedena2)
+                        {
+                            ToastSvc.ShowError("The system is auto extracting.");
+                        }
+                        else
+                        {
+                            devicestatus.Status = "Processing";
+                            await AttendanceSettingSvc.CreateExtractLog(devicestatus);
+                            TblCons.EXTRACTLOGS = await AttendanceSettingSvc.GetAllExtractLog();
+                            FilteredList = TblCons.EXTRACTLOGS.AsQueryable();
+                        }
+
+                        ISPROCESSING = false;
+                    }
+                    else
+                    {
+                        TblCons.EXTRACTLOGS = await AttendanceSettingSvc.GetAllExtractLog();
+                        FilteredList = TblCons.EXTRACTLOGS.AsQueryable();
+                        ToastSvc.ShowError("You have ongoing extracting process.");
+                        ISPROCESSING = false;
+                    }
+                }
+                else
+                {
+                    ExtractLogsModel _model1 = new ExtractLogsModel()
+                        {
+                            EmployeeUserId = ClaimCons.Emp_Id,
+                            Action = "Exception",
+                            Type = "Error",
+                            Description = "The system is offline.",
+                            Is_Start = true,
+                            Date_Start = DateTime.Now,
+                            Date_Stop = DateTime.MinValue,
+                            Date_Create = DateTime.Now,
+                            Status = "Failed",
+                            Date_Extract = Convert.ToDateTime(dateextract),
+                            Is_Active = true
+                        };
+
+                    await AttendanceSettingSvc.CreateExtractLog(_model1);
+
+                    devicestatus.Is_Active = true;
+                    devicestatus.Is_Start = true;
+                    devicestatus.Status = "Failed";
+                    devicestatus.Type = "Stop";
+                    //await AttendanceSettingSvc.UpdateObj(devicestatus);
+                    await OnUpdateIPStatus("Close");
+                    ISPROCESSING = false;
+                    ToastSvc.ShowError("The system is offline.");
+                    TblCons.EXTRACTLOGS = await AttendanceSettingSvc.GetAllExtractLog();
+                    FilteredList = TblCons.EXTRACTLOGS.AsQueryable();
+                }
+            }
+        }
+    }
+
+
+    #region EXTRACT LOGS
+    private async Task OnUpdateIPStatus(string _status)
+    {
+        string _type = DateTime.Now.ToString("tt");
+        bool _isAM = false;
+        bool _isPM = false;
+        if (_type == "AM")
+        {
+            _isAM = true;
+            _isPM = false;
+        }
+        else if (_type == "PM")
+        {
+            _isAM = false;
+            _isPM = true;
+        }
+
+        if (_status == "Close")
+        {
+            _isAM = false;
+            _isPM = false;
+        }
+
+        var _bioObj = TblCons.BIOMETRICDEVICES.FirstOrDefault(e => e.Id == selectedLocation);
+        BioIPModel _model = new BioIPModel()
+            {
+                Id = _bioObj!.Id,
+                Location = _bioObj.Location,
+                IP_Address = _bioObj.IP_Address,
+                Port = _bioObj.Port,
+                Device_Info = _bioObj.Device_Info,
+                Machine = _bioObj.Machine,
+                Machine_Reg = _bioObj.Machine_Reg,
+                Is_AM = _isAM,
+                Is_PM = _isPM,
+                Status = _bioObj.Status,
+                Res_Status = _status
+            };
+
+        await AttendanceSettingSvc.UpdateObj(_model);
+    }
+
+
+    #endregion
+
+    private async Task OnCleanLogs()
+    {
+        _processingClean = true;
+        ToastSvc.ShowInfo("Archiving. Please wait...");
+
+        var res = await AttendanceSettingSvc.CleanExtractLog();
+        if (res == 1)
+        {
+            ToastSvc.ShowSuccess("Archiving succeeded.");
+            _processingClean = false;
+        }
+        else
+        {
+            ToastSvc.ShowError("Archiving failed.");
+            _processingClean = false;
+        }
+        TblCons.EXTRACTLOGS = await AttendanceSettingSvc.GetAllExtractLog();
+        FilteredList = TblCons.EXTRACTLOGS.AsQueryable();
+    }
+
+    private void HandleSearchInput()
+    {
+        if (string.IsNullOrWhiteSpace(searchValue))
+        {
+            FilteredList = TblCons.EXTRACTLOGS.AsQueryable();
+            searchValue = string.Empty;
+        }
+        else
+        {
+            string searchTerm = searchValue.ToLower();
+
+            if (searchTerm.Length > 0)
+            {
+                IQueryable<ExtractLogsModel> temp = TblCons.EXTRACTLOGS.Where(str => str.Action.ToLower().Contains(searchTerm)).AsQueryable();
+                if (temp.Count() > 0)
+                {
+                    FilteredList = temp;
+                }
+            }
+        }
+    }
+}

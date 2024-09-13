@@ -1,0 +1,113 @@
+﻿@page "/leave-types"
+@rendermode InteractiveAuto
+@attribute [Authorize(Roles = "CadAdmin, SysAdmin")]
+<PageTitle>Leave Types</PageTitle>
+
+<FluentStack Orientation="Orientation.Vertical" VerticalGap="16">
+    <div style="width: 100%;">
+        <FluentGrid Justify="JustifyContent.SpaceBetween">
+            <FluentGridItem>
+                <FluentLabel Typo="Typography.H3"> Leave Types Management </FluentLabel>
+            </FluentGridItem>
+        </FluentGrid>
+    </div>
+    <div class="main-page-box" style="width: 100%;">
+        <FluentStack Orientation="Orientation.Vertical" VerticalGap="10">
+            <div class="d-flex justify-content-end" style="width: 100%;">
+                <div class="col-sm-12 col-md-3">
+                    <FluentSearch @ref=searchTest
+                                  @bind-Value="@searchValue"
+                                  @bind-Value:after=HandleSearchInput
+                                  Immediate="true"
+                                  Placeholder="Search"
+                                  Class="form-control main-page-search" Style="padding: 4px;" />
+                </div>
+
+            </div>
+            <div style="width: 100%;border-radius: 12px;">
+                <FluentDataGrid Items="@FilteredList" Pagination="@pagination" ShowHover="true" GenerateHeader="GenerateHeaderOption.Sticky">
+                    <ChildContent>
+                        <PropertyColumn Property="@(p => p.Code)" Sortable="true" />
+                        <PropertyColumn Property="@(p => p.Name)" Sortable="true" />
+                        <TemplateColumn Title="Statistical Rule">
+                            @context.Unit @context.Description
+                        </TemplateColumn>
+                        <TemplateColumn Title="Actions" Align="@Align.End">
+                            <button type="button" class="btn btn-grid-update" @onclick="@(() => OpenEditDialog(context))"><FluentIcon Value="@(new Icons.Filled.Size20.Edit())" /></button>
+                        </TemplateColumn>
+                    </ChildContent>
+                    <EmptyContent>
+                        <FluentStack Orientation="Orientation.Vertical" HorizontalAlignment="HorizontalAlignment.Center">
+                            <img src="./images/displays/nodata.png" alt="no data image" style="width: 220px;" />
+                            <div> No Data Found.</div>
+                        </FluentStack>
+                    </EmptyContent>
+                </FluentDataGrid>
+
+                <FluentPaginator State="@pagination" />
+            </div>
+        </FluentStack>
+    </div>
+</FluentStack>
+
+@code {
+    IQueryable<LeaveTypesT>? FilteredList;
+    PaginationState pagination = new PaginationState { ItemsPerPage = 15 };
+    FluentSearch? searchTest;
+    string? searchValue = string.Empty;
+    protected override async Task OnInitializedAsync()
+    {
+        TblCons.LEAVETYPES = await AttendanceSvc.GetAllLeaveTypes();
+        FilteredList = TblCons.LEAVETYPES.AsQueryable();
+    }
+    protected override void OnAfterRender(bool firstRender)
+    {
+        base.OnAfterRender(firstRender);
+    }
+
+    private async Task OpenEditDialog(LeaveTypesT obj)
+    {
+        var dialog = await DialogSvc.ShowDialogAsync<Edit_LeaveType>(obj, new DialogParameters()
+            {
+                TrapFocus = true,
+                Modal = true,
+                Width = "500px",
+                Height = "auto",
+                PreventDismissOnOverlayClick = true
+            });
+
+        DialogResult? result = await dialog.Result;
+        if (result.Cancelled)
+        {
+            return;
+        }
+        if (result.Data is not null)
+        {
+            TblCons.LEAVETYPES = await AttendanceSvc.GetAllLeaveTypes();
+            FilteredList = TblCons.LEAVETYPES.AsQueryable();
+            ToastSvc.ShowSuccess("Updated Successfully");
+        }
+    }
+
+    private void HandleSearchInput()
+    {
+        if (string.IsNullOrWhiteSpace(searchValue))
+        {
+            FilteredList = TblCons.LEAVETYPES.AsQueryable();
+            searchValue = string.Empty;
+        }
+        else
+        {
+            string searchTerm = searchValue.ToLower();
+
+            if (searchTerm.Length > 0)
+            {
+                IQueryable<LeaveTypesT> temp = TblCons.LEAVETYPES.Where(str => str.Name.ToLower().Contains(searchTerm)).AsQueryable();
+                if (temp.Count() > 0)
+                {
+                    FilteredList = temp;
+                }
+            }
+        }
+    }
+}

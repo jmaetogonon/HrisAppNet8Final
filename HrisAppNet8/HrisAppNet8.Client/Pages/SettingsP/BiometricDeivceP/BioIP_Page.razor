@@ -1,0 +1,111 @@
+﻿@page "/biometric-device"
+@rendermode InteractiveAuto
+@attribute [Authorize(Roles = "CadAdmin, SysAdmin")]
+<PageTitle>Biometric Device</PageTitle>
+
+<FluentStack Orientation="Orientation.Vertical" VerticalGap="16">
+    <div style="width: 100%;">
+        <FluentGrid Justify="JustifyContent.SpaceBetween">
+            <FluentGridItem>
+                <FluentLabel Typo="Typography.H3"> Biometric Devices </FluentLabel>
+            </FluentGridItem>
+            <FluentGridItem>
+                <FluentStack VerticalAlignment="VerticalAlignment.Center">
+                    <button @onclick="OpenAddDialog" type="button" class="btn btn-primary-page"> <FluentIcon Value="@(new Icons.Filled.Size20.Add())" /> Add</button>
+                </FluentStack>
+            </FluentGridItem>
+        </FluentGrid>
+    </div>
+    <div class="main-page-box" style="width: 100%;">
+        <FluentStack Orientation="Orientation.Vertical" VerticalGap="10">
+            <div class="d-flex justify-content-end" style="width: 100%;">
+                <div class="col-sm-12 col-md-3">
+                    <FluentSearch @ref=searchTest
+                                  @bind-Value="@searchValue"
+                                  @bind-Value:after=HandleSearchInput
+                                  Immediate="true"
+                                  Placeholder="Search"
+                                  Class="form-control main-page-search" Style="padding: 4px;" />
+                </div>
+
+            </div>
+            <div style="width: 100%;border-radius: 12px;">
+                <FluentDataGrid Items="@FilteredList" Pagination="@pagination" ShowHover="true" GenerateHeader="GenerateHeaderOption.Sticky">
+                    <ChildContent>
+                        <PropertyColumn Property="@(p => TblCons.AREAS.FirstOrDefault(e=>e.Id == p.AreaId)!.Name)" Sortable="true" />
+                        <PropertyColumn Property="@(p => p.IP_Address)" Title="IP Address" Sortable="true" />
+                        <PropertyColumn Property="@(p => p.Port)" Title="Port" Sortable="true" />
+                        <PropertyColumn Property="@(p => p.Device_Info)" Title="Device Info" Sortable="true" />
+                        <PropertyColumn Property="@(p => p.Machine)" Title="Machine" Sortable="true" />
+                        <PropertyColumn Property="@(p => p.Machine_Reg.ToString("MMM dd yyyy"))" Title="Registered On" Sortable="true" />
+                        <PropertyColumn Property="@(p => p.Status)" Title="Status" Sortable="true" />
+                       
+                    </ChildContent>
+                    <EmptyContent>
+                        <FluentStack Orientation="Orientation.Vertical" HorizontalAlignment="HorizontalAlignment.Center">
+                            <img src="./images/displays/nodata.png" alt="no data image" style="width: 220px;" />
+                            <div> No Data Found.</div>
+                        </FluentStack>
+                    </EmptyContent>
+                </FluentDataGrid>
+
+                <FluentPaginator State="@pagination" />
+            </div>
+        </FluentStack>
+    </div>
+</FluentStack>
+
+@code {
+    IQueryable<BioIPModel>? FilteredList;
+    PaginationState pagination = new PaginationState { ItemsPerPage = 15 };
+    FluentSearch? searchTest;
+    string? searchValue = string.Empty;
+    protected override async Task OnInitializedAsync()
+    {
+        TblCons.BIOMETRICDEVICES = await AttendanceSettingSvc.GetAllObj();
+        TblCons.AREAS = await AreaSvc.GetAllObj();
+        FilteredList = TblCons.BIOMETRICDEVICES.AsQueryable();
+    }
+
+    private async Task OpenAddDialog()
+    {
+        var dialog = await DialogSvc.ShowDialogAsync<Add_BioIP>(null!, new DialogParameters()
+            {
+                Modal = true,
+                Width = "500px",
+                Height = "auto",
+                PreventDismissOnOverlayClick = true,
+                TrapFocus = false
+            });
+
+        DialogResult? result = await dialog.Result;
+        if (result.Data is not null)
+        {
+            TblCons.BIOMETRICDEVICES = await AttendanceSettingSvc.GetAllObj();
+            FilteredList = TblCons.BIOMETRICDEVICES.AsQueryable();
+            ToastSvc.ShowSuccess("Added Successfully");
+        }
+    }
+
+    private void HandleSearchInput()
+    {
+        if (string.IsNullOrWhiteSpace(searchValue))
+        {
+            FilteredList = TblCons.BIOMETRICDEVICES.AsQueryable();
+            searchValue = string.Empty;
+        }
+        else
+        {
+            string searchTerm = searchValue.ToLower();
+
+            if (searchTerm.Length > 0)
+            {
+                IQueryable<BioIPModel> temp = TblCons.BIOMETRICDEVICES.Where(str => str.IP_Address.ToLower().Contains(searchTerm)).AsQueryable();
+                if (temp.Count() > 0)
+                {
+                    FilteredList = temp;
+                }
+            }
+        }
+    }
+}

@@ -1,0 +1,147 @@
+﻿@page "/leave-approvals"
+@using HrisAppNet8.Client.Pages.EmployeeP.EmployeesP.Panels
+@rendermode InteractiveAuto
+@attribute [Authorize(Roles = "CadAdmin, SysAdmin")]
+<PageTitle>Leave Approvals</PageTitle>
+
+<FluentStack Orientation="Orientation.Vertical" VerticalGap="16">
+    <div style="width: 100%;">
+        <FluentGrid Justify="JustifyContent.SpaceBetween">
+            <FluentGridItem>
+                <FluentLabel Typo="Typography.H3"> Leave Approvals </FluentLabel>
+            </FluentGridItem>
+        </FluentGrid>
+    </div>
+    <div class="main-page-box" style="width: 100%;">
+        <FluentStack Orientation="Orientation.Vertical" VerticalGap="10">
+            <div class="d-flex justify-content-end" style="width: 100%;">
+                <div class="col-sm-12 col-md-3">
+                    <FluentSearch @ref=searchTest
+                                  @bind-Value="@searchValue"
+                                  @bind-Value:after=HandleSearchInput
+                                  Immediate="true"
+                                  Placeholder="Search"
+                                  Class="form-control main-page-search" Style="padding: 4px;" />
+                </div>
+
+            </div>
+            <div style="width: 100%;border-radius: 12px;">
+                <FluentDataGrid Items="@FilteredList" Pagination="@pagination" ShowHover="true" GenerateHeader="GenerateHeaderOption.Sticky">
+                    <ChildContent>
+                        <TemplateColumn Title="Employee" Width="1.5fr">
+                            <AvatarNamePosition EMPID="context.EmployeeId" />
+                        </TemplateColumn>
+                        <PropertyColumn Property="@(p => p.LeaveType!.Name)" Title="Leave Type" Sortable="true" />
+                        <TemplateColumn Title="Duration">
+                            @context.From?.ToString("MMM dd") - @context.To?.ToString("MMM dd")
+                        </TemplateColumn>
+                        <TemplateColumn Title="No. of Days">
+                            @context.NoOfDays Days
+                        </TemplateColumn>
+                        <TemplateColumn Title="Status" Align="Align.Center">
+                            @if (context.Status == "Approved")
+                            {
+                                <div style="background-color: #C1D4CD; color: #397763;border-radius: 24px;padding: 4px 12px;width: max-content;align-items: center;gap: 2px;">@context.Status <FluentIcon Value="@(new Icons.Regular.Size20.CheckmarkCircle())" Style="fill: #397763" /></div>
+                            }
+                            else if (context.Status == "Pending")
+                            {
+                                <div style="background-color: #D8D5E8; color: #7567B8;border-radius: 24px;padding: 4px 12px;width: max-content;align-items: center;gap: 2px;">@context.Status <FluentIcon Value="@(new Icons.Regular.Size20.Clock())" Style="fill: #7567B8" /></div>
+                            }
+                            else
+                            {
+                                <div style="background-color: #EABCBB; color: #BE1313;border-radius: 24px;padding: 4px 12px;width: max-content;align-items: center;gap: 2px;">@context.Status <FluentIcon Value="@(new Icons.Regular.Size20.DismissCircle())" Style="fill: #BE1313" /></div>
+                            }
+                        </TemplateColumn>
+                        <TemplateColumn Title="Actions" Align="@Align.End">
+                            <button type="button" class="btn btn-grid-update" @onclick="@(() => OpenViewDetailsDialog(context))"><FluentIcon Value="@(new Icons.Filled.Size20.Edit())" /></button>
+                        </TemplateColumn>
+                    </ChildContent>
+                    <EmptyContent>
+                        <FluentStack Orientation="Orientation.Vertical" HorizontalAlignment="HorizontalAlignment.Center">
+                            <img src="./images/displays/nodata.png" alt="no data image" style="width: 220px;" />
+                            <div> No Data Found.</div>
+                        </FluentStack>
+                    </EmptyContent>
+                </FluentDataGrid>
+
+                <FluentPaginator State="@pagination" />
+            </div>
+        </FluentStack>
+    </div>
+</FluentStack>
+
+@code {
+    IQueryable<Emp_LeaveHistoryT>? FilteredList;
+    PaginationState pagination = new PaginationState { ItemsPerPage = 15 };
+    FluentSearch? searchTest;
+    string? searchValue = string.Empty;
+    protected override async Task OnInitializedAsync()
+    {
+        TblCons.EMPLOYEES = await EmpSvc.GetAllObj();
+        TblCons.LEAVEHISTORIES = await EmpSvc.GetAllLeaveHistoryForThisYear();
+        FilteredList = TblCons.LEAVEHISTORIES.OrderBy(d => GetStatusOrder(d.Status)).ThenByDescending(d => d.To).AsQueryable();
+    }
+    protected override void OnAfterRender(bool firstRender)
+    {
+        base.OnAfterRender(firstRender);
+    }
+
+    private async Task OpenViewDetailsDialog(Emp_LeaveHistoryT obj)
+    {
+        var _dialog = await DialogSvc.ShowDialogAsync<ViewLeaveDetails_dialog>(obj, new DialogParameters()
+            {
+                TrapFocus = true,
+                Modal = true,
+                Width = "500px",
+                Height = "auto",
+                PreventDismissOnOverlayClick = true,
+            });
+        DialogResult result = await _dialog.Result;
+        if (result.Cancelled)
+        {
+            StateHasChanged();
+            return;
+        }
+
+        if (result.Data is not null)
+        {
+            TblCons.LEAVEHISTORIES = await EmpSvc.GetAllLeaveHistoryForThisYear();
+            FilteredList = TblCons.LEAVEHISTORIES.OrderBy(d => GetStatusOrder(d.Status)).ThenByDescending(d => d.To).AsQueryable();
+        }
+    }
+
+    private void HandleSearchInput()
+    {
+        if (string.IsNullOrWhiteSpace(searchValue))
+        {
+            FilteredList = TblCons.LEAVEHISTORIES.OrderBy(d => GetStatusOrder(d.Status)).ThenByDescending(d => d.To).AsQueryable();
+            searchValue = string.Empty;
+        }
+        else
+        {
+            string searchTerm = searchValue.ToLower();
+
+            if (searchTerm.Length > 0)
+            {
+                IQueryable<Emp_LeaveHistoryT> temp = TblCons.LEAVEHISTORIES.Where(str => str.LeaveType!.Name.ToLower().Contains(searchTerm) ||
+                                    str.Employee!.FirstName.ToLower().Contains(searchTerm) ||
+                                    str.Employee!.LastName.ToLower().Contains(searchTerm)).AsQueryable();
+                if (temp.Count() > 0)
+                {
+                    FilteredList = temp;
+                }
+            }
+        }
+    }
+    private int GetStatusOrder(string status)
+    {
+        return status.ToLowerInvariant() switch
+        {
+            "pending" => 1,
+            "approved" => 2,
+            "rejected" => 3,
+            // Add more cases if needed
+            _ => int.MaxValue,// Any other status is placed at the end
+        };
+    }
+}

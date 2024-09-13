@@ -1,0 +1,12 @@
+﻿<div style="font-weight: 600;">
+    @Employee?.FirstName @Employee?.LastName
+</div>
+@code {
+    [Parameter] public int? EMPID { get; set; }
+
+    private EmployeeT? Employee;
+    protected override void OnParametersSet()
+    {
+        Employee = TblCons.EMPLOYEES.FirstOrDefault(x => x.Id == EMPID);        
+    }
+}

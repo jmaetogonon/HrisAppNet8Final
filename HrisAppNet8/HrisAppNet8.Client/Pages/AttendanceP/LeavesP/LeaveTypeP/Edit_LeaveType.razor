@@ -1,0 +1,73 @@
+﻿@implements IDialogContentComponent<LeaveTypesT>
+
+<!-- Header -->
+<FluentDialogHeader ShowDismiss="true">
+    <div class="d-flex flex-column">
+        <FluentLabel Typo="Typography.PaneHeader">
+            Update
+        </FluentLabel>
+        <FluentLabel Typo="Typography.Body" Style="color: #b2b4c6;">
+            Change the necessary information
+        </FluentLabel>
+    </div>
+</FluentDialogHeader>
+
+<!-- Body -->
+<EditForm Model="@Content" FormName="edit_form" OnValidSubmit="SaveButton">
+    <FluentDialogBody>
+        <DataAnnotationsValidator />
+
+        <FluentDialogBody>
+            <div class="form-group mb-3">
+                <label class="form-label">Leave Name</label>
+                <InputText @bind-Value="Content.Name" class="form-control" style="font-weight:500;" />
+                <ValidationMessage For="()=>Content.Name" />
+            </div>
+
+            <span style="font-size: 16px;color: #E38D0F;font-weight: 600;">Statistical Rule</span>
+
+            <div class="row">
+                <div class="col-sm-12 col-md-6">
+                    <div class="form-group mb-3">
+                        <label class="form-label">Min. unit</label>
+                        <InputNumber @bind-Value="Content.Unit" class="form-control" style="font-weight:500;" />
+                        <ValidationMessage For="()=>Content.Unit" />
+                    </div>
+                </div>
+                <div class="col-sm-12 col-md-6">
+                    <div class="form-group mb-3">
+                        <label class="form-label">-</label>
+                        <InputSelect @bind-Value="Content.Description" class="form-select">
+                            <option value="Day">Day</option>
+                        </InputSelect>
+                        <ValidationMessage For="()=>Content.Description" />
+                    </div>
+                </div>
+            </div>
+        </FluentDialogBody>
+
+    </FluentDialogBody>
+
+    <!-- Footer -->
+    <FluentDialogFooter>
+        <button @onclick="CancelAsync" type="button" class="btn btn-dialog-cancel">Cancel</button>
+        <button type="submit" class="btn btn-dialog-save">Save</button>
+    </FluentDialogFooter>
+</EditForm>
+
+@code {
+    [Parameter] public LeaveTypesT Content { get; set; } = default!;
+
+    [CascadingParameter] public FluentDialog Dialog { get; set; } = default!;
+
+
+    private async Task CancelAsync() => await Dialog.CancelAsync();
+
+
+    private async Task SaveButton()
+    {
+        await AttendanceSvc.UpdateLeaveTypes(Content);
+        await UserSvc.CreateAuditlog(ClaimCons.Emp_Id, TokenC.UPDATE_AUDIT, TokenC.CONTENTTYPE_AUDIT, "Leave Types");
+        await Dialog.CloseAsync(Content);
+    }
+}

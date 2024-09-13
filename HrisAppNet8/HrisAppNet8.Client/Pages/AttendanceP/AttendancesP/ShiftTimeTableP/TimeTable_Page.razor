@@ -1,0 +1,153 @@
+﻿@page "/shift-timetable-maintenance"
+@rendermode InteractiveAuto
+@attribute [Authorize(Roles = "CadAdmin, SysAdmin")]
+<PageTitle>Shift Timetable Maintenance</PageTitle>
+
+<FluentStack Orientation="Orientation.Vertical" VerticalGap="16">
+    <div style="width: 100%;">
+        <FluentGrid Justify="JustifyContent.SpaceBetween">
+            <FluentGridItem>
+                <FluentLabel Typo="Typography.H3"> Shift Timetable Maintenance </FluentLabel>
+            </FluentGridItem>
+            <FluentGridItem>
+                <FluentStack VerticalAlignment="VerticalAlignment.Center">
+                    <button @onclick="OpenAddDialog" type="button" class="btn btn-primary-page"> <FluentIcon Value="@(new Icons.Filled.Size20.Add())" /> Add</button>
+                </FluentStack>
+            </FluentGridItem>
+        </FluentGrid>
+    </div>
+    <div class="main-page-box" style="width: 100%;">
+        <FluentStack Orientation="Orientation.Vertical" VerticalGap="10">
+            <div class="d-flex justify-content-end" style="width: 100%;">
+                <div class="col-sm-12 col-md-3">
+                    <FluentSearch @ref=searchTest
+                                  @bind-Value="@searchValue"
+                                  @bind-Value:after=HandleSearchInput
+                                  Immediate="true"
+                                  Placeholder="Search"
+                                  Class="form-control main-page-search" Style="padding: 4px;" />
+                </div>
+
+            </div>
+            <div style="width: 100%;border-radius: 12px;">
+                <FluentDataGrid Items="@FilteredList" Pagination="@pagination" ShowHover="true" GenerateHeader="GenerateHeaderOption.Sticky">
+                    <ChildContent>
+                        <PropertyColumn Property="@(p => p.Timetable_Name)" Title="Timetable Name" Sortable="true" />
+                        <TemplateColumn Title="On-duty Time" Align="@Align.Center">
+                            @(context.OnDuty_Time?.ToString("HH:mm"))
+                        </TemplateColumn>
+                        <TemplateColumn Title="Off-duty Time" Align="@Align.Center">
+                            @(context.OffDuty_Time?.ToString("HH:mm"))
+                        </TemplateColumn>
+                        <TemplateColumn Title="Beginning C/In" Align="@Align.Center">
+                            @(context.OffDuty_Time?.ToString("HH:mm"))
+                        </TemplateColumn>
+                        <TemplateColumn Title="Ending C/In" Align="@Align.Center">
+                            @(context.Ending_C_In?.ToString("HH:mm"))
+                        </TemplateColumn>
+                        <TemplateColumn Title="Beginning C/Out" Align="@Align.Center">
+                            @(context.Begin_C_Out?.ToString("HH:mm"))
+                        </TemplateColumn>
+                        <TemplateColumn Title="Ending C/Out" Align="@Align.Center">
+                            @(context.Ending_C_Out?.ToString("HH:mm"))
+                        </TemplateColumn>
+                        <PropertyColumn Property="@(p => p.Workday_Count)" Title="Workday Count" Sortable="true" />
+                        <TemplateColumn Title="Actions" Align="@Align.End" Width=".8fr">
+                            <button type="button" class="btn btn-grid-update" @onclick="@(() => OpenEditDialog(context))"><FluentIcon Value="@(new Icons.Filled.Size20.Edit())" /></button>
+                        </TemplateColumn>
+                    </ChildContent>
+                    <EmptyContent>
+                        <FluentStack Orientation="Orientation.Vertical" HorizontalAlignment="HorizontalAlignment.Center">
+                            <img src="./images/displays/nodata.png" alt="no data image" style="width: 220px;" />
+                            <div> No Data Found.</div>
+                        </FluentStack>
+                    </EmptyContent>
+                </FluentDataGrid>
+
+                <FluentPaginator State="@pagination" />
+            </div>
+        </FluentStack>
+    </div>
+</FluentStack>
+
+@code {
+    IQueryable<ShiftTimetableT>? FilteredList;
+    PaginationState pagination = new PaginationState { ItemsPerPage = 15 };
+    FluentSearch? searchTest;
+    string? searchValue = string.Empty;
+    protected override async Task OnInitializedAsync()
+    {
+        TblCons.SHIFTTIMETABLES = await AttendanceSvc.GetAllTimeTable();
+        FilteredList = TblCons.SHIFTTIMETABLES.AsQueryable();
+    }
+    protected override void OnAfterRender(bool firstRender)
+    {
+        base.OnAfterRender(firstRender);
+    }
+
+    private async Task OpenEditDialog(ShiftTimetableT context)
+    {
+        var dialog = await DialogSvc.ShowDialogAsync<Edit_TimeTable>(context, new DialogParameters()
+            {
+                TrapFocus = true,
+                Modal = true,
+                Width = "600px",
+                Height = "auto",
+                PreventDismissOnOverlayClick = true
+            });
+
+        DialogResult? result = await dialog.Result;
+        if (result.Cancelled)
+        {
+            return;
+        }
+        if (result.Data is not null)
+        {
+            TblCons.SHIFTTIMETABLES = await AttendanceSvc.GetAllTimeTable();
+            FilteredList = TblCons.SHIFTTIMETABLES.AsQueryable();
+            ToastSvc.ShowSuccess("Updated Successfully");
+        }
+    }
+
+    private async Task OpenAddDialog()
+    {
+        var dialog = await DialogSvc.ShowDialogAsync<Add_TimeTable>(null!, new DialogParameters()
+            {
+                Modal = true,
+                Width = "600px",
+                Height = "auto",
+                PreventDismissOnOverlayClick = true,
+                TrapFocus = false
+            });
+
+        DialogResult? result = await dialog.Result;
+        if (result.Data is not null)
+        {
+            TblCons.SHIFTTIMETABLES = await AttendanceSvc.GetAllTimeTable();
+            FilteredList = TblCons.SHIFTTIMETABLES.AsQueryable();
+            ToastSvc.ShowSuccess("Added Successfully");
+        }
+    }
+
+    private void HandleSearchInput()
+    {
+        if (string.IsNullOrWhiteSpace(searchValue))
+        {
+            FilteredList = TblCons.SHIFTTIMETABLES.AsQueryable();
+            searchValue = string.Empty;
+        }
+        else
+        {
+            string searchTerm = searchValue.ToLower();
+
+            if (searchTerm.Length > 0)
+            {
+                IQueryable<ShiftTimetableT> temp = TblCons.SHIFTTIMETABLES.Where(str => str.Timetable_Name.ToLower().Contains(searchTerm)).AsQueryable();
+                if (temp.Count() > 0)
+                {
+                    FilteredList = temp;
+                }
+            }
+        }
+    }
+}

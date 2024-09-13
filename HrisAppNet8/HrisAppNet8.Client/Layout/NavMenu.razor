@@ -48,6 +48,12 @@
                 <FluentNavLink Href="/vacancies" Icon="@(new Icons.Regular.Size20.TextBulletListSquareWarning())">Vacancy</FluentNavLink>
                 <FluentNavLink Href="/required-manpower" Icon="@(new Icons.Regular.Size20.PersonTentative())">Plantilla</FluentNavLink>
             </FluentNavGroup>
+            <FluentNavGroup Id="Attendance" Title="Attendance" Icon="@(new Icons.Regular.Size20.Calendar())">
+                <FluentNavLink Href="/attendance-records" Icon="@(new Icons.Regular.Size20.CalendarArrowCounterclockwise())">Attendance Records</FluentNavLink>
+                <FluentNavLink Href="/shift-timetable-maintenance" Icon="@(new Icons.Regular.Size20.TableOffsetSettings())">Shift Timetable Maintenance</FluentNavLink>
+                <FluentNavLink Href="/leave-types" Icon="@(new Icons.Regular.Size20.TextBulletListSquareClock())">Leave Types</FluentNavLink>
+                <FluentNavLink Href="/leave-approvals" Icon="@(new Icons.Regular.Size20.ApprovalsApp())">Leave Approvals</FluentNavLink>
+            </FluentNavGroup>
             <FluentNavGroup Id="MasterData" Title="Master Data" Icon="@(new Icons.Regular.Size20.DatabaseMultiple())">
                 <FluentNavLink Href="/areas" Icon="@(new Icons.Regular.Size20.LocationRipple())">Area</FluentNavLink>
                 <FluentNavLink Href="/divisions" Icon="@(new Icons.Regular.Size20.BuildingPeople())">Division</FluentNavLink>
@@ -78,6 +84,10 @@
                 <FluentNavLink Href="/payroll-assist-report" Icon="@(new Icons.Regular.Size20.ReceiptMoney())">201 File for Payroll Assist</FluentNavLink>
             </FluentNavGroup>
             <hr class="nav-menu-hr" />
+            <FluentNavGroup Id="Settings" Title="Settings" Icon="@(new Icons.Regular.Size20.Settings())">
+                <FluentNavLink Href="/biometric-device" Icon="@(new Icons.Regular.Size20.Fingerprint())">Biometric Device</FluentNavLink>
+                <FluentNavLink Href="/extract-logs" Icon="@(new Icons.Regular.Size20.DocumentTextExtract())">Extract Logs</FluentNavLink>
+            </FluentNavGroup>
             <FluentNavGroup Id="Account" Title="Accounts" Icon="@(new Icons.Regular.Size20.PersonAccounts())">
                 <FluentNavLink Href="/users" Icon="@(new Icons.Regular.Size20.ShieldPerson())">Users</FluentNavLink>
                 <FluentNavLink Href="/audit-log" Icon="@(new Icons.Regular.Size20.BookArrowClockwise())">Audit Logs</FluentNavLink>

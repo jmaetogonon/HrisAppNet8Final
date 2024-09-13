@@ -1,0 +1,179 @@
+﻿@implements IDialogContentComponent
+<style>
+    fluent-text-field::part(root) {
+        background: none;
+    }
+
+    .form-control.fluent-timepicker, .form-control.fluent-datepicker {
+        padding: 2px;
+    }
+
+    fluent-text-field.invalid::part(root) {
+        outline: none !important;
+        padding-right: 16px !important;
+    }
+
+    fluent-text-field[role="combobox"]::part(root) {
+        font-size: 1rem;
+        font-weight: 400;
+        line-height: 1.5;
+        color: var(--bs-body-color);
+        appearance: none;
+        border: var(--bs-border-width) solid var(--bs-border-color);
+        background-color: var(--bs-body-bg);
+        background-clip: padding-box;
+        border-radius: var(--bs-border-radius);
+        transition: border-color .15s ease-in-out,box-shadow .15s ease-in-out;
+        height: 38px;
+    }
+</style>
+<!-- Header -->
+<FluentDialogHeader ShowDismiss="true">
+    <div class="d-flex flex-column">
+        <FluentLabel Typo="Typography.PaneHeader">
+            New Record
+        </FluentLabel>
+        <FluentLabel Typo="Typography.Body" Style="color: #b2b4c6;">
+            Fill out the necessary information
+        </FluentLabel>
+    </div>
+</FluentDialogHeader>
+
+<!-- Body -->
+<EditForm Model="@Obj" FormName="add_form" OnValidSubmit="SaveButton">
+    <DataAnnotationsValidator />
+
+    <FluentDialogBody>
+
+        @if (isShowAlert)
+        {
+            <div style="margin: 8px 0px;">
+                <FluentMessageBar Intent="@MessageIntent.Error" AllowDismiss="false">
+                    @alertmess
+                </FluentMessageBar>
+            </div>
+        }
+
+        <div class="form-group mb-2">
+            <label class="form-label">Employee</label>
+            <FluentAutocomplete TOption="EmployeeT"
+                                AutoComplete="off"
+                                OnOptionsSearch="@OnSearchAsync"
+                                OptionText="@(item => $"{item.FirstName} {item.MiddleName} {item.LastName}")"
+                                MaximumOptionsSearch="int.MaxValue"
+                                MaximumSelectedOptions="1"
+                                @bind-SelectedOptions="@SelectedItems"
+                                Appearance="FluentInputAppearance.Filled"
+                                Width="100%" />
+        </div>
+
+        <div class="row">
+            <div class="col-sm-12 col-md-6">
+                <div class="form-group mb-2">
+                    <label class="form-label">Date</label>
+                    <FluentDatePicker @bind-Value="@DateOnly" Class="form-control" />
+                </div>
+            </div>
+            <div class="col-sm-12 col-md-6">
+                <div class="form-group mb-2">
+                    <label class="form-label">Time</label>
+                    <FluentTimePicker @bind-Value="@TimeOnly" Class="form-control" />
+                </div>
+            </div>
+        </div>
+
+        <div class="form-group mb-3">
+            <label class="form-label">Type</label>
+            <InputSelect @bind-Value="Obj.AttendanceType" class="form-select">
+                <option value="Manual Entry">Manual Entry</option>
+                <option value="Biometric">Biometric</option>
+                <option value="Mobile App">Mobile App</option>
+            </InputSelect>
+        </div>
+
+        <div class="form-group mb-3">
+            <label class="form-label">Remarks</label>
+            <InputText @bind-Value="Obj.Remarks" class="form-control" />
+            <ValidationMessage For="()=>Obj.Remarks" />
+        </div>
+    </FluentDialogBody>
+
+    <!-- Footer -->
+    <FluentDialogFooter>
+        <button @onclick="CancelAsync" type="button" class="btn btn-dialog-cancel">Cancel</button>
+        @if (!isSaving)
+        {
+            <button type="submit" class="btn btn-dialog-save">Save</button>
+        }else
+        {
+            <button type="button" class="btn btn-dialog-save d-flex align-items-center gap-2 justify-content-between"><FluentProgressRing Width="20px">Saving</FluentProgressRing></button>
+        }
+    </FluentDialogFooter>
+</EditForm>
+
+@code {
+    [CascadingParameter] public FluentDialog Dialog { get; set; } = default!;
+
+    private BioModelT Obj { get; set; } = new();
+    private DateTime? DateOnly = DateTime.Now;
+    private DateTime? TimeOnly = DateTime.Now;
+
+    private bool isShowAlert;
+    private bool isSaving;
+    private string alertmess = "";
+
+    private async Task CancelAsync() => await Dialog.CancelAsync();
+
+    private async Task SaveButton()
+    {
+        var selectedemp = SelectedItems.FirstOrDefault();
+        if (selectedemp == null)
+        {
+            isShowAlert = true;
+            alertmess = "Select Employee.";
+            return;
+        }
+        if (DateOnly == null)
+        {
+            isShowAlert = true;
+            alertmess = "Enter Date.";
+            return;
+        }
+        if (TimeOnly == null)
+        {
+            isShowAlert = true;
+            alertmess = "Enter Time.";
+            return;
+        }
+
+        isSaving = true;
+        var hours = TimeOnly.Value.Hour;
+        var minutes = TimeOnly.Value.Minute;
+        var seconds = TimeOnly.Value.Second;
+
+        // Combine date from MudDatePicker with time components
+        Obj.TimeOnlyRecord = new DateTime(DateOnly.Value.Year, DateOnly.Value.Month, DateOnly.Value.Day, hours, minutes, seconds);
+        Obj.DateOnlyRecord = (DateTime)DateOnly!.Value.Date;
+        Obj.DateTimeRecord = Obj.TimeOnlyRecord.ToString("M/dd/yyyy hh:mm:ss tt");
+        Obj.IPAddress = "-";
+        Obj.IndRegID = Convert.ToInt32(TblCons.PAYROLLS.FirstOrDefault(e => e.Verify_Id.Equals(selectedemp.Verify_Id))!.BiometricID);
+        Obj.Remarks = string.IsNullOrEmpty(Obj.Remarks) ? "-" : Obj.Remarks;
+
+        await AttendanceSvc.CreateObj(Obj);
+        await UserSvc.CreateAuditlog(ClaimCons.Emp_Id, TokenC.CREATE_AUDIT, TokenC.MODELTYPE_AUDIT, "Attendance");
+        await Dialog.CloseAsync(Obj);
+    }
+    #region AUTOCOMPLETE
+    IEnumerable<EmployeeT> SelectedItems = Array.Empty<EmployeeT>();
+    private async Task OnSearchAsync(OptionsSearchEventArgs<EmployeeT> e)
+    {
+        await Task.Delay(10);
+
+        var emplist = TblCons.EMPLOYEES.Where(e => e.StatusId == 1);
+
+        e.Items = emplist.Where(i => i.FirstName.Contains(e.Text, StringComparison.InvariantCultureIgnoreCase) ||
+                                            i.LastName.Contains(e.Text, StringComparison.InvariantCultureIgnoreCase))
+                              .OrderBy(i => i.FirstName);
+    }
+    #endregion
+}

@@ -1,0 +1,139 @@
+﻿@implements IDialogContentComponent<ShiftTimetableT>
+
+<style>
+        fluent-text-field::part(root) {
+            background: none;
+        }
+
+        .form-control.fluent-timepicker {
+            padding: 2px;
+        }
+    fluent-text-field.invalid::part(root) {
+            outline: none !important;
+            padding-right: 16px !important;
+    }
+</style>
+<!-- Header -->
+<FluentDialogHeader ShowDismiss="true">
+    <div class="d-flex flex-column">
+        <FluentLabel Typo="Typography.PaneHeader">
+            Update
+        </FluentLabel>
+        <FluentLabel Typo="Typography.Body" Style="color: #b2b4c6;">
+            Fill out the necessary information
+        </FluentLabel>
+    </div>
+</FluentDialogHeader>
+
+<!-- Body -->
+<EditForm Model="@Content" FormName="add_form" OnValidSubmit="SaveButton">
+    <DataAnnotationsValidator />
+
+    <FluentDialogBody>
+        <div class="form-group mb-2">
+            <label class="form-label">Timetable Name</label>
+            <InputText @bind-Value="Content.Timetable_Name" class="form-control" style="font-weight:500;" />
+            <ValidationMessage For="()=>Content.Timetable_Name" />
+        </div>
+
+        <div class="row">
+            <div class="col-sm-12 col-md-6">
+                <div class="form-group mb-2">
+                    <label class="form-label">On-duty Time</label>
+                    <FluentTimePicker @bind-Value="@Content.OnDuty_Time" Class="form-control" />
+                    <ValidationMessage For="()=>Content.OnDuty_Time" />
+                </div>
+            </div>
+            <div class="col-sm-12 col-md-6">
+                <div class="form-group mb-2">
+                    <label class="form-label">Off-duty Time</label>
+                    <FluentTimePicker @bind-Value="@Content.OffDuty_Time" Class="form-control" />
+                    <ValidationMessage For="()=>Content.OffDuty_Time" />
+                </div>
+            </div>
+        </div>
+
+        <div class="form-group mb-2">
+            <label class="form-label">Late Time(Mins)</label>
+            <InputNumber @bind-Value="Content.Late_Time" class="form-control" />
+            <ValidationMessage For="()=>Content.Late_Time" />
+        </div>
+
+        <div class="form-group mb-2">
+            <label class="form-label">Leave Early Time(Mins)</label>
+            <InputNumber @bind-Value="Content.LeaveEarly_Time" class="form-control" />
+            <ValidationMessage For="()=>Content.LeaveEarly_Time" />
+        </div>
+
+        <div class="row">
+            <div class="col-sm-12 col-md-6">
+                <div class="form-group mb-2">
+                    <label class="form-label">Beginning In</label>
+                    <FluentTimePicker @bind-Value="@Content.Begin_C_In" Class="form-control" />
+                    <ValidationMessage For="()=>Content.Begin_C_In" />
+                </div>
+            </div>
+            <div class="col-sm-12 col-md-6">
+                <div class="form-group mb-2">
+                    <label class="form-label">Ending In</label>
+                    <FluentTimePicker @bind-Value="@Content.Ending_C_In" Class="form-control" />
+                    <ValidationMessage For="()=>Content.Ending_C_In" />
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-sm-12 col-md-6">
+                <div class="form-group mb-2">
+                    <label class="form-label">Beginning Out</label>
+                    <FluentTimePicker @bind-Value="@Content.Begin_C_Out" Class="form-control" />
+                    <ValidationMessage For="()=>Content.Begin_C_Out" />
+                </div>
+            </div>
+            <div class="col-sm-12 col-md-6">
+                <div class="form-group mb-2">
+                    <label class="form-label">Ending Out</label>
+                    <FluentTimePicker @bind-Value="@Content.Ending_C_Out" Class="form-control" />
+                    <ValidationMessage For="()=>Content.Ending_C_Out" />
+                </div>
+            </div>
+        </div>
+
+        <div class="form-group mb-2">
+            <label class="form-label">Count as Workday</label>
+            <InputNumber @bind-Value="Content.Workday_Count" class="form-control" />
+            <ValidationMessage For="()=>Content.Workday_Count" />
+        </div>
+        <div class="form-group mb-2">
+            <label class="form-label">Count as minute(minute)</label>
+            <InputNumber @bind-Value="Content.Minute_Count" class="form-control" />
+            <ValidationMessage For="()=>Content.Minute_Count" />
+        </div>
+
+        <FluentStack HorizontalAlignment="HorizontalAlignment.Center" Style="margin-top: 16px;">
+            <FluentCheckbox @bind-Value="@Content.Must_C_In" Label="Must C/In" />
+            <FluentCheckbox @bind-Value="@Content.Must_C_Out" Label="Must C/Out" />
+        </FluentStack>
+
+    </FluentDialogBody>
+
+    <!-- Footer -->
+    <FluentDialogFooter>
+        <button @onclick="CancelAsync" type="button" class="btn btn-dialog-cancel">Cancel</button>
+        <button type="submit" class="btn btn-dialog-save">Save</button>
+    </FluentDialogFooter>
+</EditForm>
+
+@code {
+    [Parameter] public ShiftTimetableT Content { get; set; } = default!;
+    [CascadingParameter] public FluentDialog Dialog { get; set; } = default!;
+
+    private async Task CancelAsync() => await Dialog.CancelAsync();
+
+    private async Task SaveButton()
+    {
+        await AttendanceSvc.UpdateTimeTable(Content);
+        await UserSvc.CreateAuditlog(ClaimCons.Emp_Id, TokenC.UPDATE_AUDIT, TokenC.CONTENTTYPE_AUDIT, "Shift Timetable");
+        await Dialog.CloseAsync(Content);
+    }
+}

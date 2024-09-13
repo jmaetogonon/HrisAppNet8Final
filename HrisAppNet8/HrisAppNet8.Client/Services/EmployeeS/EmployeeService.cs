@@ -417,6 +417,12 @@ namespace HrisAppNet8.Client.Services.EmployeeS
             var response = await obj.Content.ReadFromJsonAsync<List<Emp_LeaveHistoryT>>();
             return response!;
         }
+        public async Task<List<Emp_LeaveHistoryT>> GetAllLeaveHistoryForThisYear()
+        {
+            var obj = await http.GetAsync($"api/Employee/GetAllLeaveHistoryForThisYear");
+            var response = await obj.Content.ReadFromJsonAsync<List<Emp_LeaveHistoryT>>();
+            return response!;
+        }
 
         #endregion LEAVE CREDIT
 

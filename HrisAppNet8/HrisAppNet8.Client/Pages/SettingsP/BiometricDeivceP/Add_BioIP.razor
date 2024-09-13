@@ -1,0 +1,77 @@
+﻿@implements IDialogContentComponent
+<!-- Header -->
+<FluentDialogHeader ShowDismiss="true">
+    <div class="d-flex flex-column">
+        <FluentLabel Typo="Typography.PaneHeader">
+            New Device
+        </FluentLabel>
+        <FluentLabel Typo="Typography.Body" Style="color: #b2b4c6;">
+            Fill out the necessary information
+        </FluentLabel>
+    </div>
+</FluentDialogHeader>
+
+<!-- Body -->
+<EditForm Model="@Obj" FormName="add_form" OnValidSubmit="SaveButton">
+    <DataAnnotationsValidator />
+
+    <FluentDialogBody>
+        <div class="form-group mb-2">
+            <label class="form-label">Area</label>
+            <InputSelect @bind-Value="Obj.AreaId" class="form-select">
+                <option style="color: #c4c4c4" value="0"></option>
+                @foreach (var item in TblCons.AREAS)
+                {
+                    <option value="@item.Id">@item.Name</option>
+                }
+            </InputSelect>
+            <ValidationMessage For="()=>Obj.AreaId" />
+        </div>
+        <div class="form-group mb-2">
+            <label class="form-label">IP Address</label>
+            <InputText @bind-Value="Obj.IP_Address" class="form-control" style="font-weight:500;" />
+            <ValidationMessage For="()=>Obj.IP_Address" />
+        </div>
+        <div class="form-group mb-2">
+            <label class="form-label">Port</label>
+            <InputNumber @bind-Value="Obj.Port" class="form-control" style="font-weight:500;" />
+            <ValidationMessage For="()=>Obj.Port" />
+        </div>
+        <div class="form-group mb-2">
+            <label class="form-label">Device Info</label>
+            <InputText @bind-Value="Obj.Device_Info" class="form-control" style="font-weight:500;" />
+            <ValidationMessage For="()=>Obj.Device_Info" />
+        </div>
+        <div class="form-group mb-2">
+            <label class="form-label">Machine</label>
+            <InputNumber @bind-Value="Obj.Machine" class="form-control" style="font-weight:500;" />
+            <ValidationMessage For="()=>Obj.Machine" />
+        </div>
+    </FluentDialogBody>
+
+    <!-- Footer -->
+    <FluentDialogFooter>
+        <button @onclick="CancelAsync" type="button" class="btn btn-dialog-cancel">Cancel</button>
+        <button type="submit" class="btn btn-dialog-save">Save</button>
+    </FluentDialogFooter>
+</EditForm>
+
+@code {
+    [CascadingParameter] public FluentDialog Dialog { get; set; } = default!;
+
+    private BioIPModel Obj { get; set; } = new();
+    // bool? canceled;
+
+
+    private async Task SaveButton()
+    {
+        await AttendanceSettingSvc.CreateObj(Obj);
+        await UserSvc.CreateAuditlog(ClaimCons.Emp_Id, TokenC.CREATE_AUDIT, TokenC.MODELTYPE_AUDIT, "Biometric Device");
+        await Dialog.CloseAsync(Obj);
+    }
+
+   
+
+    private async Task CancelAsync() => await Dialog.CancelAsync();
+
+}

@@ -14,6 +14,8 @@ global using ShareLibrary.Models.StaticDataM;
 global using ShareLibrary.Models.AttendanceM;
 global using ShareLibrary.Models.UserM;
 global using ShareLibrary.Models.UserM.DTO;
+global using ShareLibrary.Models.SettingsM;
+global using ShareLibrary.Models.AttendanceM.AttendancesM;
 global using Microsoft.AspNetCore.Components;
 global using Microsoft.AspNetCore.Components.Forms;
 global using Microsoft.FluentUI.AspNetCore.Components;
@@ -37,6 +39,8 @@ using ShareLibrary.Interfaces.IStaticData;
 using ShareLibrary.Interfaces.IUser;
 using ShareLibrary.Interfaces.IAttendance;
 using HrisAppNet8.Client.Services.AttendanceS;
+using ShareLibrary.Interfaces.ISettings.ForAttendance;
+using HrisAppNet8.Client.Services.SettingS.AttendanceSettingS;
 
 var builder = WebAssemblyHostBuilder.CreateDefault(args);
 
@@ -81,8 +85,10 @@ builder.Services.AddScoped<IAssetSubCategory2, AssetSubCategory2Service>();
 builder.Services.AddScoped<IAccessoryAsset, AccessoryAssetService>();
 builder.Services.AddScoped<ILicenseAsset, LicenseAssetService>();
 builder.Services.AddScoped<IConsumableAsset,ConsumableAssetService>();
-
 builder.Services.AddScoped<IMainAsset, MainAssetService>();
+
+builder.Services.AddScoped<IAttendanceSettings, AttendanceSettingService>();
+
 
 builder.Services.AddScoped<IUserM, UserService>();
 

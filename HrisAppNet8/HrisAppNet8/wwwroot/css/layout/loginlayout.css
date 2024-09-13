@@ -149,29 +149,35 @@
 
 .btniconlink {
     background-color: #fff;
-    color: #ef4c50;
     border-radius: 50%;
     transition: all .5s ease;
 }
 
     .btniconlink:hover {
         transform: scale(1.1);
+        background-color: #fff;
     }
 
-    .btniconlink img {
-        height: 15px;
+    .btniconlink .bi {
+        font-size: 12px;
+    }
+    .btniconlink .bi-facebook {
+        color: #2c4256;
+    }
+    .btniconlink .bi-instagram {
+        color: #ef4c50;
     }
 
-    .btniconlink .mud-svg-icon {
-        font-size: 15px;
+    .btniconlink .bi-linkedin {
+        color: #016fac;
     }
-/*#region WAVES */
-.testbox {
-    overflow-x: hidden;
-    overflow-y: hidden;
-    height: 100%;
-    border-radius: 20px;
-}
+    /*#region WAVES */
+    .testbox {
+        overflow-x: hidden;
+        overflow-y: hidden;
+        height: 100%;
+        border-radius: 20px;
+    }
 
 .boxcss {
     position: relative;

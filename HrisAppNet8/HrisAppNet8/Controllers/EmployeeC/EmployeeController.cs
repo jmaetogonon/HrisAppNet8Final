@@ -439,6 +439,13 @@ namespace HrisAppNet8.Controllers.EmployeeC
             return Ok(obj);
         }
 
+        [HttpGet("GetAllLeaveHistoryForThisYear()")]
+        public async Task<ActionResult<List<Emp_LeaveHistoryT>>> GetAllLeaveHistoryForThisYear()
+        {
+            var obj = await irepo.GetAllLeaveHistoryForThisYear();
+            return Ok(obj);
+        }
+
         #endregion FOR EVAL
 
         //====================================================================================================================================================================

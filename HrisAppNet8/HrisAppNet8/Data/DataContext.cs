@@ -1,4 +1,6 @@
 ﻿using ShareLibrary.Models.AttendanceM;
+using ShareLibrary.Models.AttendanceM.AttendancesM;
+using ShareLibrary.Models.SettingsM;
 
 namespace HrisAppNet8.Data
 {
@@ -106,6 +108,14 @@ namespace HrisAppNet8.Data
 
         //ATTENDANCE
         public DbSet<LeaveTypesT> LeaveTypesT { get; set; }
+        public DbSet<ShiftTimetableT> ShiftTimetableT { get; set; }
+        public DbSet<BioModelT> BioModelT { get; set; }
+        public DbSet<BioModelArchiveT> BioModelArchiveT { get; set; }
+
+        //SETTINGS
+        public DbSet<BioIPModel> BioIPModel { get; set; }
+        public DbSet<ExtractLogsModel> ExtractLogsModel { get; set; }
+        public DbSet<ExtractLogsModelArchive> ExtractLogsModelArchive { get; set; }
 
 
     }

@@ -1,0 +1,270 @@
+﻿@page "/attendance-records"
+@rendermode InteractiveAuto
+@attribute [Authorize(Roles = "CadAdmin, SysAdmin")]
+<PageTitle>Attendance Records</PageTitle>
+
+<FluentStack Orientation="Orientation.Vertical" VerticalGap="16">
+    <div style="width: 100%;">
+        <FluentGrid Justify="JustifyContent.SpaceBetween">
+            <FluentGridItem>
+                <FluentLabel Typo="Typography.H3"> Attendance Records </FluentLabel>
+            </FluentGridItem>
+            <FluentGridItem>
+                <FluentStack VerticalAlignment="VerticalAlignment.Center">
+
+                    <button class="btn-secondary-expanding" @onclick="OnCleanLogs">
+                        @if (!_processingClean)
+                        {
+                            <div class="sign"><FluentIcon Value="@(new Icons.Filled.Size20.Broom())" /></div>
+                            <div class="text">Clean Logs</div>
+                        }
+                        else
+                        {
+                            <div class="sign">
+                                <FluentProgressRing Width="20px"></FluentProgressRing>
+                            </div>
+                            <div class="text">Cleaning</div>
+                        }
+                    </button>
+
+                    <button @onclick="OpenAddDialog" type="button" class="btn btn-primary-page" style="min-width: 155px;"> <FluentIcon Value="@(new Icons.Filled.Size20.Add())" /> Add Record</button>
+                </FluentStack>
+            </FluentGridItem>
+        </FluentGrid>
+    </div>
+    <div class="main-page-box" style="width: 100%;">
+        <FluentStack Orientation="Orientation.Vertical" VerticalGap="10">
+            <div class="d-flex justify-content-end" style="width: 100%;">
+                <div class="col-sm-12 col-md-3">
+                    <FluentSearch @ref=searchTest
+                                  @bind-Value="@searchValue"
+                                  @bind-Value:after=HandleSearchInput
+                                  Immediate="true"
+                                  Placeholder="Search"
+                                  Class="form-control main-page-search" Style="padding: 4px;" />
+                </div>
+            </div>
+            <div style="width: 100%;border-radius: 12px;">
+                <FluentDataGrid Items="@FilteredList" Pagination="@pagination" ShowHover="true" GenerateHeader="GenerateHeaderOption.Sticky">
+                    <ChildContent>
+                        <TemplateColumn Title="Employee">
+                            @if (context.Verify_Id == "")
+                            {
+                                <div>--</div>
+                            }
+                            else
+                            {
+                                <FluentStack Orientation="Orientation.Vertical" VerticalGap="0" Wrap="true">
+                                    <label style="font-weight: 600;font-size:14px;cursor: pointer;">@context?.Firstname @context?.Lastname</label>
+                                    <label style="font-size:12px;color: #757A90;cursor: pointer;">@context?.Area</label>
+                                </FluentStack>
+                            }
+                        </TemplateColumn>
+                        <PropertyColumn Property="@(p => p.IndRegID)" Title="Biometric ID" Sortable="true" />
+                        <TemplateColumn Title="Date">
+                            <div class="d-flex flex-column">
+                                <div style="font-weight:600">@context.TimeOnlyRecord.ToString("hh:mm tt")</div>
+                                <div style="font-size: 12px;color: #757A90;">@context.DateOnlyRecord.ToString("MMM dd yyyy")</div>
+                            </div>
+                        </TemplateColumn>
+                        <PropertyColumn Property="@(p => p.AttendanceType)" Title="Type" Sortable="true" />
+                        <PropertyColumn Property="@(p => p.Remarks)" Title="Remarks" Sortable="true" />
+                    </ChildContent>
+                    <EmptyContent>
+                        <FluentStack Orientation="Orientation.Vertical" HorizontalAlignment="HorizontalAlignment.Center">
+                            <img src="./images/displays/nodata.png" alt="no data image" style="width: 220px;" />
+                            <div> No Data Found.</div>
+                        </FluentStack>
+                    </EmptyContent>
+                </FluentDataGrid>
+
+                <FluentPaginator State="@pagination" />
+            </div>
+        </FluentStack>
+    </div>
+</FluentStack>
+
+@code {
+    IQueryable<AttendaceDTO>? FilteredList;
+    PaginationState pagination = new PaginationState { ItemsPerPage = 15 };
+    FluentSearch? searchTest;
+    string? searchValue = string.Empty;
+
+    private int selectedLocation;
+    private DateTime? dateextract = DateTime.Today;
+    private bool _processingClean;
+
+    protected override async Task OnInitializedAsync()
+    {
+        TblCons.EMPLOYEES = await EmpSvc.GetAllObj();
+        TblCons.PAYROLLS = await EmpSvc.GetAllPayrollList();
+
+
+        await LoadList();
+    }
+
+    private async Task OpenAddDialog()
+    {
+        var dialog = await DialogSvc.ShowDialogAsync<Add_Attendance>(null!, new DialogParameters()
+            {
+                Modal = true,
+                Width = "500px",
+                Height = "auto",
+                PreventDismissOnOverlayClick = true,
+                TrapFocus = false
+            });
+
+        DialogResult? result = await dialog.Result;
+        if (result.Data is not null)
+        {
+            await LoadList();
+            ToastSvc.ShowSuccess("Added Successfully");
+        }
+
+    }
+
+    private async Task LoadList()
+    {
+        TblCons.ATTENDACERECORDS = await AttendanceSvc.GetAllObj();
+        List<AttendaceDTO> FORFINALLIST = [];
+        foreach (var item in TblCons.ATTENDACERECORDS)
+        {
+            AttendaceDTO dummymodel = new();
+            var currentpayroll = TblCons.PAYROLLS.FirstOrDefault(e => e.BiometricID == item.IndRegID.ToString());
+            if (currentpayroll == null)
+            {
+                dummymodel = new()
+                    {
+                        Id = item.Id,
+                        Verify_Id = "",
+                        Firstname = "",
+                        Lastname = "",
+                        Area = "",
+                        MachineNumber = item.MachineNumber,
+                        IndRegID = item.IndRegID,
+                        DateTimeRecord = item.DateTimeRecord,
+                        DateOnlyRecord = item.DateOnlyRecord,
+                        TimeOnlyRecord = item.TimeOnlyRecord,
+                        AttendanceType = item.AttendanceType,
+                        IPAddress = item.IPAddress,
+                        Remarks = item.Remarks,
+                    };
+            }
+            else
+            {
+                var currentemployee = TblCons.EMPLOYEES.FirstOrDefault(x => x.Verify_Id == currentpayroll?.Verify_Id); dummymodel = new()
+                    {
+                        Id = item.Id,
+                        Verify_Id = currentemployee!.Verify_Id,
+                        Firstname = currentemployee!.FirstName,
+                        Lastname = currentemployee!.LastName,
+                        Area = currentemployee!.Area!.Name,
+                        MachineNumber = item.MachineNumber,
+                        IndRegID = item.IndRegID,
+                        DateTimeRecord = item.DateTimeRecord,
+                        DateOnlyRecord = item.DateOnlyRecord,
+                        TimeOnlyRecord = item.TimeOnlyRecord,
+                        AttendanceType = item.AttendanceType,
+                        IPAddress = item.IPAddress,
+                        Remarks = item.Remarks,
+                    };
+            }
+
+            FORFINALLIST.Add(dummymodel);
+        }
+        FilteredList = FORFINALLIST.AsQueryable();
+
+    }
+
+    private async Task OnCleanLogs()
+    {
+        _processingClean = true;
+        ToastSvc.ShowInfo("Archiving. Please wait...");
+
+        var res = await AttendanceSvc.CleanAttendance();
+        if (res == 1)
+        {
+            ToastSvc.ShowSuccess("Archiving succeeded.");
+            _processingClean = false;
+        }
+        else
+        {
+            ToastSvc.ShowError("Archiving failed.");
+            _processingClean = false;
+        }
+        await LoadList();
+    }
+
+    private void HandleSearchInput()
+    {
+        List<AttendaceDTO> FORFINALLIST = [];
+        foreach (var item in TblCons.ATTENDACERECORDS)
+        {
+            AttendaceDTO dummymodel = new();
+            var currentpayroll = TblCons.PAYROLLS.FirstOrDefault(e => e.BiometricID == item.IndRegID.ToString());
+            if (currentpayroll == null)
+            {
+                dummymodel = new()
+                    {
+                        Id = item.Id,
+                        Verify_Id = "",
+                        Firstname = "",
+                        Lastname = "",
+                        Area = "",
+                        MachineNumber = item.MachineNumber,
+                        IndRegID = item.IndRegID,
+                        DateTimeRecord = item.DateTimeRecord,
+                        DateOnlyRecord = item.DateOnlyRecord,
+                        TimeOnlyRecord = item.TimeOnlyRecord,
+                        AttendanceType = item.AttendanceType,
+                        IPAddress = item.IPAddress,
+                        Remarks = item.Remarks,
+                    };
+            }
+            else
+            {
+                var currentemployee = TblCons.EMPLOYEES.FirstOrDefault(x => x.Verify_Id == currentpayroll?.Verify_Id); dummymodel = new()
+                    {
+                        Id = item.Id,
+                        Verify_Id = currentemployee!.Verify_Id,
+                        Firstname = currentemployee!.FirstName,
+                        Lastname = currentemployee!.LastName,
+                        Area = currentemployee!.Area!.Name,
+                        MachineNumber = item.MachineNumber,
+                        IndRegID = item.IndRegID,
+                        DateTimeRecord = item.DateTimeRecord,
+                        DateOnlyRecord = item.DateOnlyRecord,
+                        TimeOnlyRecord = item.TimeOnlyRecord,
+                        AttendanceType = item.AttendanceType,
+                        IPAddress = item.IPAddress,
+                        Remarks = item.Remarks,
+                    };
+            }
+
+            FORFINALLIST.Add(dummymodel);
+        }
+        FilteredList = FORFINALLIST.AsQueryable();
+
+        if (string.IsNullOrWhiteSpace(searchValue))
+        {
+            FilteredList = FORFINALLIST.AsQueryable();
+            searchValue = string.Empty;
+        }
+        else
+        {
+            string searchTerm = searchValue.ToLower();
+
+            if (searchTerm.Length > 0)
+            {
+                IQueryable<AttendaceDTO> temp = FORFINALLIST.Where(str => str.IndRegID.ToString().ToLower().Contains(searchTerm) ||
+                                    str.Area.ToString().ToLower().Contains(searchTerm) ||
+                                    str.Firstname.ToString().ToLower().Contains(searchTerm) ||
+                                    str.Lastname.ToString().ToLower().Contains(searchTerm)).AsQueryable();
+                if (temp.Count() > 0)
+                {
+                    FilteredList = temp;
+                }
+            }
+        }
+    }
+}

@@ -140,6 +140,7 @@ namespace ShareLibrary.Interfaces.IEmployee
 
         Task CreateLeaveHistory(Emp_LeaveHistoryT model);
         Task<List<Emp_LeaveHistoryT>> GetAllLeaveHistoryByEmpForThisYear(int empid);
+        Task<List<Emp_LeaveHistoryT>> GetAllLeaveHistoryForThisYear();
         Task<Emp_LeaveHistoryT> UpdateLeaveStatus(Emp_LeaveHistoryT model);
 
         #endregion LEAVE CREDITS

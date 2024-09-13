@@ -38,6 +38,7 @@
         //EMPLOYEE
         public List<EmployeeT> EMPLOYEES { get; set; } = [];
         public List<Emp_EvaluationT> FOREVALUATIONS { get; set; } = [];
+        public List<Emp_PayrollT> PAYROLLS { get; set; } = [];
 
         //ASSET MASTER DATA
         public List<AssetTypesT> ASSTYPES { get; set; } = [];
@@ -54,12 +55,19 @@
 
         //ATTENDANCE
         public List<LeaveTypesT> LEAVETYPES { get; set; } = [];
+        public List<ShiftTimetableT> SHIFTTIMETABLES { get; set; } = [];
+        public List<Emp_LeaveHistoryT> LEAVEHISTORIES { get; set; } = [];
+
         //USERS
         public List<UserMasterT> USERS { get; set; } = [];
         public List<UserRoleT> USERROLES { get; set; } = [];
         public List<AuditlogsT> AUDITLOGS { get; set; } = [];
         public List<string> EXISTINGEMPIDINUSERS { get; set; } = [];
 
+        //ATTENDANCE SETTINGS
+        public List<BioIPModel> BIOMETRICDEVICES { get; set; } = [];
+        public List<ExtractLogsModel> EXTRACTLOGS { get; set; } = [];
+        public List<BioModelT> ATTENDACERECORDS { get; set; } = [];
 
         //PARAMETERS
         public List<SubPositionT> ALLSELECTEDSUBPOS = [];

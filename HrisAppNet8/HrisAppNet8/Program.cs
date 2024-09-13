@@ -8,6 +8,7 @@ global using ShareLibrary.Interfaces.IMasterData;
 global using ShareLibrary.Interfaces.IStaticData;
 global using ShareLibrary.Interfaces.IUser;
 global using ShareLibrary.Interfaces.IAttendance;
+global using ShareLibrary.Interfaces.ISettings.ForAttendance;
 global using ShareLibrary.Models.AnnouncementM;
 global using ShareLibrary.Models.AssetMasterDataM;
 global using ShareLibrary.Models.EmployeeM;
@@ -21,6 +22,8 @@ global using ShareLibrary.Models.AssetMonitoringM.License;
 global using ShareLibrary.Models.AssetMonitoringM.Accessory;
 global using ShareLibrary.Models.AssetMonitoringM.MainAss;
 global using ShareLibrary.Models.AttendanceM;
+global using ShareLibrary.Models.SettingsM;
+global using ShareLibrary.Models.AttendanceM.AttendancesM;
 using HrisAppNet8.Client.GlobalService;
 using HrisAppNet8.Client.Services.ExportExcelS;
 using HrisAppNet8.Components;
@@ -35,6 +38,7 @@ using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.FluentUI.AspNetCore.Components;
 using Microsoft.FluentUI.AspNetCore.Components.Components.Tooltip;
 using HrisAppNet8.Implementations.AttendaceR;
+using HrisAppNet8.Implementations.SettingsR.AttendanceSettingsRepo;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -107,6 +111,8 @@ builder.Services.AddScoped<ILicenseAsset, LicenseAssetRepo>();
 builder.Services.AddScoped<IConsumableAsset, ConsumableRepo>();
 
 builder.Services.AddScoped<IMainAsset, MainAssetRepo>();
+
+builder.Services.AddScoped<IAttendanceSettings, AttendanceSettingRepo>();
 
 builder.Services.AddTransient<GClaimService>();
 builder.Services.AddTransient<GlobalConfService>();
