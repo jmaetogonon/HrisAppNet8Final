@@ -1,0 +1,22 @@
+﻿<FluentNavLink Href="/dashboard" Match="NavLinkMatch.All" Icon="@(new Icons.Regular.Size20.Home())" IconColor="Color.Accent">Dashboard</FluentNavLink>
+<FluentNavLink Href="/announcements" Match="NavLinkMatch.All" Icon="@(new Icons.Regular.Size20.MegaphoneLoud())" IconColor="Color.Accent">Announcement</FluentNavLink>
+
+<hr class="nav-menu-hr" />
+<FluentNavLink Href="/employee-assets" Match="NavLinkMatch.All" Icon="@(new Icons.Regular.Size20.PersonDesktop())" IconColor="Color.Accent">Employee Assets</FluentNavLink>
+<hr class="nav-menu-hr" />
+
+<FluentNavGroup Id="AssetMasterData" Title="Asset Master Data" Icon="@(new Icons.Regular.Size20.DatabasePlugConnected())">
+    <FluentNavLink Href="/asset-types" Icon="@(new Icons.Regular.Size20.Apps())">Types</FluentNavLink>
+    <FluentNavLink Href="/asset-categories" Icon="@(new Icons.Regular.Size20.Album())">Category</FluentNavLink>
+    <FluentNavLink Href="/asset-sub-categories" Icon="@(new Icons.Regular.Size20.Archive())">Sub Category</FluentNavLink>
+    <FluentNavLink Href="/asset-sub-categories2" Icon="@(new Icons.Regular.Size20.ArchiveMultiple())">Sub Category 2</FluentNavLink>
+</FluentNavGroup>
+<FluentNavGroup Id="AssetMonitor" Title="Asset Monitoring" Icon="@(new Icons.Regular.Size20.DesktopKeyboard())">
+    <FluentNavLink Href="/main-asset" Icon="@(new Icons.Regular.Size20.PhoneLaptop())">Main Asset</FluentNavLink>
+    <FluentNavLink Href="/asset-accessories" Icon="@(new Icons.Regular.Size20.Keyboard())">Accessory</FluentNavLink>
+    <FluentNavLink Href="/asset-licenses" Icon="@(new Icons.Regular.Size20.DocumentKey())">License</FluentNavLink>
+    <FluentNavLink Href="/asset-consumables" Icon="@(new Icons.Regular.Size20.ShoppingBag())">Consumables</FluentNavLink>
+</FluentNavGroup>
+@code {
+
+}

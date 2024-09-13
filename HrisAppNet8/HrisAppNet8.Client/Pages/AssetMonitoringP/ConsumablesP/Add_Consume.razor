@@ -153,8 +153,8 @@
     <button @onclick="CancelAsync" type="button" class="btn btn-dialog-cancel">Cancel</button>
     @if (isSaving)
     {
-        <button disabled type="button" class="btn btn-dialog-save">
-            <FluentProgressRing></FluentProgressRing>
+        <button type="button" class="btn btn-dialog-save d-flex align-items-center justify-content-center gap-2">
+            <FluentProgressRing Width="20px"></FluentProgressRing>
             Save
         </button>
     }

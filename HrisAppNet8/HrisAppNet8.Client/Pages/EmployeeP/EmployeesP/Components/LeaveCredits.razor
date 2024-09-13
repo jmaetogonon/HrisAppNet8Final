@@ -126,23 +126,23 @@
     [Parameter] public EmployeeT EmployeeObj { get; set; } = new();
     [Parameter] public List<Emp_LeaveHistoryT> MyHistories { get; set; } = [];
 
-    [Parameter] public double countSl { get; set; }
-    [Parameter] public double countEl { get; set; }
-    [Parameter] public double countMl { get; set; }
-    [Parameter] public double countPl { get; set; }
-    [Parameter] public double countVl { get; set; }
-    [Parameter] public double countOl { get; set; }
+    [Parameter] public double countSl { get; set; }=0;
+    [Parameter] public double countEl { get; set; }=0;
+    [Parameter] public double countMl { get; set; }=0;
+    [Parameter] public double countPl { get; set; }=0;
+    [Parameter] public double countVl { get; set; }=0;
+    [Parameter] public double countOl { get; set; }=0;
 
     private string availableLeavetext = "", availableLeavetextEL = "", availableLeavetextML = "", availableLeavetextPL = "", availableLeavetextVL = "", availableLeavetextOL = "";
 
     protected override void OnParametersSet()
     {
-        availableLeavetext = (((Convert.ToDouble(LeaveCreditsObj.SL) - countSl) / Convert.ToDouble(LeaveCreditsObj.SL)) * 100).ToString() + "%";
-        availableLeavetextEL = (((Convert.ToDouble(LeaveCreditsObj.EL) - countEl) / Convert.ToDouble(LeaveCreditsObj.EL)) * 100).ToString() + "%";
-        availableLeavetextML = (((Convert.ToDouble(LeaveCreditsObj.ML) - countMl) / Convert.ToDouble(LeaveCreditsObj.ML)) * 100).ToString() + "%";
-        availableLeavetextPL = (((Convert.ToDouble(LeaveCreditsObj.PL) - countPl) / Convert.ToDouble(LeaveCreditsObj.PL)) * 100).ToString() + "%";
-        availableLeavetextVL = (((Convert.ToDouble(LeaveCreditsObj.VL) - countVl) / Convert.ToDouble(LeaveCreditsObj.VL)) * 100).ToString() + "%";
-        availableLeavetextOL = (((Convert.ToDouble(LeaveCreditsObj.OL) - countOl) / Convert.ToDouble(LeaveCreditsObj.OL)) * 100).ToString() + "%";
+        availableLeavetext = HandleNaN(((Convert.ToDouble(LeaveCreditsObj.SL) - countSl) / Convert.ToDouble(LeaveCreditsObj.SL)) * 100) + "%";
+        availableLeavetextEL = HandleNaN(((Convert.ToDouble(LeaveCreditsObj.EL) - countEl) / Convert.ToDouble(LeaveCreditsObj.EL)) * 100) + "%";
+        availableLeavetextML = HandleNaN(((Convert.ToDouble(LeaveCreditsObj.ML) - countMl) / Convert.ToDouble(LeaveCreditsObj.ML)) * 100) + "%";
+        availableLeavetextPL = HandleNaN(((Convert.ToDouble(LeaveCreditsObj.PL) - countPl) / Convert.ToDouble(LeaveCreditsObj.PL)) * 100) + "%";
+        availableLeavetextVL = HandleNaN(((Convert.ToDouble(LeaveCreditsObj.VL) - countVl) / Convert.ToDouble(LeaveCreditsObj.VL)) * 100) + "%";
+        availableLeavetextOL = HandleNaN(((Convert.ToDouble(LeaveCreditsObj.OL) - countOl) / Convert.ToDouble(LeaveCreditsObj.OL)) * 100) + "%";
     }
 
     private async Task SetValues()
@@ -154,12 +154,17 @@
         countVl = await EmpSvc.GetCountExistLeaveCred(EmployeeObj.Id, "Vacation");
         countOl = await EmpSvc.GetCountExistLeaveCred(EmployeeObj.Id, "Other");
 
-        availableLeavetext = (((Convert.ToDouble(LeaveCreditsObj.SL) - countSl) / Convert.ToDouble(LeaveCreditsObj.SL)) * 100).ToString() + "%";
-        availableLeavetextEL = (((Convert.ToDouble(LeaveCreditsObj.EL) - countEl) / Convert.ToDouble(LeaveCreditsObj.EL)) * 100).ToString() + "%";
-        availableLeavetextML = (((Convert.ToDouble(LeaveCreditsObj.ML) - countMl) / Convert.ToDouble(LeaveCreditsObj.ML)) * 100).ToString() + "%";
-        availableLeavetextPL = (((Convert.ToDouble(LeaveCreditsObj.PL) - countPl) / Convert.ToDouble(LeaveCreditsObj.PL)) * 100).ToString() + "%";
-        availableLeavetextVL = (((Convert.ToDouble(LeaveCreditsObj.VL) - countVl) / Convert.ToDouble(LeaveCreditsObj.VL)) * 100).ToString() + "%";
-        availableLeavetextOL = (((Convert.ToDouble(LeaveCreditsObj.OL) - countOl) / Convert.ToDouble(LeaveCreditsObj.OL)) * 100).ToString() + "%";
+        availableLeavetext = HandleNaN(((Convert.ToDouble(LeaveCreditsObj.SL) - countSl) / Convert.ToDouble(LeaveCreditsObj.SL)) * 100) + "%";
+        availableLeavetextEL = HandleNaN(((Convert.ToDouble(LeaveCreditsObj.EL) - countEl) / Convert.ToDouble(LeaveCreditsObj.EL)) * 100) + "%";
+        availableLeavetextML = HandleNaN(((Convert.ToDouble(LeaveCreditsObj.ML) - countMl) / Convert.ToDouble(LeaveCreditsObj.ML)) * 100) + "%";
+        availableLeavetextPL = HandleNaN(((Convert.ToDouble(LeaveCreditsObj.PL) - countPl) / Convert.ToDouble(LeaveCreditsObj.PL)) * 100) + "%";
+        availableLeavetextVL = HandleNaN(((Convert.ToDouble(LeaveCreditsObj.VL) - countVl) / Convert.ToDouble(LeaveCreditsObj.VL)) * 100) + "%";
+        availableLeavetextOL = HandleNaN(((Convert.ToDouble(LeaveCreditsObj.OL) - countOl) / Convert.ToDouble(LeaveCreditsObj.OL)) * 100) + "%";
+    }
+
+    private static string HandleNaN(double value)
+    {
+        return Double.IsNaN(value) ? "0" : value.ToString();
     }
 
 

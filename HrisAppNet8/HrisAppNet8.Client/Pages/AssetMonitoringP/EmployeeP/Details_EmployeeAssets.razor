@@ -1,0 +1,161 @@
+﻿@page "/employee-assets/details/{id:int}"
+@using HrisAppNet8.Client.Pages.EmployeeP.EmployeesP.Components
+
+@rendermode InteractiveAuto
+
+<div>
+    <div class="row">
+        @* LEFT PANEL *@
+        <div class="col-sm-12 col-md-3">
+            <div class="d-flex flex-column left-panel gap-3">
+                <div class="d-flex align-items-center">
+                    <i class="bi bi-chevron-left btn-back-tomainpage" id="btnbckfortooltip" @onclick="@(() => NavManager.NavigateTo("/employees"))"></i>
+                    <FluentTooltip Anchor="btnbckfortooltip" Delay="0" Position="TooltipPosition.Bottom">Back</FluentTooltip>
+                    <span class="spantitle">Employee Details</span>
+                </div>
+                <div class="d-flex justify-content-center">
+                    <div style="position: relative;">
+                        <FluentPersona Class="@ImgBorderStatus(Obj?.EmploymentStatusId ?? 0)" Image="@EmployeeImage" ImageSize="230px"></FluentPersona>
+                    </div>
+                </div>
+                <div class="d-flex flex-column align-items-center gap-1">
+                    <div class="left-panel-name">@Obj?.FirstName @Obj?.LastName</div>
+                    <div class="@StatusChipColor(Obj?.StatusId ?? 0)">@Obj?.Status?.Name</div>
+                </div>
+
+                <div class="d-flex flex-column gap-2">
+                    <div class="d-flex flex-column my-details-box">
+                        <div class="my-labels">Employment Status</div>
+                        <div class="my-details">@Obj?.EmploymentStatus?.Name</div>
+                    </div>
+                    <div class="d-flex flex-column my-details-box">
+                        <div class="my-labels">Company ID No.</div>
+                        <div class="my-details">@Obj?.EmployeeNo</div>
+                    </div>
+                    <div class="d-flex flex-column my-details-box">
+                        <div class="my-labels">Date Hired</div>
+                        <div class="my-details">@Obj?.DateHired.ToString("MMM dd, yyyy")</div>
+                    </div>
+                    <div class="d-flex flex-column my-details-box">
+                        <div class="my-labels">Email</div>
+                        <div class="my-details">@Obj?.Email</div>
+                    </div>
+                    <div class="d-flex flex-column my-details-box">
+                        <div class="my-labels">Phone</div>
+                        <div class="my-details">@(Obj?.MobileNumber == "" ? "-" : $"+63{@Obj?.MobileNumber}")</div>
+                    </div>
+                    <div class="d-flex flex-column my-details-box">
+                        <div class="my-labels">Position</div>
+                        <div class="my-details">@Obj?.SubPosition?.Position?.Name</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        @* DETAILS PANEL *@
+        <div class="col">
+            <FluentTabs Class="empDetails">
+                <FluentTab Label="Assets" Icon="@(new Icons.Regular.Size24.PhoneDesktop())" Id="tab-7">
+                    <div class="my-tab-content">
+                        @if (MyMainAssets.Count == 0)
+                        {
+                            <div class="d-flex flex-column" style="margin: 12px 0px;">
+                                <div class="d-flex justify-content-between align-items-center" style="margin: 12px 0px;">
+                                    <span class="spantitle">Assigned Main Assets</span>
+                                </div>
+                                <FluentMessageBar AllowDismiss="false" Title="">
+                                    No Main Assets Found.
+                                </FluentMessageBar>
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="d-flex justify-content-between align-items-center" style="margin: 8px 0px 12px 0px;">
+                                <span class="spantitle">Assigned Main Assets</span>
+                            </div>
+                            <div class="table-responsive" style="max-height: 325px; overflow-y: auto;">
+                                <table class="table table-hover">
+                                    <thead>
+                                        <tr>
+                                            <th scope="col" style="background: #e9ecef !important;color: #424242;font-weight: 600;">Asset</th>
+                                            <th scope="col" style="background: #e9ecef !important;color: #424242;font-weight: 600;">Name</th>
+                                            <th scope="col" style="background: #e9ecef !important;color: #424242;font-weight: 600;">Model</th>
+                                            <th scope="col" style="background: #e9ecef !important;color: #424242;font-weight: 600;">Category</th>
+                                            <th scope="col" style="background: #e9ecef !important;color: #424242;font-weight: 600;">Assigned On</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @foreach (var item in MyMainAssets)
+                                        {
+                                            <tr @onclick="@(() => NavManager.NavigateTo($"/main-asset/details/{item.Id}"))" style="cursor: pointer;">
+
+                                                <th style="background: #e9ecef !important;color: #6A707D;align-content: center;font-weight:400;">
+                                                    <AssetSquareImage assetcode="@item.AssetCode" assettype="main" />
+                                                    <span style="font-weight:600;margin-left: 6px;">@item.AssetCode</span>
+                                                </th>
+                                                <td style="background: #e9ecef !important;color: #6A707D;align-content: center;">@(item.Name == "" ? "-" : item.Name)</td>
+                                                <td style="background: #e9ecef !important;color: #6A707D;align-content: center;">@(item.Model == "" ? "-" : item.Model)</td>
+                                                <td style="background: #e9ecef !important;color: #6A707D;align-content: center;">@(item.Category?.ACat_Name)</td>
+                                                <td style="background: #e9ecef !important;color: #6A707D;align-content: center;">@item.AssignedDateReleased?.ToString("MMM dd yyyy")</td>
+                                            </tr>
+                                        }
+                                    </tbody>
+                                </table>
+                            </div>
+                        }
+                    </div>
+                    <div class="my-tab-content" style="margin-top: 24px;">
+                        @if (MyLicenseAssets.Count == 0)
+                        {
+                            <div class="d-flex flex-column" style="margin: 12px 0px;">
+                                <div class="d-flex justify-content-between align-items-center" style="margin: 12px 0px;">
+                                    <span class="spantitle">Assigned Licenses</span>
+                                </div>
+                                <FluentMessageBar AllowDismiss="false" Title="">
+                                    No Licenses Found.
+                                </FluentMessageBar>
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="d-flex justify-content-between align-items-center" style="margin: 8px 0px 12px 0px;">
+                                <span class="spantitle">Assigned Licenses</span>
+                            </div>
+                            <div class="table-responsive" style="max-height: 325px; overflow-y: auto;">
+                                <table class="table table-hover">
+                                    <thead>
+                                        <tr>
+                                            <th scope="col" style="background: #e9ecef !important;color: #424242;font-weight: 600;">Asset</th>
+                                            <th scope="col" style="background: #e9ecef !important;color: #424242;font-weight: 600;">Name</th>
+                                            <th scope="col" style="background: #e9ecef !important;color: #424242;font-weight: 600;">Model</th>
+                                            <th scope="col" style="background: #e9ecef !important;color: #424242;font-weight: 600;">Category</th>
+                                            <th scope="col" style="background: #e9ecef !important;color: #424242;font-weight: 600;">Assigned On</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @foreach (var item in MyLicenseAssets)
+                                        {
+                                            <tr @onclick="@(() => NavManager.NavigateTo($"/asset-licenses/details/{item.Id}"))" style="cursor: pointer;">
+
+                                                <th style="background: #e9ecef !important;color: #6A707D;align-content: center;font-weight:400;">
+                                                    <AssetSquareImage assetcode="@item.AssetCode" assettype="license" />
+                                                    <span style="font-weight:600;margin-left: 6px;">@item.AssetCode</span>
+                                                </th>
+                                                <td style="background: #e9ecef !important;color: #6A707D;align-content: center;">@(item.Name == "" ? "-" : item.Name)</td>
+                                                <td style="background: #e9ecef !important;color: #6A707D;align-content: center;">@(item.Model == "" ? "-" : item.Model)</td>
+                                                <td style="background: #e9ecef !important;color: #6A707D;align-content: center;">@(item.Category?.ACat_Name)</td>
+                                                <td style="background: #e9ecef !important;color: #6A707D;align-content: center;">@item.MainAssetDateUpdated?.ToString("MMM dd yyyy")</td>
+                                            </tr>
+                                        }
+                                    </tbody>
+                                </table>
+                            </div>
+                        }
+                    </div>
+                </FluentTab>
+            </FluentTabs>
+        </div>
+    </div>
+</div>
+
+@code {
+}

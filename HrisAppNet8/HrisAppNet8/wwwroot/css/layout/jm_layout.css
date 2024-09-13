@@ -50,6 +50,14 @@ body {
     margin: 16px 0px 16px 8px;
 }
 
+.nav-menu-hr {
+    margin: 6px 8px;
+    color: inherit;
+    border: 0;
+    border-top: var(--bs-border-width) solid;
+    opacity: 0.03;
+}
+
 /*#region NAV MENU */
 /*EXPANDER*/
 #main-menu {

@@ -1,0 +1,122 @@
+﻿@using HrisAppNet8.Client.Pages.AnnouncementP
+<style>
+    .thismonth {
+        border: 1px solid #6b6c6d;
+        padding: 2px 8px;
+        border-radius: 16px;
+    }
+
+    .list-div {
+        border: 2px solid #DEE2E6;
+        border-radius: 10px;
+        margin-top: 8px;
+        height: 23rem;
+        overflow: auto;
+        width: 100%;
+        padding: 8px;
+    }
+
+    .announceDate {
+        color: #757A90;
+        font-size: 12px;
+    }
+
+    .announceTitle {
+        font-weight: 600;
+        font-size: 16px;
+    }
+
+    .announceDesc {
+        color: #757A90;
+        font-size: 12px;
+    }
+
+    .announceRow {
+        cursor: pointer;
+        border-radius: 8px;
+        padding: 2px 8px 8px 8px;
+    }
+
+        .announceRow:hover {
+            background-color: #e1e2e5;
+        }
+
+
+    .announceHeader {
+        cursor: pointer;
+    }
+
+        .announceHeader:hover {
+            text-decoration: underline;
+        }
+
+</style>
+<div style="padding: 16px 16px 0px 16px;">
+    <div class="d-flex align-items-center gap-2">
+        <FluentIcon Value="@(new Icons.Filled.Size20.MegaphoneLoud())" />
+        <div class="announceHeader" style="font-size: 16px;font-weight: 500;" @onclick="@(() => NavManager.NavigateTo("announcements"))">Announcement</div>
+    </div>
+    <div class="list-div">
+        @foreach (var item in AnnouncementList)
+        {
+            <div class="d-flex mb-2 align-items-baseline announceRow" @onclick="(() => OpenViewAnnoun(item))">
+                <div class="col-2 border  border-2 border-top-0 border-start-0 border-bottom-0 me-4">
+                    @if (item.DateStart?.ToString("MM/dd/yyyy") == (DateTime.Now.ToString("MM/dd/yyyy")))
+                    {
+                        <div class="d-flex flex-column">
+                            <span class="announceDate">Today</span>
+                            <span class="announceDate">@item.DateStart?.ToString("HH:mm")</span>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="d-flex flex-column">
+                            <span class="announceDate">@item.DateStart?.ToString("MMM dd")</span>
+                            <span class="announceDate">@item.DateStart?.ToString("yyyy")</span>
+                        </div>
+                    }
+                </div>
+                <div class="flex-grow-1">
+                    <div class="d-flex flex-column">
+                        <span class="announceTitle">@item.Ann_Title</span>
+                        <span class="announceDesc">@(item.Ann_Desc.Length > 50 ? @item.Ann_Desc.Substring(0, 50) + "..." : @item.Ann_Desc)</span>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+</div>
+
+<script>
+    $(document).ready(function () {
+        $('#bdayAnnounceCarousel').carousel({
+            interval: 5000
+        });
+    });
+</script>
+@code {
+    List<AnnouncementT> AnnouncementList = [];
+
+    protected override void OnParametersSet()
+    {
+        AnnouncementList = TblCons.ANNOUNCEMENTS
+                .Where(d => (d.DateStart!.Value.Date == DateTime.Now.Date && d.DateEnd!.Value.Date >= DateTime.Now.Date)
+                         || (d.DateStart.Value.Date <= DateTime.Now.Date && d.DateEnd!.Value.Date >= DateTime.Now.Date)).OrderByDescending(t => t.DateStart)
+                .ToList();
+    }
+
+
+    private async Task OpenViewAnnoun(AnnouncementT obj)
+    {
+        TblCons.AnnouncementType = "Dashboard";
+        await DialogSvc.ShowDialogAsync<Edit_Announce>(obj, new DialogParameters()
+            {
+
+                TrapFocus = true,
+                Modal = true,
+                Width = "590px",
+                Height = "auto",
+                PreventDismissOnOverlayClick = true,
+            });
+    }
+}

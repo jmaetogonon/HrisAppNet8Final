@@ -1,0 +1,56 @@
+﻿<FluentNavLink Href="/dashboard" Match="NavLinkMatch.All" Icon="@(new Icons.Regular.Size20.Home())" IconColor="Color.Accent">Dashboard</FluentNavLink>
+<FluentNavLink Href="/announcements" Match="NavLinkMatch.All" Icon="@(new Icons.Regular.Size20.MegaphoneLoud())" IconColor="Color.Accent">Announcement</FluentNavLink>
+<hr class="nav-menu-hr" />
+<FluentNavGroup Id="Employee" Title="Employee" Icon="@(new Icons.Regular.Size20.DatabasePerson())">
+    <FluentNavLink Href="/employees" Icon="@(new Icons.Regular.Size20.PeopleList())">Employees</FluentNavLink>
+    <FluentNavLink Href="/evaluations" Icon="@(new Icons.Regular.Size20.ChartPerson())">Evaluation</FluentNavLink>
+    <FluentNavLink Href="/vacancies" Icon="@(new Icons.Regular.Size20.TextBulletListSquareWarning())">Vacancy</FluentNavLink>
+    <FluentNavLink Href="/required-manpower" Icon="@(new Icons.Regular.Size20.PersonTentative())">Plantilla</FluentNavLink>
+</FluentNavGroup>
+<FluentNavGroup Id="Attendance" Title="Attendance" Icon="@(new Icons.Regular.Size20.Calendar())">
+    <FluentNavLink Href="/attendance-records" Icon="@(new Icons.Regular.Size20.CalendarArrowCounterclockwise())">Attendance Records</FluentNavLink>
+    <FluentNavLink Href="/shift-timetable-maintenance" Icon="@(new Icons.Regular.Size20.TableOffsetSettings())">Shift Timetable Maintenance</FluentNavLink>
+    <FluentNavLink Href="/leave-types" Icon="@(new Icons.Regular.Size20.TextBulletListSquareClock())">Leave Types</FluentNavLink>
+    <FluentNavLink Href="/leave-approvals" Icon="@(new Icons.Regular.Size20.ApprovalsApp())">Leave Approvals</FluentNavLink>
+</FluentNavGroup>
+<FluentNavGroup Id="MasterData" Title="Master Data" Icon="@(new Icons.Regular.Size20.DatabaseMultiple())">
+    <FluentNavLink Href="/areas" Icon="@(new Icons.Regular.Size20.LocationRipple())">Area</FluentNavLink>
+    <FluentNavLink Href="/divisions" Icon="@(new Icons.Regular.Size20.BuildingPeople())">Division</FluentNavLink>
+    <FluentNavLink Href="/departments" Icon="@(new Icons.Regular.Size20.PeopleAudience())">Department</FluentNavLink>
+    <FluentNavLink Href="/sections" Icon="@(new Icons.Regular.Size20.PeopleCommunity())">Section</FluentNavLink>
+    <FluentNavLink Href="/job-informations" Icon="@(new Icons.Regular.Size20.AppGeneric())">Job Information</FluentNavLink>
+    <FluentNavLink Href="/job-positions" Icon="@(new Icons.Regular.Size20.BookContacts())">Job Position</FluentNavLink>
+    <FluentNavLink Href="/external-manpowers" Icon="@(new Icons.Regular.Size20.BuildingBankLink())">External Manpower</FluentNavLink>
+    <FluentNavLink Href="/uom" Icon="@(new Icons.Regular.Size20.Scales())">Unit of Measurement</FluentNavLink>
+    <FluentNavLink Href="/vendors" Icon="@(new Icons.Regular.Size20.BuildingRetail())">Vendors</FluentNavLink>
+</FluentNavGroup>
+<hr class="nav-menu-hr" />
+<FluentNavGroup Id="AssetMasterData" Title="Asset Master Data" Icon="@(new Icons.Regular.Size20.DatabasePlugConnected())">
+    <FluentNavLink Href="/asset-types" Icon="@(new Icons.Regular.Size20.Apps())">Types</FluentNavLink>
+    <FluentNavLink Href="/asset-categories" Icon="@(new Icons.Regular.Size20.Album())">Category</FluentNavLink>
+    <FluentNavLink Href="/asset-sub-categories" Icon="@(new Icons.Regular.Size20.Archive())">Sub Category</FluentNavLink>
+    <FluentNavLink Href="/asset-sub-categories2" Icon="@(new Icons.Regular.Size20.ArchiveMultiple())">Sub Category 2</FluentNavLink>
+</FluentNavGroup>
+<FluentNavGroup Id="AssetMonitor" Title="Asset Monitoring" Icon="@(new Icons.Regular.Size20.DesktopKeyboard())">
+    <FluentNavLink Href="/main-asset" Icon="@(new Icons.Regular.Size20.PhoneLaptop())">Main Asset</FluentNavLink>
+    <FluentNavLink Href="/asset-accessories" Icon="@(new Icons.Regular.Size20.Keyboard())">Accessory</FluentNavLink>
+    <FluentNavLink Href="/asset-licenses" Icon="@(new Icons.Regular.Size20.DocumentKey())">License</FluentNavLink>
+    <FluentNavLink Href="/asset-consumables" Icon="@(new Icons.Regular.Size20.ShoppingBag())">Consumables</FluentNavLink>
+</FluentNavGroup>
+<hr class="nav-menu-hr" />
+<FluentNavGroup Id="Report" Title="Reports" Icon="@(new Icons.Regular.Size20.ArrowTrendingLines())">
+    <FluentNavLink Href="/headcount-report" Icon="@(new Icons.Regular.Size20.LayerDiagonalPerson())">Headcount Report</FluentNavLink>
+    <FluentNavLink Href="/payroll-assist-report" Icon="@(new Icons.Regular.Size20.ReceiptMoney())">201 File for Payroll Assist</FluentNavLink>
+</FluentNavGroup>
+<hr class="nav-menu-hr" />
+<FluentNavGroup Id="Settings" Title="Settings" Icon="@(new Icons.Regular.Size20.Settings())">
+    <FluentNavLink Href="/biometric-device" Icon="@(new Icons.Regular.Size20.Fingerprint())">Biometric Device</FluentNavLink>
+    <FluentNavLink Href="/extract-logs" Icon="@(new Icons.Regular.Size20.DocumentTextExtract())">Extract Logs</FluentNavLink>
+</FluentNavGroup>
+<FluentNavGroup Id="Account" Title="Accounts" Icon="@(new Icons.Regular.Size20.PersonAccounts())">
+    <FluentNavLink Href="/users" Icon="@(new Icons.Regular.Size20.ShieldPerson())">Users</FluentNavLink>
+    <FluentNavLink Href="/audit-log" Icon="@(new Icons.Regular.Size20.BookArrowClockwise())">Audit Logs</FluentNavLink>
+</FluentNavGroup>
+@code {
+
+}

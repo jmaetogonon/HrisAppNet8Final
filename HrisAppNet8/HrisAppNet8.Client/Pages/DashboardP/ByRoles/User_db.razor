@@ -1,0 +1,66 @@
+﻿@using HrisAppNet8.Client.Pages.DashboardP.Components
+
+@rendermode InteractiveAuto
+<PageTitle>Dashboard</PageTitle>
+
+<div class="row">
+    @* EVALUATION NOTIF *@
+    <div class="col-sm-12 col-lg-9">
+        <div class="row" style="margin-bottom: 32px;">
+            <div class="col-sm-12">
+                <CoreValues_panel />
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-sm-12">
+                <CreditsBal_panel LeaveCreditsObj="@LeaveCreditsObj" countSl="countSl" countEl="countEl" countMl="countMl" countPl="countPl" countVl="countVl" countOl="countOl" />
+            </div>
+        </div>
+    </div>
+    @* ANNOUNCEMENT *@
+    <div class="col-sm-12 col-lg-3">
+        <div class="bday-ann-panel">
+            <div id="bdayAnnounceCarousel" class="carousel slide" data-bs-ride="carousel">
+                <!-- Indicators -->
+                <div class="carousel-indicators">
+                    <button type="button" data-bs-target="#bdayAnnounceCarousel" data-bs-slide-to="0" class="active" aria-current="true" aria-label="Slide 1"></button>
+                </div>
+                <div class="carousel-inner">
+                    <div class="carousel-item active">
+                        <div class="d-block h-100 w-100">
+                            <UserAnnouncement_panel />
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@code {
+    FluentHorizontalScroll _horizontalScroll = default!;
+
+    private Emp_LeaveCreditT LeaveCreditsObj = new();
+    private double countSl { get; set; }=0;
+    private double countEl { get; set; }=0;
+    private double countMl { get; set; }=0;
+    private double countPl { get; set; }=0;
+    private double countVl { get; set; }=0;
+    private double countOl { get; set; }=0;
+
+    protected override async Task OnInitializedAsync()
+    {
+
+        TblCons.ANNOUNCEMENTS = await AnnounceSvc.GetAllObj();
+
+
+        LeaveCreditsObj = await EmpSvc.GetAllLeaveCreditByEmp(ClaimCons.Emp_Id);
+        countSl = await EmpSvc.GetCountExistLeaveCred(ClaimCons.Emp_Id, "Sick");
+        countEl = await EmpSvc.GetCountExistLeaveCred(ClaimCons.Emp_Id, "Emergency");
+        countMl = await EmpSvc.GetCountExistLeaveCred(ClaimCons.Emp_Id, "Maternity");
+        countPl = await EmpSvc.GetCountExistLeaveCred(ClaimCons.Emp_Id, "Paternity");
+        countVl = await EmpSvc.GetCountExistLeaveCred(ClaimCons.Emp_Id, "Vacation");
+        countOl = await EmpSvc.GetCountExistLeaveCred(ClaimCons.Emp_Id, "Other");
+    }
+
+}

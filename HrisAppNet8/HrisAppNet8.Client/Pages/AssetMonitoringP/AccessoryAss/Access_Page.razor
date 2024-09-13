@@ -119,12 +119,26 @@
     {
         TblCons.ASSETSTATUS = await StaticDataSvc.GetAllAssetStatus();
         TblCons.ACCESSORIES = await AccessAssSvc.GetAllObj();
-        FilteredList = TblCons.ACCESSORIES.AsQueryable();
 
         TblCons.ASSTYPES = await AssetTypeSvc.GetAllObj();
         TblCons.ASSCATEGORIES = await CatAssetSvc.GetAllObj();
         TblCons.ASSSUBCATEGORIES = await SubCatAssetSvc.GetAllObj();
         TblCons.ASSSUBCATEGORIES2 = await SubCat2AssetSvc.GetAllObj();
+
+        #region FOR DASHBNOARD  BUTTON CLICKED
+        var uri = new Uri(NavManager.Uri);
+        var statusFilterString = uri.Query.Split('=').LastOrDefault();
+
+
+        if (statusFilterString?.ToLower() == "active")
+        {
+            SearchStatus(2);
+        }
+        else
+        {
+            FilteredList = TblCons.ACCESSORIES.AsQueryable();
+        }
+        #endregion
 
     }
 

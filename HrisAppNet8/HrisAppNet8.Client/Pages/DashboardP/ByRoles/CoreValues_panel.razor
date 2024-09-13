@@ -1,0 +1,72 @@
+﻿<style>
+    /*#region EVALUATION */
+    .eval-panel {
+        height: 13rem;
+        border-radius: 20px;
+        background: linear-gradient(90deg,#f1bc3a 0,#f9d44f 46%,rgba(249,212,79,.4430147058823529) 100%);
+        border: none;
+        box-shadow: -5px -5px 10px #fff,5px 5px 10px #cacdcf;
+        padding: 28px;
+        color: #424242;
+    }
+
+    .coretitle {
+        font-weight: 600;
+        font-size: 16px;
+        margin-top: 20px;
+        margin-bottom: 8px;
+    }
+
+    .imgcore {
+        filter: invert(63%) sepia(11%) saturate(3204%) hue-rotate(146deg) brightness(115%) contrast(89%);
+    }
+</style>
+
+<div class="eval-panel">
+    <div class="d-flex h-100 flex-column justify-content-between">
+        <div class="d-flex flex-column gap-3">
+            <div style="font-size: 24px;">@GetGreeting(),<span style="font-weight: 600;margin-left: 6px;">@ClaimCons.EmployeeName</span>!</div>
+        </div>
+        <div class="coretitle">Core Values</div>
+        <div class="d-flex align-items-center justify-content-center gap-5 flex-wrap">
+            <div class="d-flex flex-column align-items-center text-center"><img class="imgcore" src="./images/icons/corevalues/customer-support.png" height="50" />Customer Service</div>
+            <div class="d-flex flex-column align-items-center text-center"><img class="imgcore" src="./images/icons/corevalues/excellence.png" height="50" />Passion for <br />Exccellence</div>
+            <div class="d-flex flex-column align-items-center text-center"><img class="imgcore" src="./images/icons/corevalues/teamwork.png" height="50" />Teamwork and <br />Collaboration</div>
+            <div class="d-flex flex-column align-items-center text-center"><img class="imgcore" src="./images/icons/corevalues/energetic.png" height="50" />Diligence</div>
+            <div class="d-flex flex-column align-items-center text-center"><img class="imgcore" src="./images/icons/corevalues/honest.png" height="50" />Integrity</div>
+            <div class="d-flex flex-column align-items-center text-center"><img class="imgcore" src="./images/icons/corevalues/pray.png" height="50" />God Centeredness</div>
+        </div>
+    </div>
+</div>
+
+@code {
+
+    private string _countForEval = "0";
+
+    protected override void OnParametersSet()
+    {
+        _countForEval = TblCons.FOREVALUATIONS!.Count().ToString();
+    }
+
+    #region FUNCTIONS
+
+    private static string GetGreeting()
+    {
+        var currentTime = DateTime.Now;
+        var currentHour = currentTime.Hour;
+
+        if (currentHour < 12)
+        {
+            return "Good morning";
+        }
+        else if (currentHour < 18)
+        {
+            return "Good afternoon";
+        }
+        else
+        {
+            return "Good evening";
+        }
+    }
+    #endregion
+}

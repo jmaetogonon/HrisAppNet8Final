@@ -1,0 +1,80 @@
+﻿@using HrisAppNet8.Client.Pages.DashboardP.Components
+
+@rendermode InteractiveAuto
+<PageTitle>Dashboard</PageTitle>
+
+<div class="row">
+    @* EVALUATION NOTIF *@
+    <div class="col-sm-12 col-lg-9">
+        <div class="row" style="margin-bottom: 32px;">
+            <div class="col-sm-12">
+                <CoreValues_panel />
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-sm-12 col-lg-3">
+                <BoxCounts_panel Title="Available Main Assets" Count="@countAvailableMain" Icon="@(new Icons.Regular.Size24.DesktopCheckmark())" IconColor="fill: #427D9D;" Link="/main-asset?status=active" />
+            </div>
+            <div class="col-sm-12 col-lg-3">
+                <BoxCounts_panel Title="Available Accessories" Count="@countAvailableAccess" Icon="@(new Icons.Regular.Size20.PhoneCheckmark())" IconColor="fill: #ff9800;" Link="/asset-accessories?status=active" />
+            </div>
+            <div class="col-sm-12 col-lg-3">
+                <BoxCounts_panel Title="Total Used Assets" Count="@countTotalUsed" Icon="@(new Icons.Regular.Size24.LaptopPerson())" IconColor="fill: #9a98e3;" Link="/main-asset" />
+            </div>
+            <div class="col-sm-12 col-lg-3">
+                <BoxCounts_panel Title="Total Assets" Count="@countTotalAsset" Icon="@(new Icons.Regular.Size24.NumberSymbol())" IconColor="fill: #e97777;" Link="/main-asset" />
+            </div>
+        </div>
+    </div>
+    @* ANNOUNCEMENT *@
+    <div class="col-sm-12 col-lg-3">
+        <div class="bday-ann-panel">
+            <div id="bdayAnnounceCarousel" class="carousel slide" data-bs-ride="carousel">
+                <!-- Indicators -->
+                <div class="carousel-indicators">
+                    <button type="button" data-bs-target="#bdayAnnounceCarousel" data-bs-slide-to="0" class="active" aria-current="true" aria-label="Slide 1"></button>
+                </div>
+                <div class="carousel-inner">
+                    <div class="carousel-item active">
+                        <div class="d-block h-100 w-100">
+                            <Announcement_panel />
+                        </div>
+                    </div>
+                </div>
+                @* <button class="carousel-control-prev" type="button" data-bs-target="#bdayAnnounceCarousel" data-bs-slide="prev">
+                <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+                <span class="visually-hidden">Previous</span>
+                </button>
+                <button class="carousel-control-next" type="button" data-bs-target="#bdayAnnounceCarousel" data-bs-slide="next">
+                <span class="carousel-control-next-icon" aria-hidden="true"></span>
+                <span class="visually-hidden">Next</span>
+                </button> *@
+            </div>
+        </div>
+    </div>
+</div>
+
+@code {
+    public string countAvailableMain = "0";
+    public string countAvailableAccess = "0";
+    public string countTotalUsed = "0";
+    public string countTotalAsset = "0";
+
+    FluentHorizontalScroll _horizontalScroll = default!;
+
+    private Timer? _timer;
+
+    protected override async Task OnInitializedAsync()
+    {
+        TblCons.MAINASSETS = await MainAssetSvc.GetAllObj();
+        TblCons.ACCESSORIES = await AccessAssSvc.GetAllObj();
+        TblCons.ANNOUNCEMENTS = await AnnounceSvc.GetAllObj();
+
+        countAvailableMain = TblCons.MAINASSETS.Where(e => e.AssetStatusId == 2).Count().ToString();
+        countAvailableAccess = TblCons.ACCESSORIES.Where(e => e.AssetStatusId ==2).Count().ToString();
+        countTotalUsed = TblCons.MAINASSETS.Where(e => e.EmployeeId != null).Count().ToString();
+        countTotalAsset = TblCons.MAINASSETS.Count().ToString();
+
+    }
+
+}
