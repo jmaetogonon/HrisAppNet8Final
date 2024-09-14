@@ -118,7 +118,8 @@ namespace HrisAppNet8.Implementations.AssetMonitoringR
             var _model = context.ConsumableImageT.FirstOrDefault(d => d.JM_Code == jmcode);
             if (_model == null)
             {
-                var _nullurl = "C:\\Users\\jmabasa\\source\\repos\\01 Mae Main Projects\\HrisAppNet8\\HrisAppNet8\\HrisAppNet8\\wwwroot\\images\\icons";
+                //var _nullurl = "C:\\Users\\jmabasa\\source\\repos\\01 Mae Main Projects\\HrisAppNet8\\HrisAppNet8\\HrisAppNet8\\wwwroot\\images\\icons";
+                var _nullurl = "D:\\Published\\LiveHrisApp\\wwwroot\\images\\icons";
                 string _nullfilename = "asset-holder.jpg";
 
                 var _nullpath = Path.Combine(_evs.ContentRootPath, _nullurl, _nullfilename);
@@ -151,7 +152,8 @@ namespace HrisAppNet8.Implementations.AssetMonitoringR
                 var _model2 = context.ConsumableImageT.FirstOrDefault(d => d.JM_Code == jmcode);
                 if (_model2 == null)
                 {
-                    var _nullurl = "C:\\Users\\jmabasa\\source\\repos\\01 Mae Main Projects\\HrisAppNet8\\HrisAppNet8\\HrisAppNet8\\wwwroot\\images\\icons";
+                    //var _nullurl = "C:\\Users\\jmabasa\\source\\repos\\01 Mae Main Projects\\HrisAppNet8\\HrisAppNet8\\HrisAppNet8\\wwwroot\\images\\icons";
+                    var _nullurl = "D:\\Published\\LiveHrisApp\\wwwroot\\images\\icons";
                     string _nullfilename = "asset-holder.jpg";
 
                     var _nullpath = Path.Combine(_evs.ContentRootPath, _nullurl, _nullfilename);
@@ -192,7 +194,8 @@ namespace HrisAppNet8.Implementations.AssetMonitoringR
             var _model = context.ConsumableImageT.FirstOrDefault(d => d.JM_Code == jmcode && d.Img_Filename == filename);
             if (_model == null)
             {
-                var _nullurl = "C:\\Users\\jmabasa\\source\\repos\\01 Mae Main Projects\\HrisAppNet8\\HrisAppNet8\\HrisAppNet8\\wwwroot\\images\\icons";
+                //var _nullurl = "C:\\Users\\jmabasa\\source\\repos\\01 Mae Main Projects\\HrisAppNet8\\HrisAppNet8\\HrisAppNet8\\wwwroot\\images\\icons";
+                var _nullurl = "D:\\Published\\LiveHrisApp\\wwwroot\\images\\icons";
                 string _nullfilename = "asset-holder.jpg";
 
                 var _nullpath = Path.Combine(_evs.ContentRootPath, _nullurl, _nullfilename);

@@ -991,8 +991,9 @@ namespace HrisAppNet8.Implementations.EmployeeR
                 var _model = context.EmpPictureT.FirstOrDefault(d => d.Verify_Id == verCode);
                 if (_model == null)
                 {
-                    var _nullurl = "C:\\Users\\jmabasa\\source\\repos\\01 Mae Main Projects\\HrisAppNet8\\HrisAppNet8\\HrisAppNet8\\wwwroot\\images\\icons";
+                    //var _nullurl = "C:\\Users\\jmabasa\\source\\repos\\01 Mae Main Projects\\HrisAppNet8\\HrisAppNet8\\HrisAppNet8\\wwwroot\\images\\icons";
                     //var _nullurl = "C:\\Users\\joche\\source\\repos\\02 Final Working Projects\\HrisAppNet8\\HrisAppNet8\\HrisAppNet8\\wwwroot\\images\\icons";
+                    var _nullurl = "D:\\Published\\LiveHrisApp\\wwwroot\\images\\icons";
                     if (gender == 1) // male
                     {
                         _nullfilename = "avatarmaleholder.jpg";
@@ -1024,7 +1025,8 @@ namespace HrisAppNet8.Implementations.EmployeeR
             }
             catch (Exception)
             {
-                var _nullurl = "C:\\Users\\jmabasa\\source\\repos\\01 Mae Main Projects\\HrisAppNet8\\HrisAppNet8\\HrisAppNet8\\wwwroot\\images\\icons";
+                var _nullurl = "D:\\Published\\LiveHrisApp\\wwwroot\\images\\icons";
+                //var _nullurl = "C:\\Users\\jmabasa\\source\\repos\\01 Mae Main Projects\\HrisAppNet8\\HrisAppNet8\\HrisAppNet8\\wwwroot\\images\\icons";
                 //var _nullurl = "C:\\Users\\joche\\source\\repos\\02 Final Working Projects\\HrisAppNet8\\HrisAppNet8\\HrisAppNet8\\wwwroot\\images\\icons";
                 if (gender == 1) // male
                 {

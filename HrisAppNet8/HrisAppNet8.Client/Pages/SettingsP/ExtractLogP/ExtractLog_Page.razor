@@ -3,15 +3,6 @@
 @attribute [Authorize(Roles = "CadAdmin, SysAdmin")]
 <PageTitle>Extract Logs</PageTitle>
 
-<style>
-    fluent-text-field::part(root) {
-        background: none;
-    }
-
-    .fluent-datepicker.form-control {
-        padding: 2px 2px;
-    }
-</style>
 <FluentStack Orientation="Orientation.Vertical" VerticalGap="16">
     <div style="width: 100%;">
         <FluentGrid Justify="JustifyContent.SpaceBetween">
@@ -36,8 +27,8 @@
                         }
                     </button>
 
-                    <FluentDatePicker @bind-Value="@dateextract" Class="form-control" DisabledDateFunc="@((DateTime dt) => dt.Date >= DateTime.Today.AddDays(1))" Style="width: 180px;" />
-
+                    @* <FluentDatePicker @bind-Value="@dateextract" DisabledDateFunc="@IsDisabledDate" Style="width: 180px;" /> *@
+                    <InputDate @bind-Value="@dateextract" class="form-control" style="width: 180px;" />
 
                     <InputSelect @bind-Value="selectedLocation" class="form-select" style="width: 180px;">
                         <option style="color: #c4c4c4" value="0">Select Location</option>
@@ -183,7 +174,7 @@
     string? searchValue = string.Empty;
 
     private int selectedLocation;
-    private DateTime? dateextract = DateTime.Today;
+    private DateTime? dateextract = DateTime.Now;
     private bool ISPROCESSING;
     private bool _processingClean;
 
@@ -208,6 +199,12 @@
         if (dateextract == null)
         {
             ToastSvc.ShowError("Select a date first.");
+            ISPROCESSING = false;
+            return;
+        }
+        if (dateextract.Value.Date > DateTime.Now.Date)
+        {
+            ToastSvc.ShowError("Invalid date. You cannot select a future date.");
             ISPROCESSING = false;
             return;
         }
@@ -494,5 +491,9 @@
                 }
             }
         }
+    }
+    private bool IsDisabledDate(DateTime dt)
+    {
+        return dt.Date >= DateTime.Today.AddDays(1);
     }
 }
