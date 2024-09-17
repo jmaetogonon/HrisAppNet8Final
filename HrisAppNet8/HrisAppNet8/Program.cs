@@ -9,6 +9,7 @@ global using ShareLibrary.Interfaces.IStaticData;
 global using ShareLibrary.Interfaces.IUser;
 global using ShareLibrary.Interfaces.IAttendance;
 global using ShareLibrary.Interfaces.ISettings.ForAttendance;
+global using ShareLibrary.Interfaces.IApplicantM;
 global using ShareLibrary.Models.AnnouncementM;
 global using ShareLibrary.Models.AssetMasterDataM;
 global using ShareLibrary.Models.EmployeeM;
@@ -24,6 +25,7 @@ global using ShareLibrary.Models.AssetMonitoringM.MainAss;
 global using ShareLibrary.Models.AttendanceM;
 global using ShareLibrary.Models.SettingsM;
 global using ShareLibrary.Models.AttendanceM.AttendancesM;
+global using ShareLibrary.Models.ApplicantM;
 using HrisAppNet8.Client.GlobalService;
 using HrisAppNet8.Client.Services.ExportExcelS;
 using HrisAppNet8.Components;
@@ -39,6 +41,9 @@ using Microsoft.FluentUI.AspNetCore.Components;
 using Microsoft.FluentUI.AspNetCore.Components.Components.Tooltip;
 using HrisAppNet8.Implementations.AttendaceR;
 using HrisAppNet8.Implementations.SettingsR.AttendanceSettingsRepo;
+using HrisAppNet8.Implementations.ApplicantR;
+using Microsoft.AspNetCore.Components.Authorization;
+using Microsoft.AspNetCore.Components.Server;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -57,6 +62,8 @@ builder.Services.AddDbContext<DataContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection"));
 });
 
+builder.Services.AddAuthorization();
+builder.Services.AddAuthorizationCore();
 builder.Services.AddCascadingAuthenticationState();
 builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
     .AddCookie(option =>
@@ -67,7 +74,8 @@ builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationSc
         option.AccessDeniedPath = "/access-error";
     });
 
-builder.Services.AddAuthorization();
+
+
 
 builder.Services.AddFluentUIComponents();
 builder.Services.AddDataGridEntityFrameworkAdapter();
@@ -114,7 +122,7 @@ builder.Services.AddScoped<IMainAsset, MainAssetRepo>();
 
 builder.Services.AddScoped<IAttendanceSettings, AttendanceSettingRepo>();
 
-builder.Services.AddTransient<GClaimService>();
+builder.Services.AddScoped<GClaimService>();
 builder.Services.AddTransient<GlobalConfService>();
 
 builder.Services.AddTransient<ExportExcelPackage>();
@@ -122,6 +130,9 @@ builder.Services.AddTransient<ExportExcelPackage>();
 builder.Services.AddScoped<IUserM, UserRepo>();
 
 builder.Services.AddScoped<IAttendanceM, AttendanceRepo>();
+
+builder.Services.AddScoped<IApplicant, ApplicantRepo>();
+builder.Services.AddScoped<IApplicantEduc, ApplicantEducRepo>();
 
 var app = builder.Build();
 

@@ -1,0 +1,176 @@
+﻿@implements IDialogContentComponent
+
+<FluentDialog Class="confidential-dialog">
+    <!-- Header -->
+    <FluentDialogHeader ShowDismiss="false">
+        <div class="d-flex flex-column">
+            <FluentStack VerticalAlignment="VerticalAlignment.Center">
+                <img src="./images/logo/logo.png" alt="logo" style="width: 35px;" />
+                <FluentLabel Typo="Typography.PaneHeader" Style="font-size: large;font-weight: 600;">
+                    CONFIDENTIALITY WAIVER
+                </FluentLabel>
+            </FluentStack>
+            <FluentLabel Typo="Typography.Body" Style="color: #b2b4c6;">
+                @* Fill out the necessary information *@
+            </FluentLabel>
+        </div>
+    </FluentDialogHeader>
+
+    <!-- Body -->
+    <FluentDialogBody>
+        <div style="font-weight: 600;margin-bottom: 16px;">PLEASE READ BEFORE PROCEEDING</div>
+
+        <div @ref="waiverContentRef" @onscroll="CheckScroll" class="containersawaiver">
+            <div style="font-weight: 600;">I confirm that:</div>
+            <div class="d-flex flex-column gap-1" style="margin-left: 16px;text-align: justify;">
+                <div class="d-flex align-items-start gap-3">
+                    <div style="font-size: 16px;">•</div>
+                    <div>All the statements, information and supporting documents provided by me are true, correct and accurate;</div>
+                </div>
+                <div class="d-flex align-items-start gap-3">
+                    <div style="font-size: 16px;">•</div>
+                    <div>Any material misrepresentations or falsity or omission herein will be construed as an act to defraud the Company and may be a ground for the denial of my application for employment or, if already hired, the termination thereof, without prejudice to such civil and/or criminal liability that the Company may pursue against me.</div>
+                </div>
+                <div class="d-flex align-items-start gap-3">
+                    <div style="font-size: 16px;">•</div>
+                    <div>It is the sole prerogative of the Company to accept or deny my application and should the same be denied, the Company has no obligation to provide me the reason for such decision, except as otherwise provided by law.</div>
+                </div>
+                <div class="d-flex align-items-start gap-3">
+                    <div style="font-size: 16px;">•</div>
+                    <div>All information and documents obtained by the Company in connection with my application shall remain the property of the Company.</div>
+                </div>
+                <div class="d-flex align-items-start gap-3">
+                    <div style="font-size: 16px;">•</div>
+                    <div>
+                        I shall notify the Company of any material change affecting the information and documents provided by me. I may receive updates
+                        on my application via SMS/text, email or fax transmission or such other means of communication deemed appropriate by the Company.
+                    </div>
+                </div>
+            </div>
+
+            <div style="font-weight: 600;margin-top: 16px;">I consent that —</div>
+            <div style="font-weight: 600;">SSDI will keep information relating or pertaining to me confidential except for the following purposes:</div>
+            <div class="d-flex flex-column gap-1" style="margin-left: 16px;text-align: justify;">
+                <div class="d-flex align-items-start gap-3">
+                    <div>a.</div>
+                    <div>Implementation, administration, facilitation, and enhancements of its products, services, and facilities,</div>
+                </div>
+                <div class="d-flex align-items-start gap-3">
+                    <div>b.</div>
+                    <div>Pursuit of its marketing, promotional, communication, commercial and research objectives,</div>
+                </div>
+                <div class="d-flex align-items-start gap-3">
+                    <div>c.</div>
+                    <div>Regular conduct of business, and/or</div>
+                </div>
+                <div class="d-flex align-items-start gap-3">
+                    <div>d.</div>
+                    <div>Compliance with the requirements of applicable laws and/or government regulators,</div>
+                </div>
+            </div>
+
+            <div style="font-weight: 600;margin-top: 16px;">I consent to SSDI’s —</div>
+            <div class="d-flex flex-column gap-1" style="margin-left: 16px;text-align: justify;">
+                <div class="d-flex align-items-start gap-3">
+                    <div>a.</div>
+                    <div>The collection, use, storage, consolidation and processing of Information;</div>
+                </div>
+                <div class="d-flex align-items-start gap-3">
+                    <div>b.</div>
+                    <div>Outsourcing of the processing of Information to service providers;</div>
+                </div>
+                <div class="d-flex align-items-start gap-3">
+                    <div>c.</div>
+                    <div>Verification or validation of Information from any and all sources and in any reasonable manner, including but not limited to:</div>
+                </div>
+                <div class="d-flex flex-column gap-1" style="margin-left: 32px;text-align: justify;">
+                    <div class="d-flex align-items-start gap-3">
+                        <div>i.</div>
+                        <div>Courts or government or administrative agencies or arbitral tribunals on the status of any case or proceeding to which I am a party.</div>
+                    </div>
+                </div>
+                <div class="d-flex align-items-start gap-3">
+                    <div>d.</div>
+                    <div>Disclosure and sharing of Information to</div>
+                </div>
+                <div class="d-flex flex-column gap-1" style="margin-left: 32px;text-align: justify;">
+                    <div class="d-flex align-items-start gap-3">
+                        <div>i.</div>
+                        <div>SSDI’s subsidiaries, affiliates, and related interests;</div>
+                    </div>
+                    <div class="d-flex align-items-start gap-3">
+                        <div>ii.</div>
+                        <div>Any judicial, governmental, supervisory, regulatory or equivalent body of the Philippines or other jurisdictions; such person or entity as required by the laws or regulations of any country with jurisdiction over the affairs or business of the Company;</div>
+                    </div>
+                    <div class="d-flex align-items-start gap-3">
+                        <div>iii.</div>
+                        <div>Any potential transferee or assignee of the Company’s rights and/or obligations under the relevant contracts or agreements;</div>
+                    </div>
+                    <div class="d-flex align-items-start gap-3">
+                        <div>iv.</div>
+                        <div>Service providers engaged by the Company such as marketing, promotional, network, loyalty program and joint venture partners and other relevant external parties, whether based within or outside the Philippines; and,</div>
+                    </div>
+                    <div class="d-flex align-items-start gap-3">
+                        <div>v.</div>
+                        <div>Such other persons or entities that the Company, may deem necessary or appropriate to facilitate the above-stated purposes or those that may relate to or arise therefrom, as and when required by the circumstances.</div>
+                    </div>
+                </div>
+            </div>
+
+            <div style="margin-top: 16px;text-align: justify;">
+                The foregoing constitutes my express consent under the applicable confidentiality and data privacy laws of the Philippines and other Jurisdiction and agree to hold the Company and the Relevant Parties, free and harmless from any and all liabilities, claims, damages and suits of whatever kind and nature, that may arise in connection with the implementation and compliance with the authorization conferred
+                by me hereunder.
+            </div>
+
+        </div>
+    </FluentDialogBody>
+
+    <!-- Footer -->
+    <FluentDialogFooter>
+        <FluentCheckbox @bind-Value="@isAccepted" Label="I have read and accept the confidential waiver." Disabled="@(!canProceed)" />
+        <button type="button" class="btn btn-dialog-save" @onclick="AcceptWaiver" disabled="@(!isAccepted)">
+            PROCEED
+        </button>
+    </FluentDialogFooter>
+</FluentDialog>
+<script>
+    window.getScrollHeight = (element) => {
+        return element.scrollHeight;
+    };
+
+    window.getScrollTop = (element) => {
+        return element.scrollTop;
+    };
+
+    window.getClientHeight = (element) => {
+        return element.clientHeight;
+    };
+</script>
+@code {
+    [CascadingParameter] public FluentDialog Dialog { get; set; } = default!;
+
+    private ElementReference waiverContentRef;
+    private bool canProceed = false;
+    private bool isAccepted = false;
+
+    private async Task AcceptWaiver()
+    {
+        await Dialog.CloseAsync("Accepted");
+    }
+
+    private void CheckScroll()
+    {
+        _ = InvokeAsync(async () =>
+        {
+            var scrollHeight = await jsRuntime.InvokeAsync<double>("getScrollHeight", waiverContentRef);
+            var scrollTop = await jsRuntime.InvokeAsync<double>("getScrollTop", waiverContentRef);
+            var clientHeight = await jsRuntime.InvokeAsync<double>("getClientHeight", waiverContentRef);
+
+            if (scrollTop + clientHeight >= scrollHeight)
+            {
+                canProceed = true;
+                StateHasChanged(); // Trigger UI update
+            }
+        });
+    }
+}

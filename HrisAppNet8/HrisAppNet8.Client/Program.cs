@@ -16,6 +16,7 @@ global using ShareLibrary.Models.UserM;
 global using ShareLibrary.Models.UserM.DTO;
 global using ShareLibrary.Models.SettingsM;
 global using ShareLibrary.Models.AttendanceM.AttendancesM;
+global using ShareLibrary.Models.ApplicantM;
 global using Microsoft.AspNetCore.Components;
 global using Microsoft.AspNetCore.Components.Forms;
 global using Microsoft.FluentUI.AspNetCore.Components;
@@ -41,16 +42,21 @@ using ShareLibrary.Interfaces.IAttendance;
 using HrisAppNet8.Client.Services.AttendanceS;
 using ShareLibrary.Interfaces.ISettings.ForAttendance;
 using HrisAppNet8.Client.Services.SettingS.AttendanceSettingS;
+using ShareLibrary.Interfaces.IApplicantM;
+using HrisAppNet8.Client.Services.ApplicantS;
+using Microsoft.AspNetCore.Components.Authorization;
 
 var builder = WebAssemblyHostBuilder.CreateDefault(args);
 
 builder.Services.AddScoped(sp => new HttpClient { BaseAddress = new Uri(builder.HostEnvironment.BaseAddress) });
 
-builder.Services.AddDataGridEntityFrameworkAdapter();
+builder.Services.AddDataGridEntityFrameworkAdapter(); 
 builder.Services.AddOptions();
 builder.Services.AddAuthorizationCore();
+builder.Services.AddCascadingAuthenticationState();
 
-builder.Services.AddTransient<GClaimService>();
+
+builder.Services.AddScoped<GClaimService>();
 builder.Services.AddTransient<GlobalConfService>();
 builder.Services.AddSingleton<TableCons>();
 builder.Services.AddSingleton<TokenCons>();
@@ -93,6 +99,9 @@ builder.Services.AddScoped<IAttendanceSettings, AttendanceSettingService>();
 builder.Services.AddScoped<IUserM, UserService>();
 
 builder.Services.AddScoped<IAttendanceM, AttendanceService>();
+
+builder.Services.AddScoped<IApplicant, ApplicantService>();
+builder.Services.AddScoped<IApplicantEduc, ApplicantEducService>();
 
 builder.Services.AddTransient<ExportExcelPackage>();
 

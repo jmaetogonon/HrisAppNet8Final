@@ -1,6 +1,5 @@
 ﻿using ShareLibrary.Models.AttendanceM;
 using ShareLibrary.Models.AttendanceM.AttendancesM;
-using ShareLibrary.Models.EmployeeM;
 
 namespace ShareLibrary.Interfaces.IAttendance
 {

@@ -1,0 +1,1072 @@
+﻿@page "/application-form"
+@using HrisAppNet8.Client.Layout
+
+@rendermode InteractiveServer
+@layout ApplicationLayout
+
+<div class="container">
+    <div class="d-flex justify-content-center" style="font-weight: 600;letter-spacing: 1px;font-size: 16px;margin: 16px 0px 12px 0px;">APPLICATION FOR EMPLOYMENT</div>
+    <FluentWizard Class="add-employee-step" @bind-Value="@WizardIndex" @ref="@MyWizard" StepperPosition="StepperPosition.Top" StepSequence="WizardStepSequence.Linear" DisplayStepNumber="@(WizardStepStatus.Current | WizardStepStatus.Next)">
+        <Steps>
+            <FluentWizardStep Label="Personal Data">
+                <EditForm Model="@applicantObjDTO" FormName="personal_details" OnValidSubmit="SubmitPersonalDetails">
+                    <DataAnnotationsValidator />
+                    <div class="jm-inputcontainer" style="margin-bottom: 24px;">
+                        <div class="d-flex align-items-center flex-wrap">
+                            <div class="span-title flex-grow-1">Please complete all fields</div>
+                            <div class="d-flex gap-1" style="font-size: 12px;color: #b3b1b1;"><div>Fields obligatorty to fill</div> <div style="color:#df3545;font-size: 16px;">*</div></div>
+                        </div>
+                        <hr style="border-top: 2px solid;color: #c6c6c6;opacity: 0.2;margin: 12px 0;" />
+                        <div class="row">
+                            <div class="col-sm-12 col-md-6">
+                                <div class="form-group mb-2">
+                                    <label class="form-label">Position Applied For (Primary) <span style="color:#df3545;">*</span></label>
+                                    <InputText @bind-Value="applicantObjDTO.PositionApplied1" class="form-control" />
+                                    <ValidationMessage For="()=>applicantObjDTO.PositionApplied1" />
+                                </div>
+                            </div>
+                            <div class="col-sm-12 col-md-6">
+                                <div class="form-group mb-2">
+                                    <label class="form-label">Position Applied For (Secondary)</label>
+                                    <InputText @bind-Value="applicantObjDTO.PositionApplied2" class="form-control" />
+                                    <ValidationMessage For="()=>applicantObjDTO.PositionApplied2" />
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-sm-12 col-md-6">
+                                <div class="form-group mb-2">
+                                    <label class="form-label">Present Salary</label>
+                                    <InputNumber @bind-Value="applicantObjDTO.PresentSalary" class="form-control" />
+                                    <ValidationMessage For="()=>applicantObjDTO.PresentSalary" />
+                                </div>
+                            </div>
+                            <div class="col-sm-12 col-md-6">
+                                <div class="form-group mb-2">
+                                    <label class="form-label">Expected Salary</label>
+                                    <InputNumber @bind-Value="applicantObjDTO.ExpectedSalary" class="form-control" />
+                                    <ValidationMessage For="()=>applicantObjDTO.ExpectedSalary" />
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-sm-12">
+                                <div class="form-group">
+                                    <label class="form-label">Source of Application <span style="color:#df3545;">*</span></label>
+                                    <InputText @bind-Value="applicantObjDTO.SourceOfApplication" class="form-control" />
+                                    <ValidationMessage For="()=>applicantObjDTO.SourceOfApplication" />
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="jm-inputcontainer" style="margin-bottom: 24px;">
+                        <div class="d-flex align-items-center flex-wrap">
+                            <div class="span-title flex-grow-1">Personal Background</div>
+                            <div class="d-flex gap-1" style="font-size: 12px;color: #b3b1b1;"><div>Fields obligatorty to fill</div> <div style="color:#df3545;font-size: 16px;">*</div></div>
+                        </div>
+                        <hr style="border-top: 2px solid;color: #c6c6c6;opacity: 0.2;margin: 12px 0;" />
+                        <div class="row">
+                            <div class="col-sm-12 col-md-4">
+                                <div class="form-group mb-2">
+                                    <label class="form-label">First Name <span style="color:#df3545;">*</span></label>
+                                    <InputText @bind-Value="applicantObjDTO.FirstName" class="form-control" />
+                                    <ValidationMessage For="()=>applicantObjDTO.FirstName" />
+                                </div>
+                            </div>
+                            <div class="col-sm-12 col-md-3">
+                                <div class="form-group mb-2">
+                                    <label class="form-label">Middle Name</label>
+                                    <InputText @bind-Value="applicantObjDTO.MiddleName" class="form-control" />
+                                </div>
+                            </div>
+                            <div class="col-sm-12 col-md-3">
+                                <div class="form-group mb-2">
+                                    <label class="form-label">Last Name <span style="color:#df3545;">*</span></label>
+                                    <InputText @bind-Value="applicantObjDTO.LastName" class="form-control" />
+                                    <ValidationMessage For="()=>applicantObjDTO.LastName" />
+                                </div>
+                            </div>
+                            <div class="col-sm-12 col-md-2">
+                                <div class="form-group mb-2">
+                                    <label class="form-label">Suffix</label>
+                                    <InputText @bind-Value="applicantObjDTO.Extension" class="form-control" />
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-sm-12 col-md-4">
+                                <div class="form-group mb-2">
+                                    <label class="form-label">Birthdate (mm/dd/yyyy)  <span style="color:#df3545;">*</span></label>
+                                    <InputDate @bind-Value="applicantObjDTO.Birthdate" @bind-Value:after="CalculateAge" class="form-control" />
+                                    <ValidationMessage For="()=>applicantObjDTO.Birthdate" />
+                                </div>
+                            </div>
+                            <div class="col-sm-12 col-md-4">
+                                <div class="form-group mb-2">
+                                    <label class="form-label">Age <span style="color:#df3545;">*</span></label>
+                                    <InputNumber @bind-Value="applicantObjDTO.Age" class="form-control" />
+                                    <ValidationMessage For="()=>applicantObjDTO.Age" />
+                                </div>
+                            </div>
+                            <div class="col-sm-12 col-md-4">
+                                <div class="form-group mb-2">
+                                    <label class="form-label">Gender <span style="color:#df3545;">*</span></label>
+                                    <InputSelect @bind-Value="applicantObjDTO.GenderId" class="form-select">
+                                        @foreach (var item in TblCons.GENDERS)
+                                        {
+                                            <option value="@item.Id">@item.Name</option>
+                                        }
+                                    </InputSelect>
+                                    <ValidationMessage For="()=>applicantObjDTO.GenderId" />
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-sm-12 col-md-4">
+                                <div class="form-group mb-2">
+                                    <label class="form-label">Civil Status <span style="color:#df3545;">*</span></label>
+                                    <InputSelect @bind-Value="applicantObjDTO.CivilStatusId" class="form-select">
+                                        @foreach (var item in TblCons.CIVILSTATUS)
+                                        {
+                                            <option value="@item.Id">@item.Name</option>
+                                        }
+                                    </InputSelect>
+                                    <ValidationMessage For="()=>applicantObjDTO.CivilStatusId" />
+                                </div>
+                            </div>
+                            <div class="col-sm-12 col-md-4">
+                                <div class="form-group mb-2">
+                                    <label class="form-label">Nationality <span style="color:#df3545;">*</span></label>
+                                    <InputText @bind-Value="applicantObjDTO.Nationality" class="form-control" />
+                                    <ValidationMessage For="()=>applicantObjDTO.Nationality" />
+                                </div>
+                            </div>
+                            <div class="col-sm-12 col-md-4">
+                                <div class="form-group mb-2">
+                                    <label class="form-label">Religion</label>
+                                    <InputText @bind-Value="applicantObjDTO.Religion" class="form-control" />
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-sm-12 col-md-3">
+                                <div class="form-group mb-2">
+                                    <label class="form-label">Mobile No. <span style="color:#df3545;">*</span></label>
+                                    <div class="input-group">
+                                        <span class="input-group-text" id="basic-addon1">+63</span>
+                                        <InputText @bind-Value="applicantObjDTO.MobileNumber" class="form-control" maxlength="10" />
+                                    </div>
+                                    <ValidationMessage For="()=>applicantObjDTO.MobileNumber" />
+                                </div>
+                            </div>
+                            <div class="col-sm-12 col-md-3">
+                                <div class="form-group mb-2">
+                                    <label class="form-label">Email (Personal) <span style="color:#df3545;">*</span></label>
+                                    <InputText @bind-Value="applicantObjDTO.Email" class="form-control" />
+                                    <ValidationMessage For="()=>applicantObjDTO.Email" />
+                                </div>
+                            </div>
+                            <div class="col-sm-12 col-md-3">
+                                <div class="form-group mb-2">
+                                    <label class="form-label">Weight(kg)</label>
+                                    <InputNumber @bind-Value="applicantObjDTO.Weight" class="form-control" />
+                                    <ValidationMessage For="()=>applicantObjDTO.Weight" />
+                                </div>
+                            </div>
+                            <div class="col-sm-12 col-md-3">
+                                <div class="form-group mb-2">
+                                    <label class="form-label">Height(cm)</label>
+                                    <InputNumber @bind-Value="applicantObjDTO.Height" class="form-control" />
+                                    <ValidationMessage For="()=>applicantObjDTO.Height" />
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-sm-12 col-md-6">
+                                <div class="form-group mb-2">
+                                    <label class="form-label">TIN</label>
+                                    <InputText @bind-Value="applicantObjDTO.TIN" class="form-control" />
+                                    <ValidationMessage For="()=>applicantObjDTO.TIN" />
+                                </div>
+                            </div>
+                            <div class="col-sm-12 col-md-6">
+                                <div class="form-group mb-2">
+                                    <label class="form-label">Pag-Ibig</label>
+                                    <InputText @bind-Value="applicantObjDTO.PagIbig" class="form-control" />
+                                    <ValidationMessage For="()=>applicantObjDTO.PagIbig" />
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-sm-12 col-md-6">
+                                <div class="form-group">
+                                    <label class="form-label">SSS</label>
+                                    <InputText @bind-Value="applicantObjDTO.SSS" class="form-control" />
+                                    <ValidationMessage For="()=>applicantObjDTO.SSS" />
+                                </div>
+                            </div>
+                            <div class="col-sm-12 col-md-6">
+                                <div class="form-group">
+                                    <label class="form-label">Philhealth</label>
+                                    <InputText @bind-Value="applicantObjDTO.Philhealth" class="form-control" />
+                                    <ValidationMessage For="()=>applicantObjDTO.Philhealth" />
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="jm-inputcontainer" style="margin-bottom: 24px;">
+                        <div class="d-flex align-items-center flex-wrap">
+                            <div class="span-title flex-grow-1">Address</div>
+                            <div class="d-flex gap-1" style="font-size: 12px;color: #b3b1b1;"><div>Fields obligatorty to fill</div> <div style="color:#df3545;font-size: 16px;">*</div></div>
+                        </div>
+                        <hr style="border-top: 2px solid;color: #c6c6c6;opacity: 0.2;margin: 12px 0;" />
+                        <div class="span-title" style="color: #0d47a1;font-weight: 500;font-size: 14px;">Permanent Address</div>
+                        <div class="row">
+                            <div class="col-sm-12">
+                                <div class="form-group mb-2">
+                                    <label class="form-label">(Unit/House/Building/Street Number, Street Name, Barangay Name) <span style="color:#df3545;">*</span></label>
+                                    <InputText @bind-Value="applicantObjDTO.PermanentAdd" class="form-control" />
+                                    <ValidationMessage For="()=>applicantObjDTO.PermanentAdd" />
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-sm-12 col-md-3">
+                                <div class="form-group mb-2">
+                                    <label class="form-label">City <span style="color:#df3545;">*</span></label>
+                                    <InputText @bind-Value="applicantObjDTO.PermanentCity" class="form-control" />
+                                    <ValidationMessage For="()=>applicantObjDTO.PermanentCity" />
+                                </div>
+                            </div>
+                            <div class="col-sm-12 col-md-3">
+                                <div class="form-group mb-2">
+                                    <label class="form-label">Province <span style="color:#df3545;">*</span></label>
+                                    <InputText @bind-Value="applicantObjDTO.PermanentProvince" class="form-control" />
+                                    <ValidationMessage For="()=>applicantObjDTO.PermanentProvince" />
+                                </div>
+                            </div>
+                            <div class="col-sm-12 col-md-3">
+                                <div class="form-group mb-2">
+                                    <label class="form-label">ZipCode <span style="color:#df3545;">*</span></label>
+                                    <InputText @bind-Value="applicantObjDTO.PermanentZipCode" class="form-control" />
+                                    <ValidationMessage For="()=>applicantObjDTO.PermanentZipCode" />
+                                </div>
+                            </div>
+                            <div class="col-sm-12 col-md-3">
+                                <div class="form-group mb-2">
+                                    <label class="form-label">Country <span style="color:#df3545;">*</span></label>
+                                    <InputText @bind-Value="applicantObjDTO.PermanentCountry" class="form-control" />
+                                    <ValidationMessage For="()=>applicantObjDTO.PermanentCountry" />
+                                </div>
+                            </div>
+                        </div>
+                        <FluentCheckbox Class="IsUsePermanentAddress" Label="Same as Permanent Address" CheckStateChanged="IsUsePermanentAddress" Style="margin-top: 8px;" />
+                        <div class="span-title" style="color: #0d47a1;font-weight: 500;font-size: 14px;">Present Address</div>
+                        <div class="row">
+                            <div class="col-sm-12">
+                                <div class="form-group mb-2">
+                                    <label class="form-label">(Unit/House/Building/Street Number, Street Name, Barangay Name) <span style="color:#df3545;">*</span></label>
+                                    <InputText @bind-Value="applicantObjDTO.CurrentAdd" class="form-control" />
+                                    <ValidationMessage For="()=>applicantObjDTO.CurrentAdd" />
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-sm-12 col-md-3">
+                                <div class="form-group">
+                                    <label class="form-label">City <span style="color:#df3545;">*</span></label>
+                                    <InputText @bind-Value="applicantObjDTO.CurrentCity" class="form-control" />
+                                    <ValidationMessage For="()=>applicantObjDTO.CurrentCity" />
+                                </div>
+                            </div>
+                            <div class="col-sm-12 col-md-3">
+                                <div class="form-group">
+                                    <label class="form-label">Province <span style="color:#df3545;">*</span></label>
+                                    <InputText @bind-Value="applicantObjDTO.CurrentProvince" class="form-control" />
+                                    <ValidationMessage For="()=>applicantObjDTO.CurrentProvince" />
+                                </div>
+                            </div>
+                            <div class="col-sm-12 col-md-3">
+                                <div class="form-group">
+                                    <label class="form-label">ZipCode <span style="color:#df3545;">*</span></label>
+                                    <InputText @bind-Value="applicantObjDTO.CurrentZipCode" class="form-control" />
+                                    <ValidationMessage For="()=>applicantObjDTO.CurrentZipCode" />
+                                </div>
+                            </div>
+                            <div class="col-sm-12 col-md-3">
+                                <div class="form-group">
+                                    <label class="form-label">Country <span style="color:#df3545;">*</span></label>
+                                    <InputText id="bb" @bind-Value="applicantObjDTO.CurrentCountry" class="form-control" />
+                                    <ValidationMessage For="()=>applicantObjDTO.CurrentCountry" />
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="jm-inputcontainer" style="margin-bottom: 24px;">
+                        <div class="d-flex align-items-center flex-wrap">
+                            <div class="span-title flex-grow-1">Person to Notify in Case of Emergency</div>
+                            <div class="d-flex gap-1" style="font-size: 12px;color: #b3b1b1;"><div>Fields obligatorty to fill</div> <div style="color:#df3545;font-size: 16px;">*</div></div>
+                        </div>
+                        <hr style="border-top: 2px solid;color: #c6c6c6;opacity: 0.2;margin: 12px 0;" />
+                        <div class="row">
+                            <div class="col-sm-12 col-md-3">
+                                <div class="form-group">
+                                    <label class="form-label">Name <span style="color:#df3545;">*</span></label>
+                                    <InputText @bind-Value="applicantObjDTO.EmerName" class="form-control" />
+                                    <ValidationMessage For="()=>applicantObjDTO.EmerName" />
+                                </div>
+                            </div>
+                            <div class="col-sm-12 col-md-3">
+                                <div class="form-group">
+                                    <label class="form-label">Relationship <span style="color:#df3545;">*</span></label>
+                                    <InputSelect @bind-Value="applicantObjDTO.EmerRelationshipId" class="form-select">
+                                        @foreach (var item in TblCons.EMERRELATIONSHIPS)
+                                        {
+                                            <option value="@item.Id">@item.Name</option>
+                                        }
+                                    </InputSelect>
+                                    <ValidationMessage For="()=>applicantObjDTO.EmerRelationshipId" />
+                                </div>
+                            </div>
+                            <div class="col-sm-12 col-md-3">
+                                <div class="form-group">
+                                    <label class="form-label">Address <span style="color:#df3545;">*</span></label>
+                                    <InputText @bind-Value="applicantObjDTO.EmerAddress" class="form-control" />
+                                    <ValidationMessage For="()=>applicantObjDTO.EmerAddress" />
+                                </div>
+                            </div>
+                            <div class="col-sm-12 col-md-3">
+                                <div class="form-group">
+                                    <label class="form-label">Mobile No. <span style="color:#df3545;">*</span></label>
+                                    <div class="input-group">
+                                        <span class="input-group-text" id="basic-addon1">+63</span>
+                                        <InputText @bind-Value="applicantObjDTO.EmerMobNum" class="form-control" maxlength="10" />
+                                    </div>
+                                    <ValidationMessage For="()=>applicantObjDTO.EmerMobNum" />
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="jm-inputcontainer">
+                        <div class="d-flex align-items-center flex-wrap">
+                            <div class="span-title flex-grow-1">Family Information</div>
+                            <div class="d-flex gap-1" style="font-size: 12px;color: #b3b1b1;"><div>Fields obligatorty to fill</div> <div style="color:#df3545;font-size: 16px;">*</div></div>
+                        </div>
+                        <hr style="border-top: 2px solid;color: #c6c6c6;opacity: 0.2;margin: 12px 0;" />
+                        <div class="row">
+                            <div class="col-sm-12 col-md-6">
+                                <div class="form-group mb-2">
+                                    <label class="form-label">Spouse Name</label>
+                                    <InputText @bind-Value="applicantObjDTO.SpouseName" class="form-control" />
+                                    <ValidationMessage For="()=>applicantObjDTO.SpouseName" />
+                                </div>
+                            </div>
+                            <div class="col-sm-12 col-md-6">
+                                <div class="form-group mb-2">
+                                    <label class="form-label">Spouse Occupation</label>
+                                    <InputText @bind-Value="applicantObjDTO.SpouseOccupation" class="form-control" />
+                                    <ValidationMessage For="()=>applicantObjDTO.SpouseOccupation" />
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-sm-12 col-md-6">
+                                <div class="form-group mb-2">
+                                    <label class="form-label">Mother Name <span style="color:#df3545;">*</span></label>
+                                    <InputText @bind-Value="applicantObjDTO.MotherName" class="form-control" />
+                                    <ValidationMessage For="()=>applicantObjDTO.MotherName" />
+                                </div>
+                            </div>
+                            <div class="col-sm-12 col-md-6">
+                                <div class="form-group mb-2">
+                                    <label class="form-label">Mother Occupation <span style="color:#df3545;">*</span></label>
+                                    <InputText @bind-Value="applicantObjDTO.MotherOccupation" class="form-control" />
+                                    <ValidationMessage For="()=>applicantObjDTO.MotherOccupation" />
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-sm-12 col-md-6">
+                                <div class="form-group mb-2">
+                                    <label class="form-label">Father Name <span style="color:#df3545;">*</span></label>
+                                    <InputText @bind-Value="applicantObjDTO.FatherName" class="form-control" />
+                                    <ValidationMessage For="()=>applicantObjDTO.FatherName" />
+                                </div>
+                            </div>
+                            <div class="col-sm-12 col-md-6">
+                                <div class="form-group mb-2">
+                                    <label class="form-label">Father Occupation <span style="color:#df3545;">*</span></label>
+                                    <InputText @bind-Value="applicantObjDTO.FatherOccupation" class="form-control" />
+                                    <ValidationMessage For="()=>applicantObjDTO.FatherOccupation" />
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="d-flex align-items-center flex-wrap" style="margin-top: 8px;">
+                            <div class="span-title flex-grow-1" style="color: #0d47a1;font-weight: 500;font-size: 14px;">Siblings</div>
+                            <div class="d-flex  align-items-center gap-2">
+                                <button type="button" class="btn btn-subtract-educ" @onclick="(() => RemoveNewFamily(1))"><i class="bi bi-dash"></i></button>
+                                <button type="button" class="btn btn-add-educ" @onclick="(() => AddNewFamily(1))"><i class="bi bi-plus"></i></button>
+                            </div>
+                        </div>
+                        <div style="padding-left: 8px;">
+                            @foreach (var item in listOfSiblings)
+                            {
+                                <div class="">
+                                    <div class="row">
+                                        <div class="col-sm-12 col-md-6">
+                                            <div class="form-group mb-2">
+                                                <label class="form-label">Sibling Name</label>
+                                                <InputText @bind-Value="@item.App_SiblingName" class="form-control" />
+                                            </div>
+                                        </div>
+                                        <div class="col-sm-12 col-md-6">
+                                            <div class="form-group mb-2">
+                                                <label class="form-label">Sibling Occupation</label>
+                                                <InputText @bind-Value="@item.App_SiblingOccupation" class="form-control" />
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <hr style="height: 1px;border: 0;background-image: linear-gradient(to right, rgba(0, 0, 0, 0), rgba(0, 0, 0, 0.75), rgba(0, 0, 0, 0));" />
+                            }
+                        </div>
+                        <div class="d-flex align-items-center flex-wrap" style="margin-top: 8px;">
+                            <div class="span-title flex-grow-1" style="color: #0d47a1;font-weight: 500;font-size: 14px;">Children</div>
+                            <div class="d-flex  align-items-center gap-2">
+                                <button type="button" class="btn btn-subtract-educ" @onclick="(() => RemoveNewFamily(2))"><i class="bi bi-dash"></i></button>
+                                <button type="button" class="btn btn-add-educ" @onclick="(() => AddNewFamily(2))"><i class="bi bi-plus"></i></button>
+                            </div>
+                        </div>
+                        <div style="padding-left: 8px;">
+                            @foreach (var item in listOfChild)
+                            {
+                                <div class="">
+                                    <div class="row">
+                                        <div class="col-sm-12 col-md-6">
+                                            <div class="form-group mb-2">
+                                                <label class="form-label">Child Name</label>
+                                                <InputText @bind-Value="@item.App_ChildrenName" class="form-control" />
+                                            </div>
+                                        </div>
+                                        <div class="col-sm-12 col-md-6">
+                                            <div class="form-group mb-2">
+                                                <label class="form-label">Child Occupation</label>
+                                                <InputText @bind-Value="@item.App_ChildrenOccupation" class="form-control" />
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <hr style="height: 1px;border: 0;background-image: linear-gradient(to right, rgba(0, 0, 0, 0), rgba(0, 0, 0, 0.75), rgba(0, 0, 0, 0));" />
+                            }
+                        </div>
+                    </div>
+                    <div class="d-flex justify-content-center gap-3" style="margin-top: 24px;">
+                        <button type="submit" class="btn btn-next-step">Next<i class="bi bi-chevron-right"></i></button>
+                    </div>
+                </EditForm>
+            </FluentWizardStep>
+            <FluentWizardStep Label="Educational Background">
+                <div style="padding: 0px 4px;">
+                    @* PRIMARY *@
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <div class="span-title" style="margin-bottom: 0px;">Primary</div>
+                        <div class="d-flex gap-2">
+                            <button type="button" class="btn btn-subtract-educ" @onclick="(() => RemoveNewEduc(1))"><i class="bi bi-dash"></i></button>
+                            <button type="button" class="btn btn-add-educ" @onclick="(() => AddNewEduc(1))"><i class="bi bi-plus"></i></button>
+                        </div>
+                    </div>
+                    <div>
+                        @foreach (var item in listOfPrimary)
+                        {
+                            <div class="divSchool">
+                                <div class="row">
+                                    <div class="col-sm-12 col-md-6">
+                                        <div class="form-group mb-2">
+                                            <label class="form-label">Name of School</label>
+                                            <InputText @bind-Value="@item.PriSchoolName" class="form-control" />
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-12 col-md-6">
+                                        <div class="form-group mb-2">
+                                            <label class="form-label">School Location</label>
+                                            <InputText @bind-Value="@item.PriSchoolLoc" class="form-control" />
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-sm-12 col-md-6">
+                                        <div class="form-group mb-2">
+                                            <label class="form-label">Award</label>
+                                            <InputText @bind-Value="@item.PriAward" class="form-control" />
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-12 col-md-6">
+                                        <div class="form-group mb-2">
+                                            <label class="form-label">School Year</label>
+                                            <InputText @bind-Value="@item.PriSchoolYear" class="form-control" />
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </div>
+                <div style="padding: 0px 4px;margin-top: 24px;">
+                    @* SECONDARY *@
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <div class="span-title" style="margin-bottom: 0px;">Secondary</div>
+                        <div class="d-flex gap-2">
+                            <button type="button" class="btn btn-subtract-educ" @onclick="(() => RemoveNewEduc(2))"><i class="bi bi-dash"></i></button>
+                            <button type="button" class="btn btn-add-educ" @onclick="(() => AddNewEduc(2))"><i class="bi bi-plus"></i></button>
+                        </div>
+                    </div>
+                    <div>
+                        @foreach (var item in listOfSecondary)
+                        {
+                            <div class="divSchool">
+                                <div class="row">
+                                    <div class="col-sm-12 col-md-6">
+                                        <div class="form-group mb-2">
+                                            <label class="form-label">Name of School</label>
+                                            <InputText @bind-Value="@item.SecSchoolName" class="form-control" />
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-12 col-md-6">
+                                        <div class="form-group mb-2">
+                                            <label class="form-label">School Location</label>
+                                            <InputText @bind-Value="@item.SecSchoolLoc" class="form-control" />
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-sm-12 col-md-6">
+                                        <div class="form-group mb-2">
+                                            <label class="form-label">Award</label>
+                                            <InputText @bind-Value="@item.SecAward" class="form-control" />
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-12 col-md-6">
+                                        <div class="form-group mb-2">
+                                            <label class="form-label">School Year</label>
+                                            <InputText @bind-Value="@item.SecSchoolYear" class="form-control" />
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </div>
+                <div style="padding: 0px 4px;margin-top: 24px;">
+                    @* SHS *@
+                    <FluentCheckbox Class="cbeduc" Label="Senior High School" @bind-Value="@IsListaddshs" Style="margin-top: 4px;" />
+                    @if (IsListaddshs)
+                    {
+                        <div class="d-flex justify-content-end align-items-center mb-2">
+                            <div class="d-flex gap-2">
+                                <button type="button" class="btn btn-subtract-educ" @onclick="(() => RemoveNewEduc(3))"><i class="bi bi-dash"></i></button>
+                                <button type="button" class="btn btn-add-educ" @onclick="(() => AddNewEduc(3))"><i class="bi bi-plus"></i></button>
+                            </div>
+                        </div>
+                        <div>
+                            @foreach (var item in listOfShs)
+                            {
+                                <div class="divSchool">
+                                    <div class="row">
+                                        <div class="col-sm-12 col-md-6">
+                                            <div class="form-group mb-2">
+                                                <label class="form-label">Name of School</label>
+                                                <InputText @bind-Value="@item.ShsSchoolName" class="form-control" />
+                                            </div>
+                                        </div>
+                                        <div class="col-sm-12 col-md-6">
+                                            <div class="form-group mb-2">
+                                                <label class="form-label">School Location</label>
+                                                <InputText @bind-Value="@item.ShsSchoolLoc" class="form-control" />
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="row">
+                                        <div class="col-sm-12 col-md-6">
+                                            <div class="form-group mb-2">
+                                                <label class="form-label">Award</label>
+                                                <InputText @bind-Value="@item.ShsAward" class="form-control" />
+                                            </div>
+                                        </div>
+                                        <div class="col-sm-12 col-md-6">
+                                            <div class="form-group mb-2">
+                                                <label class="form-label">School Year</label>
+                                                <InputText @bind-Value="@item.ShsSchoolYear" class="form-control" />
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    }
+                </div>
+                <div style="padding: 0px 4px;margin-top: 24px;">
+                    @* COLLEGE *@
+                    <FluentCheckbox Class="cbeduc" Label="College" @bind-Value="@IsListaddcoll" Style="margin-top: 4px;" />
+                    @if (IsListaddcoll)
+                    {
+                        <div class="d-flex justify-content-end align-items-center mb-2">
+                            <div class="d-flex gap-2">
+                                <button type="button" class="btn btn-subtract-educ" @onclick="(() => RemoveNewEduc(4))"><i class="bi bi-dash"></i></button>
+                                <button type="button" class="btn btn-add-educ" @onclick="(() => AddNewEduc(4))"><i class="bi bi-plus"></i></button>
+                            </div>
+                        </div>
+                        <div>
+                            @foreach (var item in listOfCollege)
+                            {
+                                <div class="divSchool">
+                                    <div class="row">
+                                        <div class="col-sm-12 col-md-6">
+                                            <div class="form-group mb-2">
+                                                <label class="form-label">Name of School</label>
+                                                <InputText @bind-Value="@item.CollSchoolName" class="form-control" />
+                                            </div>
+                                        </div>
+                                        <div class="col-sm-12 col-md-6">
+                                            <div class="form-group mb-2">
+                                                <label class="form-label">School Location</label>
+                                                <InputText @bind-Value="@item.CollSchoolLoc" class="form-control" />
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="row">
+                                        <div class="col-sm-12 col-md-4">
+                                            <div class="form-group mb-2">
+                                                <label class="form-label">Award</label>
+                                                <InputText @bind-Value="@item.CollAward" class="form-control" />
+                                            </div>
+                                        </div>
+                                        <div class="col-sm-12 col-md-4">
+                                            <div class="form-group mb-2">
+                                                <label class="form-label">Course</label>
+                                                <InputText @bind-Value="@item.CollCourse" class="form-control" />
+                                            </div>
+                                        </div>
+                                        <div class="col-sm-12 col-md-4">
+                                            <div class="form-group mb-2">
+                                                <label class="form-label">School Year</label>
+                                                <InputText @bind-Value="@item.CollSchoolYear" class="form-control" />
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    }
+                </div>
+                <div style="padding: 0px 4px;margin-top: 24px;">
+                    @* UNDERGRADUATE *@
+                    <FluentCheckbox Class="cbeduc" Label="Undergraduate" @bind-Value="@IsListaddUG" Style="margin-top: 4px;" />
+                    @if (IsListaddUG)
+                    {
+                        <div class="d-flex justify-content-end align-items-center mb-2">
+                            <div class="d-flex gap-2">
+                                <button type="button" class="btn btn-subtract-educ" @onclick="(() => RemoveNewEduc(5))"><i class="bi bi-dash"></i></button>
+                                <button type="button" class="btn btn-add-educ" @onclick="(() => AddNewEduc(5))"><i class="bi bi-plus"></i></button>
+                            </div>
+                        </div>
+                        <div>
+                            @foreach (var item in listOfUG)
+                            {
+                                <div class="divSchool">
+                                    <div class="row">
+                                        <div class="col-sm-12 col-md-6">
+                                            <div class="form-group mb-2">
+                                                <label class="form-label">Name of School</label>
+                                                <InputText @bind-Value="@item.UGSchoolName" class="form-control" />
+                                            </div>
+                                        </div>
+                                        <div class="col-sm-12 col-md-6">
+                                            <div class="form-group mb-2">
+                                                <label class="form-label">School Location</label>
+                                                <InputText @bind-Value="@item.UGSchoolLoc" class="form-control" />
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="row">
+                                        <div class="col-sm-12 col-md-4">
+                                            <div class="form-group mb-2">
+                                                <label class="form-label">Award</label>
+                                                <InputText @bind-Value="@item.UGAward" class="form-control" />
+                                            </div>
+                                        </div>
+                                        <div class="col-sm-12 col-md-4">
+                                            <div class="form-group mb-2">
+                                                <label class="form-label">Course</label>
+                                                <InputText @bind-Value="@item.UGCourse" class="form-control" />
+                                            </div>
+                                        </div>
+                                        <div class="col-sm-12 col-md-4">
+                                            <div class="form-group mb-2">
+                                                <label class="form-label">School Year</label>
+                                                <InputText @bind-Value="@item.UGSchoolYear" class="form-control" />
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    }
+                </div>
+                <div style="padding: 0px 4px;margin-top: 24px;">
+                    @* MASTERAL *@
+                    <FluentCheckbox Class="cbeduc" Label="Masteral" @bind-Value="@IsListaddmas" Style="margin-top: 4px;" />
+                    @if (IsListaddmas)
+                    {
+                        <div class="d-flex justify-content-end align-items-center mb-2">
+                            <div class="d-flex gap-2">
+                                <button type="button" class="btn btn-subtract-educ" @onclick="(() => RemoveNewEduc(6))"><i class="bi bi-dash"></i></button>
+                                <button type="button" class="btn btn-add-educ" @onclick="(() => AddNewEduc(6))"><i class="bi bi-plus"></i></button>
+                            </div>
+                        </div>
+                        <div>
+                            @foreach (var item in listOfMasteral)
+                            {
+                                <div class="divSchool">
+                                    <div class="row">
+                                        <div class="col-sm-12 col-md-6">
+                                            <div class="form-group mb-2">
+                                                <label class="form-label">Name of School</label>
+                                                <InputText @bind-Value="@item.MasSchoolName" class="form-control" />
+                                            </div>
+                                        </div>
+                                        <div class="col-sm-12 col-md-6">
+                                            <div class="form-group mb-2">
+                                                <label class="form-label">School Location</label>
+                                                <InputText @bind-Value="@item.MasSchoolLoc" class="form-control" />
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="row">
+                                        <div class="col-sm-12 col-md-4">
+                                            <div class="form-group mb-2">
+                                                <label class="form-label">Award</label>
+                                                <InputText @bind-Value="@item.MasAward" class="form-control" />
+                                            </div>
+                                        </div>
+                                        <div class="col-sm-12 col-md-4">
+                                            <div class="form-group mb-2">
+                                                <label class="form-label">Course</label>
+                                                <InputText @bind-Value="@item.MasCourse" class="form-control" />
+                                            </div>
+                                        </div>
+                                        <div class="col-sm-12 col-md-4">
+                                            <div class="form-group mb-2">
+                                                <label class="form-label">School Year</label>
+                                                <InputText @bind-Value="@item.MasSchoolYear" class="form-control" />
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    }
+                </div>
+                <div style="padding: 0px 4px;margin-top: 24px;">
+                    @* DOCTORATE *@
+                    <FluentCheckbox Class="cbeduc" Label="Doctorate" @bind-Value="@IsListadddoc" Style="margin-top: 4px;" />
+                    @if (IsListadddoc)
+                    {
+                        <div class="d-flex justify-content-end align-items-center mb-2">
+                            <div class="d-flex gap-2">
+                                <button type="button" class="btn btn-subtract-educ" @onclick="(() => RemoveNewEduc(7))"><i class="bi bi-dash"></i></button>
+                                <button type="button" class="btn btn-add-educ" @onclick="(() => AddNewEduc(7))"><i class="bi bi-plus"></i></button>
+                            </div>
+                        </div>
+                        <div>
+                            @foreach (var item in listOfDoctorate)
+                            {
+                                <div class="divSchool">
+                                    <div class="row">
+                                        <div class="col-sm-12 col-md-6">
+                                            <div class="form-group mb-2">
+                                                <label class="form-label">Name of School</label>
+                                                <InputText @bind-Value="@item.DocSchoolName" class="form-control" />
+                                            </div>
+                                        </div>
+                                        <div class="col-sm-12 col-md-6">
+                                            <div class="form-group mb-2">
+                                                <label class="form-label">School Location</label>
+                                                <InputText @bind-Value="@item.DocSchoolLoc" class="form-control" />
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="row">
+                                        <div class="col-sm-12 col-md-4">
+                                            <div class="form-group mb-2">
+                                                <label class="form-label">Award</label>
+                                                <InputText @bind-Value="@item.DocAward" class="form-control" />
+                                            </div>
+                                        </div>
+                                        <div class="col-sm-12 col-md-4">
+                                            <div class="form-group mb-2">
+                                                <label class="form-label">Course</label>
+                                                <InputText @bind-Value="@item.DocCourse" class="form-control" />
+                                            </div>
+                                        </div>
+                                        <div class="col-sm-12 col-md-4">
+                                            <div class="form-group mb-2">
+                                                <label class="form-label">School Year</label>
+                                                <InputText @bind-Value="@item.DocSchoolYear" class="form-control" />
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    }
+                </div>
+                <div style="padding: 0px 4px;margin-top: 24px;">
+                    @* OTHER *@
+                    <FluentCheckbox Class="cbeduc" Label="Other" @bind-Value="@IsListaddothers" Style="margin-top: 4px;" />
+                    @if (IsListaddothers)
+                    {
+                        <div class="d-flex justify-content-end align-items-center mb-2">
+                            <div class="d-flex gap-2">
+                                <button type="button" class="btn btn-subtract-educ" @onclick="(() => RemoveNewEduc(8))"><i class="bi bi-dash"></i></button>
+                                <button type="button" class="btn btn-add-educ" @onclick="(() => AddNewEduc(8))"><i class="bi bi-plus"></i></button>
+                            </div>
+                        </div>
+                        <div>
+                            @foreach (var item in listOfOthers)
+                            {
+                                <div class="divSchool">
+                                    <div class="row">
+                                        <div class="col-sm-12 col-md-4">
+                                            <div class="form-group mb-2">
+                                                <label class="form-label">School Type</label>
+                                                <InputText @bind-Value="@item.OthersSchoolType" class="form-control" />
+                                            </div>
+                                        </div>
+                                        <div class="col-sm-12 col-md-4">
+                                            <div class="form-group mb-2">
+                                                <label class="form-label">Name of School</label>
+                                                <InputText @bind-Value="@item.OthersSchoolName" class="form-control" />
+                                            </div>
+                                        </div>
+                                        <div class="col-sm-12 col-md-4">
+                                            <div class="form-group mb-2">
+                                                <label class="form-label">School Location</label>
+                                                <InputText @bind-Value="@item.OthersSchoolLoc" class="form-control" />
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="row">
+                                        <div class="col-sm-12 col-md-4">
+                                            <div class="form-group mb-2">
+                                                <label class="form-label">Award</label>
+                                                <InputText @bind-Value="@item.OthersAward" class="form-control" />
+                                            </div>
+                                        </div>
+                                        <div class="col-sm-12 col-md-4">
+                                            <div class="form-group mb-2">
+                                                <label class="form-label">Course</label>
+                                                <InputText @bind-Value="@item.OthersCourse" class="form-control" />
+                                            </div>
+                                        </div>
+                                        <div class="col-sm-12 col-md-4">
+                                            <div class="form-group mb-2">
+                                                <label class="form-label">School Year</label>
+                                                <InputText @bind-Value="@item.OthersSchoolYear" class="form-control" />
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    }
+                </div>
+                <div class="d-flex justify-content-center gap-3" style="margin-top: 24px;">
+                    <button type="button" class="btn btn-back-step" @onclick="@(() => MyWizard.GoToStepAsync(WizardIndex - 1))"><i class="bi bi-chevron-left"></i>Back</button>
+                    <button type="button" class="btn btn-next-step" @onclick="@(() => MyWizard.GoToStepAsync(WizardIndex + 1))">Next<i class="bi bi-chevron-right"></i></button>
+                </div>
+            </FluentWizardStep>
+            <FluentWizardStep Label="Professional Background">
+                <div style="padding: 0px 4px;">
+                    @* Professional Background *@
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <div class="d-flex flex-column">
+                            <div class="span-title" style="margin-bottom: 0px;">Professional Background</div>
+                            <div style="font-size: 12px;color: #b3b1b1;">(from most recent experience)</div>
+                        </div>
+                        <div class="d-flex gap-2">
+                            <button type="button" class="btn btn-subtract-educ" @onclick="(() => RemoveNewEduc(11))"><i class="bi bi-dash"></i></button>
+                            <button type="button" class="btn btn-add-educ" @onclick="(() => AddNewEduc(11))"><i class="bi bi-plus"></i></button>
+                        </div>
+                    </div>
+                    <div>
+                        @foreach (var item in listofProfbg)
+                        {
+                            <div class="divSchool">
+                                <div class="row">
+                                    <div class="col-sm-12 col-md-6">
+                                        <div class="form-group mb-2">
+                                            <label class="form-label">Date From(mm/dd/yy)</label>
+                                            <InputDate @bind-Value="@item.DateFrom" class="form-control" />
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-12 col-md-6">
+                                        <div class="form-group mb-2">
+                                            <label class="form-label">Date To(mm/dd/yy)</label>
+                                            <InputDate @bind-Value="@item.DateTo" class="form-control" />
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-sm-12 col-md-3">
+                                        <div class="form-group mb-2">
+                                            <label class="form-label">Company Name</label>
+                                            <InputText @bind-Value="@item.CompanyName" class="form-control" />
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-12 col-md-3">
+                                        <div class="form-group mb-2">
+                                            <label class="form-label">Position</label>
+                                            <InputText @bind-Value="@item.Position" class="form-control" />
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-12 col-md-3">
+                                        <div class="form-group mb-2">
+                                            <label class="form-label">Basic Salary</label>
+                                            <InputText @bind-Value="@item.BasicSalary" class="form-control" />
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-12 col-md-3">
+                                        <div class="form-group mb-2">
+                                            <label class="form-label">Reason for Leaving</label>
+                                            <InputText @bind-Value="@item.RSLeaving" class="form-control" />
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </div>
+                <div style="margin-top: 24px;padding: 0px 4px;">
+                    @* Licences *@
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <div class="span-title" style="margin-bottom: 0px;">Licences</div>
+                        <div class="d-flex gap-2">
+                            <button type="button" class="btn btn-subtract-educ" @onclick="(() => RemoveNewEduc(9))"><i class="bi bi-dash"></i></button>
+                            <button type="button" class="btn btn-add-educ" @onclick="(() => AddNewEduc(9))"><i class="bi bi-plus"></i></button>
+                        </div>
+                    </div>
+                    <div>
+                        @foreach (var item in listofLicense)
+                        {
+                            <div class="divSchool">
+                                <div class="row">
+                                    <div class="col-sm-12 col-md-6">
+                                        <div class="form-group mb-2">
+                                            <label class="form-label">Professional Licenses/Board Examinations Taken</label>
+                                            <InputText @bind-Value="@item.Examination" class="form-control" />
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-12 col-md-6">
+                                        <div class="form-group mb-2">
+                                            <label class="form-label">Date(mm/dd/yy)</label>
+                                            <InputDate @bind-Value="@item.Date" class="form-control" />
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-sm-12 col-md-6">
+                                        <div class="form-group mb-2">
+                                            <label class="form-label">License No.</label>
+                                            <InputText @bind-Value="@item.LicenseNo" class="form-control" />
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-12 col-md-6">
+                                        <div class="form-group mb-2">
+                                            <label class="form-label">Rating %</label>
+                                            <InputText @bind-Value="@item.Rating" class="form-control" />
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </div>
+                <div style="margin-top: 24px;padding: 0px 4px;">
+                    @* Trainings *@
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <div class="span-title" style="margin-bottom: 0px;">Trainings</div>
+                        <div class="d-flex gap-2">
+                            <button type="button" class="btn btn-subtract-educ" @onclick="(() => RemoveNewEduc(10))"><i class="bi bi-dash"></i></button>
+                            <button type="button" class="btn btn-add-educ" @onclick="(() => AddNewEduc(10))"><i class="bi bi-plus"></i></button>
+                        </div>
+                    </div>
+                    <div>
+                        @foreach (var item in listOfTrainings)
+                        {
+                            <div class="divSchool">
+                                <div class="row">
+                                    <div class="col-sm-12 col-md-4">
+                                        <div class="form-group mb-2">
+                                            <label class="form-label">Title</label>
+                                            <InputText @bind-Value="@item.TrainingName" class="form-control" />
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-12 col-md-4">
+                                        <div class="form-group mb-2">
+                                            <label class="form-label">Sponsor / Speaker</label>
+                                            <InputText @bind-Value="@item.SponsorSpeaker" class="form-control" />
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-12 col-md-4">
+                                        <div class="form-group mb-2">
+                                            <label class="form-label">Date Attended(mm/dd/yyyy)</label>
+                                            <InputDate @bind-Value="@item.TrainingDate" class="form-control" />
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </div>
+
+                <div class="d-flex justify-content-center gap-3" style="margin-top: 24px;">
+                    <button type="button" class="btn btn-back-step" @onclick="@(() => MyWizard.GoToStepAsync(WizardIndex - 1))"><i class="bi bi-chevron-left"></i>Back</button>
+                    <button type="button" class="btn btn-next-step" @onclick="@(() => MyWizard.GoToStepAsync(WizardIndex + 1))">Next<i class="bi bi-chevron-right"></i></button>
+                </div>
+            </FluentWizardStep>
+            <FluentWizardStep Label="Other Information">
+                <div class="jm-inputcontainer" style="margin-bottom: 24px;">
+                    <div class="d-flex align-items-center flex-wrap">
+                        <div class="span-title flex-grow-1">Special Achievement/Recognition/Awards Received</div>
+                        <div class="d-flex gap-1" style="font-size: 12px;color: #b3b1b1;"><div>Fields obligatorty to fill</div> <div style="color:#df3545;font-size: 16px;">*</div></div>
+                    </div>
+                    <hr style="border-top: 2px solid;color: #c6c6c6;opacity: 0.2;margin: 12px 0;" />
+                    <div class="row">
+                        <div class="col-sm-12 col-md-6">
+                            <div class="form-group mb-2">
+                                <label class="form-label">Name</label>
+                                <InputText @bind-Value="otherInfoObj.SpecialAchievement1" class="form-control" />
+                            </div>
+                        </div>
+                        <div class="col-sm-12 col-md-6">
+                            <div class="form-group mb-2">
+                                <label class="form-label">Name</label>
+                                <InputText @bind-Value="otherInfoObj.SpecialAchievement1" class="form-control" />
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </FluentWizardStep>
+        </Steps>
+        <ButtonTemplate></ButtonTemplate>
+    </FluentWizard>
+</div>
+
+@code {
+
+    private void SubmitPersonalDetails()
+    {
+        MyWizard.GoToStepAsync(WizardIndex + 1);
+    }
+}

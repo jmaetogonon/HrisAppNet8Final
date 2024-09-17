@@ -1,4 +1,5 @@
 ﻿using Microsoft.AspNetCore.Components.Authorization;
+using Microsoft.JSInterop;
 using System.Security.Claims;
 
 namespace HrisAppNet8.Client.GlobalService
@@ -114,20 +115,27 @@ namespace HrisAppNet8.Client.GlobalService
         private async void OnLoadAuth()
         {
             var _authState = await _authenticationStateProvider.GetAuthenticationStateAsync();
-            var empidstring = _authState.User.Claims.FirstOrDefault(a => a.Type == ClaimTypes.Sid)!.Value;
-            Emp_Id = Convert.ToInt32(empidstring);
-            Username = _authState.User.Claims.FirstOrDefault(x => x.Type == ClaimTypes.Name)!.Value;
-            EmployeeName = _authState.User.Claims.FirstOrDefault(x => x.Type == ClaimTypes.GivenName)!.Value;
-            Role = _authState.User.Claims.FirstOrDefault(x => x.Type == ClaimTypes.Role)!.Value;
-            RoleDesc = _authState.User.Claims.FirstOrDefault(x => x.Type == ClaimTypes.Dns)!.Value;
+            var user = _authState.User;
 
-            var userid = _authState.User.Claims.FirstOrDefault(a => a.Type == ClaimTypes.PrimarySid)?.Value;
-            User_Id = Convert.ToInt32(userid);
+            if (user.Identity != null && user.Identity.IsAuthenticated)
+            {
+                var empidstring = user.Claims.FirstOrDefault(a => a.Type == ClaimTypes.Sid)?.Value;
+                Emp_Id = empidstring != null ? Convert.ToInt32(empidstring) : 0;
 
-            IsSupervisory = _authState.User.Claims.FirstOrDefault(x => x.Type == ClaimTypes.AuthorizationDecision)!.Value;
+                Username = user.Claims.FirstOrDefault(x => x.Type == ClaimTypes.Name)?.Value ?? string.Empty;
+                EmployeeName = user.Claims.FirstOrDefault(x => x.Type == ClaimTypes.GivenName)?.Value ?? string.Empty;
+                Role = user.Claims.FirstOrDefault(x => x.Type == ClaimTypes.Role)?.Value ?? string.Empty;
+                RoleDesc = user.Claims.FirstOrDefault(x => x.Type == ClaimTypes.Dns)?.Value ?? string.Empty;
 
-            var deptid = _authState.User.Claims.FirstOrDefault(a => a.Type == ClaimTypes.WindowsDeviceGroup)?.Value;
-            Dept_Id = Convert.ToInt32(deptid);
+                var userid = user.Claims.FirstOrDefault(a => a.Type == ClaimTypes.PrimarySid)?.Value;
+                User_Id = userid != null ? Convert.ToInt32(userid) : 0;
+
+                IsSupervisory = user.Claims.FirstOrDefault(x => x.Type == ClaimTypes.AuthorizationDecision)?.Value ?? string.Empty;
+
+                var deptid = user.Claims.FirstOrDefault(a => a.Type == ClaimTypes.WindowsDeviceGroup)?.Value;
+                Dept_Id = deptid != null ? Convert.ToInt32(deptid) : 0;
+            }
         }
+
     }
 }

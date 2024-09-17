@@ -1,0 +1,116 @@
+﻿.span-title {
+    font-weight: bold;
+    color: #e7991a;
+    font-size: 16px;
+}
+
+/*#region WIZARD */
+::deep .add-employee-step.fluent-wizard {
+    height: 100% !important;
+}
+
+    ::deep .add-employee-step.fluent-wizard[position="top"] .fluent-wizard-content {
+        margin: 8px 0px 0px 0px !important;
+        scrollbar-color: #0d47a1 #e9ecef !important;
+        scrollbar-width: thin !important;
+        BORDER-RADIUS: 4px !important;
+    }
+
+    ::deep .add-employee-step.fluent-wizard .fluent-wizard-content {
+        padding: 0px;
+        /*padding: 0px 8px 12px 8px;*/
+        height: 72vh;
+    }
+
+    ::deep .add-employee-step.fluent-wizard[position="top"] > ol > li[status="previous"]:not(:last-child):after {
+        background-color: #13a10e !important;
+    }
+
+/*#endregion */
+
+/*#region INPUTS */
+.jm-inputcontainer {
+    background: #fafaf9;
+    padding: 20px 24px;
+    border-radius: 4px;
+}
+/*#endregion */
+/*#region ADDRESS */
+::deep fluent-checkbox.IsUsePermanentAddress::part(label) {
+    font-weight: 700 !important;
+    color: #27374d !important;
+}
+
+/*#endregion */
+
+/*#region NEXT PREV BUTTON */
+.btn-next-step {
+    background-color: #0d47a1;
+    color: #fafaf9;
+    width: 15%;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    justify-content: center;
+    transition: all .5s ease;
+    font-weight: 500;
+}
+
+    .btn-next-step:hover {
+        background-color: #13a10e;
+        color: #fafaf9;
+        transform: scale(1.1);
+    }
+.btn-back-step {
+    background-color: #e9ecef;
+    border: 1px solid #0d47a1;
+    color: #0d47a1;
+    width: 15%;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    justify-content: center;
+    transition: all .5s ease;
+}
+
+    .btn-back-step:hover {
+        background-color: #7c82a1;
+        color: #fafaf9;
+        transform: scale(1.1);
+    }
+
+/*#endregion */
+
+
+/*#region EDUC */
+
+
+.divSchool {
+    padding: 16px;
+    border: 1px ridge #f5f5f5;
+    border-radius: 10px;
+    margin-bottom: 8px;
+}
+
+::deep fluent-checkbox.cbeduc span {
+    font-weight: bold;
+    color: #26446e;
+    font-size: 14px;
+}
+
+/*#endregion */
+
+@media only screen and (max-width: 600px) {
+    /*#region NEXT PREV BUTTON */
+    .btn-next-step {
+        width: 100%;
+    }
+    .btn-back-step {
+        width: 100%;
+    }
+    .jm-inputcontainer {
+        padding: 20px 12px;
+    }
+
+    /*#endregion */
+}

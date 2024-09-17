@@ -10,6 +10,7 @@
 @using Microsoft.JSInterop
 @using HrisAppNet8.Client
 @using ShareLibrary.Interfaces.IAnnouncement
+@using ShareLibrary.Interfaces.IApplicantM
 @using ShareLibrary.Interfaces.IAssetMasterData
 @using ShareLibrary.Interfaces.IAssetMonitoring
 @using ShareLibrary.Interfaces.IAttendance
@@ -69,6 +70,8 @@
 @inject IAttendanceM AttendanceSvc
 
 @inject IAttendanceSettings AttendanceSettingSvc
+
+@inject IApplicant ApplicantSvc
 
 
 @inject TableCons TblCons

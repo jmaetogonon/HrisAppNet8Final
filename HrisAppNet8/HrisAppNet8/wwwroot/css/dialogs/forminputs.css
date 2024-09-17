@@ -43,6 +43,7 @@
     }
 
 
+
 /*#region BUTTONS SAVE/CANCEL */
 .btn-dialog-save {
     background: padding-box linear-gradient(#27374D,#27374D),border-box var(--neutral-stroke-control-rest);
@@ -116,8 +117,6 @@
 
 /*#endregion */
 
-
-
 /*#region CONFIMATION DIALOG NI FLUINT */
 
 fluent-dialog[aria-label="Confirmation"]::part(positioning-region) {
@@ -150,3 +149,79 @@ fluent-dialog[aria-label="Success"] .icon {
 
 
 /*#endregion */
+
+/*#region CONFIDENTIAL DIALOG */
+
+fluent-dialog.confidential-dialog::part(control) {
+    width: 50%;
+    height: auto;
+}
+
+fluent-dialog.confidential-dialog .fluent-dialog-footer {
+    justify-content: space-between !important;
+    align-items: center !important;
+}
+
+fluent-dialog.confidential-dialog .fluent-dialog-body {
+    color: #424242;
+    font-weight: 400;
+    font-size: 14px;
+}
+
+
+fluent-dialog.confidential-dialog .containersawaiver {
+    padding: 0px 8px;
+    height: 500px;
+    overflow-y: scroll;
+    scrollbar-color: #27374D #fbfbfb;
+    scrollbar-width: thin;
+}
+
+
+/*#endregion */
+
+/*#region BUTTONS EDUC FMAILY */
+
+.btn-subtract-educ, .btn-add-educ {
+    background-color: #26446e;
+    transition: all .5s ease;
+    color: #faf9f9;
+    border-radius: 24px;
+    padding: 0px;
+    width: 25px;
+    height: 25px;
+}
+
+    .btn-subtract-educ:hover, .btn-add-educ:hover {
+        background-color: #0d47a1;
+        color: #faf9f9;
+        transform: scale(1.1);
+    }
+
+
+
+/*#endregion */
+
+
+@media only screen and (max-width: 600px) {
+    fluent-dialog::part(control) {
+        width: 80% !important;
+        height: auto !important;
+    }
+
+    fluent-dialog.confidential-dialog .containersawaiver {
+        padding: 0px 0px;
+        height: 290px;
+        overflow-y: scroll;
+    }
+    fluent-dialog.confidential-dialog .fluent-dialog-footer {
+        justify-content: start !important;
+        align-items: start !important;
+        flex-wrap:wrap;
+    }
+
+    fluent-dialog.confidential-dialog .btn-dialog-save {
+        width: 100%;
+    }
+}
+

@@ -240,7 +240,9 @@
 
             if (searchTerm.Length > 0)
             {
-                IQueryable<SubPositionT> temp = TblCons.SUBPOSITIONS!.Where(str => str.Position!.Name.ToLower().Contains(searchTerm)).AsQueryable();
+                IQueryable<SubPositionT> temp = TblCons.SUBPOSITIONS!.Where(str => str.Position!.Name.ToLower().Contains(searchTerm) ||
+                            str.SubPosCode.ToLower().Contains(searchTerm) ||
+                            str.Position!.PosCode.ToLower().Contains(searchTerm)).AsQueryable();
                 if (temp.Count() > 0)
                 {
                     FilteredList = temp;

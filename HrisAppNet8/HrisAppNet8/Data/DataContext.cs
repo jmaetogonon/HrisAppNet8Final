@@ -1,5 +1,9 @@
-﻿using ShareLibrary.Models.AttendanceM;
+﻿using ShareLibrary.Models.ApplicantM;
+using ShareLibrary.Models.ApplicantM.AppEduc;
+using ShareLibrary.Models.ApplicantM.AppFamily;
+using ShareLibrary.Models.AttendanceM;
 using ShareLibrary.Models.AttendanceM.AttendancesM;
+using ShareLibrary.Models.EmployeeM.EducationM;
 using ShareLibrary.Models.SettingsM;
 
 namespace HrisAppNet8.Data
@@ -69,13 +73,14 @@ namespace HrisAppNet8.Data
 
         //USER
         public DbSet<UserMasterT> UserMasterT { get; set; }
+
         public DbSet<UserRoleT> UserRoleT { get; set; }
         public DbSet<AuditlogsT> AuditlogsT { get; set; }
         public DbSet<AuditLogsArchiveT> AuditLogsArchiveT { get; set; }
 
-
         //ASSET MASTER DATA
         public DbSet<AssetTypesT> AssetTypesT { get; set; }
+
         public DbSet<AssetCategoryT> AssetCategoryT { get; set; }
         public DbSet<AssetSubCategoryT> AssetSubCategoryT { get; set; }
         public DbSet<AssetSubCategory2T> AssetSubCategory2T { get; set; }
@@ -105,18 +110,36 @@ namespace HrisAppNet8.Data
         public DbSet<Cons_TransactionT> Cons_TransactionT { get; set; }
         public DbSet<ConsumableImageT> ConsumableImageT { get; set; }
 
-
         //ATTENDANCE
         public DbSet<LeaveTypesT> LeaveTypesT { get; set; }
+
         public DbSet<ShiftTimetableT> ShiftTimetableT { get; set; }
         public DbSet<BioModelT> BioModelT { get; set; }
         public DbSet<BioModelArchiveT> BioModelArchiveT { get; set; }
 
         //SETTINGS
         public DbSet<BioIPModel> BioIPModel { get; set; }
+
         public DbSet<ExtractLogsModel> ExtractLogsModel { get; set; }
         public DbSet<ExtractLogsModelArchive> ExtractLogsModelArchive { get; set; }
 
-
+        //APPLICANT
+        public DbSet<ApplicantT> ApplicantT { get; set; }
+        public DbSet<App_AddressT> App_AddressT { get; set; }
+        public DbSet<App_PictureT> App_PictureT { get; set; }
+        public DbSet<App_SiblingT> App_SiblingT { get; set; }
+        public DbSet<App_ChildrenT> App_ChildrenT { get; set; }
+        public DbSet<App_CollegeT> App_CollegeT { get; set; }
+        public DbSet<App_DoctorateT> App_DoctorateT { get; set; }
+        public DbSet<App_LicenseT> App_LicenseT { get; set; }
+        public DbSet<App_MasteralT> App_MasteralT { get; set; }
+        public DbSet<App_OtherEducT> App_OtherEducT { get; set; }
+        public DbSet<App_PrimaryT> App_PrimaryT { get; set; }
+        public DbSet<App_ProfBackgroundT> App_ProfBackgroundT { get; set; }
+        public DbSet<App_SecondaryT> App_SecondaryT { get; set; }
+        public DbSet<App_SeniorHST> App_SeniorHST { get; set; }
+        public DbSet<App_TrainingT> App_TrainingT { get; set; }
+        public DbSet<App_UndergraduateT> App_UndergraduateT { get; set; }
+        public DbSet<App_OtherInfosT> App_OtherInfosT { get; set; }
     }
 }

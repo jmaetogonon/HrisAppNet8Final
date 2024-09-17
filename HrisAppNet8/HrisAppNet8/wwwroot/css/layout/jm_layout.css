@@ -64,61 +64,63 @@ body {
     max-height: 87vh;
     overflow-y: auto;
 }
-#main-menu #main-menu-expander .positioning-region {
-    background: transparent;
-}
 
-    #main-menu #main-menu-expander .positioning-region:hover {
+    #main-menu #main-menu-expander .positioning-region {
+        background: transparent;
+    }
+
+        #main-menu #main-menu-expander .positioning-region:hover {
+            background: rgba(0,0,0,0.058823529411764705);
+        }
+
+    /*ACTIVE MENU*/
+    #main-menu .fluent-nav-item .fluent-nav-link.active .positioning-region {
         background: rgba(0,0,0,0.058823529411764705);
+        color: #0d47a1;
+        font-weight: 600;
     }
 
-/*ACTIVE MENU*/
-#main-menu .fluent-nav-item .fluent-nav-link.active .positioning-region {
-    background: rgba(0,0,0,0.058823529411764705);
-    color: #0d47a1;
-    font-weight: 600;
-}
-    #main-menu .fluent-nav-item .fluent-nav-link.active .positioning-region .fluent-nav-icon {
-        fill: #0d47a1 !important;
-        font-weight: 500;
+        #main-menu .fluent-nav-item .fluent-nav-link.active .positioning-region .fluent-nav-icon {
+            fill: #0d47a1 !important;
+            font-weight: 500;
+        }
+
+    #main-menu .fluent-nav-item a.active .positioning-region::before {
+        background: #0d47a1 !important;
+    }
+    /*DEFAULT MENU*/
+    #main-menu .fluent-nav-item .fluent-nav-link .positioning-region {
+        background: transparent;
     }
 
-#main-menu .fluent-nav-item a.active .positioning-region::before {
-    background: #0d47a1 !important;
-}
-/*DEFAULT MENU*/
-#main-menu .fluent-nav-item .fluent-nav-link .positioning-region {
-    background: transparent;
-}
+        #main-menu .fluent-nav-item .fluent-nav-link .positioning-region:hover {
+            background: rgba(0,0,0,0.058823529411764705);
+        }
 
-    #main-menu .fluent-nav-item .fluent-nav-link .positioning-region:hover {
-        background: rgba(0,0,0,0.058823529411764705);
+    #main-menu .fluent-nav-text {
+        text-wrap: wrap;
     }
-
-#main-menu .fluent-nav-text {
-    text-wrap: wrap;
-}
 /*#endregion */
+
 /*#region JOB INFORMATION ADDITIONAL INFO TAB */
 fluent-tabs.PosHisTab::part(activeIndicator) {
     width: 100%;
     background-color: #0d47a1;
 }
+
 .PosHisTab fluent-tab[aria-selected="true"] {
     color: #0d47a1;
 }
 
-.PosHisTab fluent-tab{
+.PosHisTab fluent-tab {
     font-size: 16px;
 }
+
     .PosHisTab fluent-tab:hover {
         color: #27374d;
     }
 
-
-
 /*#endregion */
-
 
 /*#region USER MENU */
 .UserDropDown .dropdown-menu {
@@ -133,6 +135,7 @@ fluent-tabs.PosHisTab::part(activeIndicator) {
     .UserDropDown .dropdown-menu.show li {
         border-radius: 10px !important;
     }
+
         .UserDropDown .dropdown-menu.show li:hover {
             border-radius: 10px !important;
         }
@@ -159,6 +162,6 @@ fluent-tabs.PosHisTab::part(activeIndicator) {
 }
 /*#endregion */
 
-.fluent-toast-provider  {
+.fluent-toast-provider {
     z-index: 9999999999 !important;
 }

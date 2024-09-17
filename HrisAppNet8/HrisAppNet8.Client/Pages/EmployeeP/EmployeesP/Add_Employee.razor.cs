@@ -59,41 +59,41 @@ namespace HrisAppNet8.Client.Pages.EmployeeP.EmployeesP
 
             #region TEST DATA
 
-            _personalDetailsDTO.FirstName = "a";
-            _personalDetailsDTO.LastName = "a";
-            _personalDetailsDTO.Nationality = "a";
-            _personalDetailsDTO.MobileNumber = "1";
-            _personalDetailsDTO.Email = "1";
-            _personalDetailsDTO.Birthdate = DateTime.Today;
-            _personalDetailsDTO.GenderId = 1;
-            _personalDetailsDTO.CivilStatusId = 1;
+            //_personalDetailsDTO.FirstName = "a";
+            //_personalDetailsDTO.LastName = "a";
+            //_personalDetailsDTO.Nationality = "a";
+            //_personalDetailsDTO.MobileNumber = "1";
+            //_personalDetailsDTO.Email = "1";
+            //_personalDetailsDTO.Birthdate = DateTime.Today;
+            //_personalDetailsDTO.GenderId = 1;
+            //_personalDetailsDTO.CivilStatusId = 1;
 
-            _addressDTO.PermanentAdd = "a";
-            _addressDTO.PermanentCity = "a";
-            _addressDTO.PermanentZipCode = "a";
-            _addressDTO.PermanentCountry = "a";
-            _addressDTO.PermanentProvince = "a";
-            _addressDTO.CurrentAdd = "a";
-            _addressDTO.CurrentCity = "a";
-            _addressDTO.CurrentZipCode = "a";
-            _addressDTO.CurrentCountry = "a";
-            _addressDTO.CurrentProvince = "a";
-            _addressDTO.EmerName = "a";
-            _addressDTO.EmerRelationshipId = 1;
-            _addressDTO.EmerAddress = "a";
-            _addressDTO.EmerMobNum = "1";
+            //_addressDTO.PermanentAdd = "a";
+            //_addressDTO.PermanentCity = "a";
+            //_addressDTO.PermanentZipCode = "a";
+            //_addressDTO.PermanentCountry = "a";
+            //_addressDTO.PermanentProvince = "a";
+            //_addressDTO.CurrentAdd = "a";
+            //_addressDTO.CurrentCity = "a";
+            //_addressDTO.CurrentZipCode = "a";
+            //_addressDTO.CurrentCountry = "a";
+            //_addressDTO.CurrentProvince = "a";
+            //_addressDTO.EmerName = "a";
+            //_addressDTO.EmerRelationshipId = 1;
+            //_addressDTO.EmerAddress = "a";
+            //_addressDTO.EmerMobNum = "1";
 
-            _workInfoDTO.EmployeeNo = "12";
-            _workInfoDTO.AreaId = 1;
-            _workInfoDTO.DivisionId = 2;
-            _workInfoDTO.DepartmentId = 11;
-            _workInfoDTO.RateTypeId = 1;
-            _workInfoDTO.CashBondId = 1;
-            _workInfoDTO.Rate = "1";
+            //_workInfoDTO.EmployeeNo = "12";
+            //_workInfoDTO.AreaId = 1;
+            //_workInfoDTO.DivisionId = 2;
+            //_workInfoDTO.DepartmentId = 11;
+            //_workInfoDTO.RateTypeId = 1;
+            //_workInfoDTO.CashBondId = 1;
+            //_workInfoDTO.Rate = "1";
 
             #endregion TEST DATA
 
-            HandleDateHiredChanged();
+            //HandleDateHiredChanged();
             AddNewEduc(1);
             AddNewEduc(2);
             AddNewEduc(3);

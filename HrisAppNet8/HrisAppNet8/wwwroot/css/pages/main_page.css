@@ -44,8 +44,8 @@
     box-shadow: -5px -5px 10px #ffffff, 5px 5px 10px #cacdcf;
 }
 
-/* plus sign */
-    .btn-secondary-expanding  .sign {
+    /* plus sign */
+    .btn-secondary-expanding .sign {
         width: 100%;
         transition-duration: .3s;
         display: flex;
@@ -57,7 +57,7 @@
             width: 15px !important;
             fill: #e38d0f !important;
         }
-/* text */
+    /* text */
     .btn-secondary-expanding .text {
         position: absolute;
         right: 0%;
@@ -68,32 +68,31 @@
         font-weight: 600;
         transition-duration: .3s;
     }
-/* hover effect on button width */
-.btn-secondary-expanding:hover {
-    width: 140px;
-    border-radius: 40px;
-    transition-duration: .3s;
-    border: 2px solid #e38d0f;
-}
-
-    .btn-secondary-expanding:hover .sign {
-        width: 30%;
+    /* hover effect on button width */
+    .btn-secondary-expanding:hover {
+        width: 140px;
+        border-radius: 40px;
         transition-duration: .3s;
+        border: 2px solid #e38d0f;
     }
-    /* hover effect button's text */
-    .btn-secondary-expanding:hover .text {
-        opacity: 1;
-        width: 80%;
-        transition-duration: .3s;
-        padding-left: 0px;
-        padding-right: 10px;
-        color: #e38d0f;
-    }
-/* button click effect*/
-.btn-secondary-expanding:active {
-    transform: translate(2px,2px);
-}
 
+        .btn-secondary-expanding:hover .sign {
+            width: 30%;
+            transition-duration: .3s;
+        }
+        /* hover effect button's text */
+        .btn-secondary-expanding:hover .text {
+            opacity: 1;
+            width: 80%;
+            transition-duration: .3s;
+            padding-left: 0px;
+            padding-right: 10px;
+            color: #e38d0f;
+        }
+    /* button click effect*/
+    .btn-secondary-expanding:active {
+        transform: translate(2px,2px);
+    }
 
 .btn-upload-img {
     background: padding-box linear-gradient(#0d47a1,#0d47a1),border-box var(--neutral-stroke-control-rest) !important;
@@ -127,12 +126,12 @@
     border: 1px solid #adbbc9;
 }
 
-    /*.form-control.main-page-search:hover {
+/*.form-control.main-page-search:hover {
         background: #f3f3f3 !important;
         border: 1px solid #ced4da;
     }*/
 
-    /*.form-control.main-page-search:focus {
+/*.form-control.main-page-search:focus {
         background: #efefef !important;
         border: 1px solid #ced4da;
     }*/
@@ -140,12 +139,15 @@
 fluent-search.main-page-search::part(root) {
     background: transparent;
 }
+
 fluent-search.main-page-search::part(start) {
     color: #adbbc9;
 }
+
 fluent-search.main-page-search::part(control)::placeholder {
     color: #adbbc9;
 }
+
 fluent-search.main-page-search::part(control) {
     color: #424242;
 }
@@ -190,6 +192,7 @@ fluent-search.main-page-search::part(control) {
     transform: scale(1.0);
     color: #424242;
 }
+
     .table-filters .dropdown-item:hover {
         font-weight: 500;
     }
@@ -224,6 +227,7 @@ fluent-data-grid-row {
     border-bottom: 1px solid #e0e0e0 !important;
     align-items: center;
 }
+
     fluent-data-grid-row[row-type="default"]:hover {
         background-color: rgba(0,0,0,0.058823529411764705) !important;
     }
@@ -235,6 +239,7 @@ fluent-data-grid-row {
 fluent-data-grid-row:nth-child(even) {
     background-color: rgba(0,0,0,0.0196078431372549) !important;
 }
+
     fluent-data-grid-row:nth-child(even):hover {
         background-color: rgba(0,0,0,0.058823529411764705) !important;
     }
@@ -296,13 +301,13 @@ fluent-data-grid-row:nth-child(even) {
 .paginator fluent-button::part(control) {
     background: #e9ecef;
 }
+
 .paginator fluent-button:hover::part(control) {
     background: #dbdee1;
 }
 /*#endregion */
 
 /*#region ANNOUNCEMENT */
-
 
 .announce-datagrid fluent-data-grid-row {
     border-bottom: none !important;
@@ -311,6 +316,7 @@ fluent-data-grid-row:nth-child(even) {
     .announce-datagrid fluent-data-grid-row:nth-child(even) {
         background-color: #e9ecef !important;
     }
+
 .announce-datagrid fluent-data-grid-cell {
     padding: 0px;
 }
@@ -320,7 +326,6 @@ fluent-data-grid-row:nth-child(even) {
     background-color: rgba(239, 239, 239,.5);
     transition: all .5s ease;
 }
-
 
     #updatebtndialogheadr:hover {
         background-color: #efefef;

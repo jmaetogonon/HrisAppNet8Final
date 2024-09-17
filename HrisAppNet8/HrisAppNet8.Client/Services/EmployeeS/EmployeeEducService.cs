@@ -1,5 +1,4 @@
 ﻿using ShareLibrary.Interfaces.IEmployee;
-using ShareLibrary.Models.EmployeeM.EducationM;
 using System.Net.Http.Json;
 
 namespace HrisAppNet8.Client.Services.EmployeeS
