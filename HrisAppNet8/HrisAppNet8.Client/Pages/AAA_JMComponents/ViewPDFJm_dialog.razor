@@ -1,0 +1,64 @@
+﻿@implements IDialogContentComponent<byte[]>
+
+
+<!-- Header -->
+<FluentDialogHeader ShowDismiss="true">
+    <div class="d-flex flex-column">
+        <FluentLabel Typo="Typography.PaneHeader">
+            Asset Report
+        </FluentLabel>
+    </div>
+</FluentDialogHeader>
+
+<!-- Body -->
+<FluentDialogBody>
+    <div>
+        @if (string.IsNullOrEmpty(pdfView))
+        {
+            <div style="height: 300px;">
+                <FluentMessageBar AllowDismiss="false" Intent="@MessageIntent.Error">
+                    Something went wrong.
+                </FluentMessageBar>
+            </div>
+        }
+        else
+        {
+            <embed src="@pdfView" style="width:100%; height: 680px;border-radius: 12px;" />
+        }
+    </div>
+
+</FluentDialogBody>
+
+<!-- Footer -->
+<FluentDialogFooter>
+    <button @onclick="CancelAsync" type="button" class="btn btn-dialog-cancel">Cancel</button>
+</FluentDialogFooter>
+
+
+@code {
+
+    [CascadingParameter] public FluentDialog Dialog { get; set; } = default!;
+    [Parameter] public byte[] Content { get; set; } = default!;
+
+    private string pdfView = string.Empty;
+
+    protected override void OnParametersSet()
+    {
+        try
+        {
+            if (Content != null)
+            {
+                var base642 = Convert.ToBase64String(Content);
+                pdfView = string.Format("data:application/pdf;base64,{0}", base642);
+            }
+        }
+        catch (Exception)
+        {
+            throw;
+        }
+    }
+
+
+    private async Task CancelAsync() => await Dialog.CancelAsync();
+
+}

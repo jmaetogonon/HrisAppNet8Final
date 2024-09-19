@@ -1,49 +1,50 @@
 global using HrisAppNet8.Data;
 global using Microsoft.EntityFrameworkCore;
 global using ShareLibrary.Interfaces.IAnnouncement;
+global using ShareLibrary.Interfaces.IApplicantM;
 global using ShareLibrary.Interfaces.IAssetMasterData;
 global using ShareLibrary.Interfaces.IAssetMonitoring;
+global using ShareLibrary.Interfaces.IAttendance;
 global using ShareLibrary.Interfaces.IEmployee;
 global using ShareLibrary.Interfaces.IMasterData;
+global using ShareLibrary.Interfaces.ISettings.ForAttendance;
 global using ShareLibrary.Interfaces.IStaticData;
 global using ShareLibrary.Interfaces.IUser;
-global using ShareLibrary.Interfaces.IAttendance;
-global using ShareLibrary.Interfaces.ISettings.ForAttendance;
-global using ShareLibrary.Interfaces.IApplicantM;
 global using ShareLibrary.Models.AnnouncementM;
+global using ShareLibrary.Models.ApplicantM;
 global using ShareLibrary.Models.AssetMasterDataM;
+global using ShareLibrary.Models.AssetMonitoringM.Accessory;
+global using ShareLibrary.Models.AssetMonitoringM.Consumable;
+global using ShareLibrary.Models.AssetMonitoringM.License;
+global using ShareLibrary.Models.AssetMonitoringM.MainAss;
+global using ShareLibrary.Models.AttendanceM;
+global using ShareLibrary.Models.AttendanceM.AttendancesM;
 global using ShareLibrary.Models.EmployeeM;
 global using ShareLibrary.Models.EmployeeM.EducationM;
 global using ShareLibrary.Models.MasterDataM;
+global using ShareLibrary.Models.SettingsM;
 global using ShareLibrary.Models.StaticDataM;
 global using ShareLibrary.Models.UserM;
 global using ShareLibrary.Models.UserM.AuditLogM;
-global using ShareLibrary.Models.AssetMonitoringM.Consumable;
-global using ShareLibrary.Models.AssetMonitoringM.License;
-global using ShareLibrary.Models.AssetMonitoringM.Accessory;
-global using ShareLibrary.Models.AssetMonitoringM.MainAss;
-global using ShareLibrary.Models.AttendanceM;
-global using ShareLibrary.Models.SettingsM;
-global using ShareLibrary.Models.AttendanceM.AttendancesM;
-global using ShareLibrary.Models.ApplicantM;
 using HrisAppNet8.Client.GlobalService;
 using HrisAppNet8.Client.Services.ExportExcelS;
 using HrisAppNet8.Components;
+using HrisAppNet8.Controllers.AssetMonitoringC;
+using HrisAppNet8.Controllers.EmployeeC;
 using HrisAppNet8.Implementations.AnnouncementR;
+using HrisAppNet8.Implementations.ApplicantR;
 using HrisAppNet8.Implementations.AssetMasterDataR;
 using HrisAppNet8.Implementations.AssetMonitoringR;
+using HrisAppNet8.Implementations.AttendaceR;
 using HrisAppNet8.Implementations.EmployeeR;
 using HrisAppNet8.Implementations.MasterDataR;
+using HrisAppNet8.Implementations.SettingsR.AttendanceSettingsRepo;
 using HrisAppNet8.Implementations.StaticDataR;
 using HrisAppNet8.Implementations.UserR;
 using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.Mvc.ApplicationParts;
 using Microsoft.FluentUI.AspNetCore.Components;
 using Microsoft.FluentUI.AspNetCore.Components.Components.Tooltip;
-using HrisAppNet8.Implementations.AttendaceR;
-using HrisAppNet8.Implementations.SettingsR.AttendanceSettingsRepo;
-using HrisAppNet8.Implementations.ApplicantR;
-using Microsoft.AspNetCore.Components.Authorization;
-using Microsoft.AspNetCore.Components.Server;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -56,6 +57,7 @@ builder.Services.AddScoped(http => new HttpClient
 {
     BaseAddress = new Uri(builder.Configuration.GetSection("BaseAddress").Value!)
 });
+
 
 builder.Services.AddDbContext<DataContext>(options =>
 {
@@ -148,8 +150,10 @@ else
     app.UseHsts();
 }
 
-app.UseHttpsRedirection();
 app.MapControllers();
+//app.MapBlazorHub();
+app.UseHttpsRedirection();
+
 
 app.UseStaticFiles();
 app.UseAntiforgery();

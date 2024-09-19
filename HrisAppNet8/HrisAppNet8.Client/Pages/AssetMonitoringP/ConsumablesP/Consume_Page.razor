@@ -109,6 +109,7 @@
             if (searchTerm.Length > 0)
             {
                 IQueryable<ConsumablesT> temp = TblCons.CONSUMABLES.Where(str =>
+                    str.AssetCode.ToLower().Contains(searchTerm) ||
                     str.Category!.ACat_Name.ToLower().Contains(searchTerm) ||
                     str.Cons_Name.ToLower().Contains(searchTerm)
                     ).AsQueryable();

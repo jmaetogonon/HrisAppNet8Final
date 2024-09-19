@@ -1,4 +1,5 @@
 ﻿using Microsoft.AspNetCore.Components.Authorization;
+using ShareLibrary.Models.ApplicantM.AppFamily;
 
 namespace HrisAppNet8.Implementations.ApplicantR
 {
@@ -269,5 +270,122 @@ namespace HrisAppNet8.Implementations.ApplicantR
         }
 
         #endregion IMAGE
+
+        //====================================================================================================================================================================
+
+        #region APP PDFS
+
+        public async Task<string> CreateAppDocument(App_DocumentT model)
+        {
+            if (model is null) return "NoObject";
+
+            var filePath = Path.Combine(_evs.ContentRootPath, "ApplicantDocuments", model.Verify_Id + "_" + model.LastName);
+            if (!Directory.Exists(filePath))
+                Directory.CreateDirectory(filePath);
+
+            using (var memoryStream = new MemoryStream())
+            {
+                //await model.Att_ImgData.CopyToAsync(memoryStream);
+                System.IO.File.WriteAllBytes(Path.Combine(filePath, model.Img_Filename), model.Img_Data!);
+            }
+
+            App_DocumentT _Model = new()
+            {
+                Img_Filename = model.Img_Filename,
+                Img_Contenttype = model.Img_Contenttype,
+                Img_URL = filePath,
+                LastName = model.LastName,
+                Img_Data = null,
+                Verify_Id = model.Verify_Id,
+            };
+
+            context.App_DocumentT.Add(_Model);
+            await context.SaveChangesAsync();
+
+            return "Success";
+        }
+
+        public async Task<List<App_DocumentT>> GetAllDocuments(string verifyid) => await context.App_DocumentT.Where(e => e.Verify_Id.Equals(verifyid)).OrderBy(e => e.Img_Filename).ToListAsync();
+
+        public async Task<byte[]> GetDocumentByte(string verCode, string filename)
+        {
+            try
+            {
+                var _model = context.App_DocumentT.FirstOrDefault(d => d.Verify_Id == verCode && d.Img_Filename == filename);
+                if (_model == null)
+                {
+                    return null!;
+                }
+                var _path = Path.Combine(_evs.ContentRootPath, _model.Img_URL, _model.Img_Filename);
+
+                var _memory = new MemoryStream();
+                using (var _stream = new FileStream(_path, FileMode.Open))
+                {
+                    await _stream.CopyToAsync(_memory);
+                }
+                _memory.Position = 0;
+                return _memory.ToArray();
+            }
+            catch (Exception)
+            {
+                return null!;
+            }
+        }
+
+        public async Task<int> IsDocuFileNameExist(string verCode, string fileName)
+        {
+            var masterlist = await context.App_DocumentT.Where(e => e.Verify_Id.Equals(verCode) && e.Img_Filename.ToLower() == fileName.ToLower()).ToListAsync();
+            return masterlist.Count;
+        }
+
+        #endregion APP PDFS
+
+        //====================================================================================================================================================================
+
+        #region SIBLING
+
+        public async Task CreateSibling(App_SiblingT model)
+        {
+            context.App_SiblingT.Add(model);
+            await context.SaveChangesAsync();
+        }
+
+        public async Task<App_SiblingT> DeleteSibling(int id)
+        {
+            var obj = await context.App_SiblingT.FirstOrDefaultAsync(x => x.Id == id);
+            if (obj is null) return null!;
+
+            context.App_SiblingT.Remove(obj);
+            await context.SaveChangesAsync();
+            return obj;
+        }
+
+        public async Task<List<App_SiblingT>> GetSiblingByApp(string verid) => await context.App_SiblingT.Where(e => e.App_VerifyId == verid).ToListAsync();
+
+        #endregion SIBLING
+
+        //====================================================================================================================================================================
+
+        #region CHILDREN
+
+        public async Task CreateChildren(App_ChildrenT model)
+        {
+            context.App_ChildrenT.Add(model);
+            await context.SaveChangesAsync();
+        }
+
+        public async Task<App_ChildrenT> DeleteChildren(int id)
+        {
+            var obj = await context.App_ChildrenT.FirstOrDefaultAsync(x => x.Id == id);
+            if (obj is null) return null!;
+
+            context.App_ChildrenT.Remove(obj);
+            await context.SaveChangesAsync();
+            return obj;
+        }
+
+        public async Task<List<App_ChildrenT>> GetChildrenByApp(string verid) => await context.App_ChildrenT.Where(e => e.App_VerifyId == verid).ToListAsync();
+
+        #endregion CHILDREN
     }
 }

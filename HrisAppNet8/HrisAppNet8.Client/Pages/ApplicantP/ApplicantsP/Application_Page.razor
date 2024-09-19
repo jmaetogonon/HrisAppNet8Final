@@ -161,7 +161,7 @@
                             </div>
                             <div class="col-sm-12 col-md-3">
                                 <div class="form-group mb-2">
-                                    <label class="form-label">Email (Personal) <span style="color:#df3545;">*</span></label>
+                                    <label class="form-label">Email (Personal)</label>
                                     <InputText @bind-Value="applicantObjDTO.Email" class="form-control" />
                                     <ValidationMessage For="()=>applicantObjDTO.Email" />
                                 </div>
@@ -1051,10 +1051,423 @@
                         </div>
                         <div class="col-sm-12 col-md-6">
                             <div class="form-group mb-2">
-                                <label class="form-label">Name</label>
-                                <InputText @bind-Value="otherInfoObj.SpecialAchievement1" class="form-control" />
+                                <label class="form-label">Date Received</label>
+                                <InputDate @bind-Value="otherInfoObj.SpecialAchievementDate1" class="form-control" />
                             </div>
                         </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-sm-12 col-md-6">
+                            <div class="form-group mb-2">
+                                <label class="form-label">Name</label>
+                                <InputText @bind-Value="otherInfoObj.SpecialAchievement2" class="form-control" />
+                            </div>
+                        </div>
+                        <div class="col-sm-12 col-md-6">
+                            <div class="form-group mb-2">
+                                <label class="form-label">Date Received</label>
+                                <InputDate @bind-Value="otherInfoObj.SpecialAchievementDate2" class="form-control" />
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-sm-12 col-md-6">
+                            <div class="form-group mb-2">
+                                <label class="form-label">Name</label>
+                                <InputText @bind-Value="otherInfoObj.SpecialAchievement3" class="form-control" />
+                            </div>
+                        </div>
+                        <div class="col-sm-12 col-md-6">
+                            <div class="form-group mb-2">
+                                <label class="form-label">Date Received</label>
+                                <InputDate @bind-Value="otherInfoObj.SpecialAchievementDate3" class="form-control" />
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="jm-inputcontainer" style="margin-bottom: 24px;">
+                    <div class="d-flex align-items-center flex-wrap">
+                        <div class="span-title flex-grow-1">Membership (Civic /Professional Organization)</div>
+                        <div class="d-flex gap-1" style="font-size: 12px;color: #b3b1b1;"><div>Fields obligatorty to fill</div> <div style="color:#df3545;font-size: 16px;">*</div></div>
+                    </div>
+                    <hr style="border-top: 2px solid;color: #c6c6c6;opacity: 0.2;margin: 12px 0;" />
+                    <div class="row">
+                        <div class="col-sm-12 col-md-12">
+                            <div class="form-group mb-2 d-flex align-items-center">
+                                <label class="form-label" style="width: 30px;">1.</label>
+                                <InputText @bind-Value="otherInfoObj.Membership1" class="form-control" />
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-sm-12 col-md-12">
+                            <div class="form-group mb-2 d-flex align-items-center">
+                                <label class="form-label" style="width: 30px;">2.</label>
+                                <InputText @bind-Value="otherInfoObj.Membership2" class="form-control" />
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-sm-12 col-md-12">
+                            <div class="form-group mb-2 d-flex align-items-center">
+                                <label class="form-label" style="width: 30px;">3.</label>
+                                <InputText @bind-Value="otherInfoObj.Membership3" class="form-control" />
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="jm-inputcontainer" style="margin-bottom: 24px;">
+                    <div class="d-flex align-items-center flex-wrap">
+                        <div class="span-title flex-grow-1">Competencies and Passions</div>
+                        <div class="d-flex gap-1" style="font-size: 12px;color: #b3b1b1;"><div>Fields obligatorty to fill</div> <div style="color:#df3545;font-size: 16px;">*</div></div>
+                    </div>
+                    <hr style="border-top: 2px solid;color: #c6c6c6;opacity: 0.2;margin: 12px 0;" />
+                    <div class="row">
+                        <div class="col-sm-12 col-md-2">
+                            <div style="text-align: center;font-weight: 500;margin-bottom: 8px;">Skills</div>
+                            <div class="form-group mb-2">
+                                <InputText @bind-Value="otherInfoObj.Skills1" class="form-control" />
+                            </div>
+                            <div class="form-group mb-2">
+                                <InputText @bind-Value="otherInfoObj.Skills2" class="form-control" />
+                            </div>
+                        </div>
+                        <div class="col-sm-12 col-md-3">
+                            <div style="text-align: center;font-weight: 500;margin-bottom: 8px;">Languages/Dialects Spoken</div>
+                            <div class="form-group mb-2">
+                                <InputText @bind-Value="otherInfoObj.Language1" class="form-control" />
+                            </div>
+                            <div class="form-group mb-2">
+                                <InputText @bind-Value="otherInfoObj.Language2" class="form-control" />
+                            </div>
+                        </div>
+                        <div class="col-sm-12 col-md-2">
+                            <div style="text-align: center;font-weight: 500;margin-bottom: 8px;">Sports</div>
+                            <div class="form-group mb-2">
+                                <InputText @bind-Value="otherInfoObj.Sports1" class="form-control" />
+                            </div>
+                            <div class="form-group mb-2">
+                                <InputText @bind-Value="otherInfoObj.Sports2" class="form-control" />
+                            </div>
+                        </div>
+                        <div class="col-sm-12 col-md-2">
+                            <div style="text-align: center;font-weight: 500;margin-bottom: 8px;">Hobbies</div>
+                            <div class="form-group mb-2">
+                                <InputText @bind-Value="otherInfoObj.Hobbies1" class="form-control" />
+                            </div>
+                            <div class="form-group mb-2">
+                                <InputText @bind-Value="otherInfoObj.Hobbies2" class="form-control" />
+                            </div>
+                        </div>
+                        <div class="col-sm-12 col-md-3">
+                            <div style="text-align: center;font-weight: 500;margin-bottom: 8px;">Talents</div>
+                            <div class="form-group mb-2">
+                                <InputText @bind-Value="otherInfoObj.Talents1" class="form-control" />
+                            </div>
+                            <div class="form-group mb-2">
+                                <InputText @bind-Value="otherInfoObj.Talents2" class="form-control" />
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="jm-inputcontainer" style="margin-bottom: 24px;">
+                    <div class="d-flex align-items-center flex-wrap">
+                        <div class="span-title flex-grow-1">Names of relatives/ friends who area working/have worked in SSDI</div>
+                        <div class="d-flex gap-1" style="font-size: 12px;color: #b3b1b1;"><div>Fields obligatorty to fill</div> <div style="color:#df3545;font-size: 16px;">*</div></div>
+                    </div>
+                    <hr style="border-top: 2px solid;color: #c6c6c6;opacity: 0.2;margin: 12px 0;" />
+                    <div class="row">
+                        <div class="col-sm-12 col-md-12">
+                            <div class="form-group mb-2 d-flex align-items-center">
+                                <label class="form-label" style="width: 30px;">1.</label>
+                                <InputText @bind-Value="otherInfoObj.RelativesName1" class="form-control" />
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-sm-12 col-md-12">
+                            <div class="form-group mb-2 d-flex align-items-center">
+                                <label class="form-label" style="width: 30px;">2.</label>
+                                <InputText @bind-Value="otherInfoObj.RelativesName2" class="form-control" />
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="jm-inputcontainer" style="margin-bottom: 24px;">
+                    <div class="d-flex align-items-center flex-wrap">
+                        <div class="span-title flex-grow-1">Self-Declaration</div>
+                        <div class="d-flex gap-1" style="font-size: 12px;color: #b3b1b1;"><div>Fields obligatorty to fill</div> <div style="color:#df3545;font-size: 16px;">*</div></div>
+                    </div>
+                    <hr style="border-top: 2px solid;color: #c6c6c6;opacity: 0.2;margin: 12px 0;" />
+                    <div class="row">
+                        <div class="col-sm-12 col-md-12">
+                            <table class="table" style="color: #424242;">
+                                <thead>
+                                    <tr>
+                                        <th style="color: #424242;">Check Applicable Box</th>
+                                        <th style="color: #424242;">Yes / No</th>
+                                        <th style="color: #424242;">If YES, please give details</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td style="color: #424242;">Do you have any pending application for immigrant or working visa to settle abroad?</td>
+                                        <td>
+                                            <label for="toggle1" class="my-tog-button">
+                                                <input type="checkbox" id="toggle1" class="jm-toggle-yes-no" @bind-value="@otherInfoObj.SD1">
+                                                <span class="slider"></span>
+                                            </label>
+                                        </td>
+                                        <td>
+                                            <InputText @bind-Value="otherInfoObj.SDDetail1" class="form-control" />
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td style="color: #424242;">Have you ever been seriously injured or ill?</td>
+                                        <td>
+                                            <label for="toggle2" class="my-tog-button">
+                                                <input type="checkbox" id="toggle2" class="jm-toggle-yes-no" @bind-value="@otherInfoObj.SD2">
+                                                <span class="slider"></span>
+                                            </label>
+                                        </td>
+                                        <td>
+                                            <InputText @bind-Value="otherInfoObj.SDDetail2" class="form-control" />
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td style="color: #424242;">Have you ever been terminated or dismissed by any of your previous employer/s?</td>
+                                        <td>
+                                            <label for="toggle3" class="my-tog-button">
+                                                <input type="checkbox" id="toggle3" class="jm-toggle-yes-no" @bind-value="@otherInfoObj.SD3">
+                                                <span class="slider"></span>
+                                            </label>
+                                        </td>
+                                        <td>
+                                            <InputText @bind-Value="otherInfoObj.SDDetail3" class="form-control" />
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td style="color: #424242;">Have you ever been convicted of any criminal, civil, labor or administrative case?</td>
+                                        <td>
+                                            <label for="toggle4" class="my-tog-button">
+                                                <input type="checkbox" id="toggle4" class="jm-toggle-yes-no" @bind-value="@otherInfoObj.SD4">
+                                                <span class="slider"></span>
+                                            </label>
+                                        </td>
+                                        <td>
+                                            <InputText @bind-Value="otherInfoObj.SDDetail4" class="form-control" />
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td style="color: #424242;">Do you have pending criminal, civil, labor or administrative case filed against you/ and/or you filed against other parties?</td>
+                                        <td>
+                                            <label for="toggle5" class="my-tog-button">
+                                                <input type="checkbox" id="toggle5" class="jm-toggle-yes-no" @bind-value="@otherInfoObj.SD5">
+                                                <span class="slider"></span>
+                                            </label>
+                                        </td>
+                                        <td>
+                                            <InputText @bind-Value="otherInfoObj.SDDetail5" class="form-control" />
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td style="color: #424242;">Are you willing to work on shifting, overtime and holidays?</td>
+                                        <td>
+                                            <label for="toggle6" class="my-tog-button">
+                                                <input type="checkbox" id="toggle6" class="jm-toggle-yes-no" @bind-value="@otherInfoObj.SD6">
+                                                <span class="slider"></span>
+                                            </label>
+                                        </td>
+                                        <td>
+                                            <InputText @bind-Value="otherInfoObj.SDDetail6" class="form-control" />
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td style="color: #424242;">Are you willing to be assigned in any of the Company's Satellite Offices?</td>
+                                        <td>
+                                            <label for="toggle7" class="my-tog-button">
+                                                <input type="checkbox" id="toggle7" class="jm-toggle-yes-no" @bind-value="@otherInfoObj.SD7">
+                                                <span class="slider"></span>
+                                            </label>
+                                        </td>
+                                        <td>
+                                            <InputText @bind-Value="otherInfoObj.SDDetail7" class="form-control" />
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td style="color: #424242;">Do you have tattoo in any part of your body?</td>
+                                        <td>
+                                            <label for="toggle8" class="my-tog-button">
+                                                <input type="checkbox" id="toggle8" class="jm-toggle-yes-no" @bind-value="@otherInfoObj.SD8">
+                                                <span class="slider"></span>
+                                            </label>
+                                        </td>
+                                        <td>
+                                            <InputText @bind-Value="otherInfoObj.SDDetail8" class="form-control" />
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                <div class="jm-inputcontainer" style="margin-bottom: 24px;">
+                    <div class="d-flex align-items-center flex-wrap">
+                        <div class="span-title flex-grow-1">Character References</div>
+                        <div class="d-flex gap-1" style="font-size: 12px;color: #b3b1b1;"><div>Fields obligatorty to fill</div> <div style="color:#df3545;font-size: 16px;">*</div></div>
+                    </div>
+                    <hr style="border-top: 2px solid;color: #c6c6c6;opacity: 0.2;margin: 12px 0;" />
+                    <div class="row">
+                        <div class="col-sm-12 col-md-3">
+                            <div class="form-group mb-2">
+                                <label class="form-label">1. Name</label>
+                                <InputText @bind-Value="otherInfoObj.RefName1" class="form-control" />
+                            </div>
+                        </div>
+                        <div class="col-sm-12 col-md-3">
+                            <div class="form-group mb-2">
+                                <label class="form-label">1. Company</label>
+                                <InputText @bind-Value="otherInfoObj.RefCompany1" class="form-control" />
+                            </div>
+                        </div>
+                        <div class="col-sm-12 col-md-2">
+                            <div class="form-group mb-2">
+                                <label class="form-label">1. Position</label>
+                                <InputText @bind-Value="otherInfoObj.RefPosition1" class="form-control" />
+                            </div>
+                        </div>
+                        <div class="col-sm-12 col-md-2">
+                            <div class="form-group mb-2">
+                                <label class="form-label">1. Email</label>
+                                <InputText @bind-Value="otherInfoObj.RefEmail1" class="form-control" />
+                            </div>
+                        </div>
+                        <div class="col-sm-12 col-md-2">
+                            <div class="form-group mb-2">
+                                <label class="form-label">1. Contact Numbers</label>
+                                <InputText @bind-Value="otherInfoObj.RefNo1" class="form-control" />
+                            </div>
+                        </div>
+                    </div>
+                    <hr style="height: 1px;border: 0;background-image: linear-gradient(to right, rgba(0, 0, 0, 0), rgba(0, 0, 0, 0.75), rgba(0, 0, 0, 0));" />
+                    <div class="row">
+                        <div class="col-sm-22 col-md-3">
+                            <div class="form-group mb-2">
+                                <label class="form-label">2. Name</label>
+                                <InputText @bind-Value="otherInfoObj.RefName2" class="form-control" />
+                            </div>
+                        </div>
+                        <div class="col-sm-22 col-md-3">
+                            <div class="form-group mb-2">
+                                <label class="form-label">2. Company</label>
+                                <InputText @bind-Value="otherInfoObj.RefCompany2" class="form-control" />
+                            </div>
+                        </div>
+                        <div class="col-sm-22 col-md-2">
+                            <div class="form-group mb-2">
+                                <label class="form-label">2. Position</label>
+                                <InputText @bind-Value="otherInfoObj.RefPosition2" class="form-control" />
+                            </div>
+                        </div>
+                        <div class="col-sm-22 col-md-2">
+                            <div class="form-group mb-2">
+                                <label class="form-label">2. Email</label>
+                                <InputText @bind-Value="otherInfoObj.RefEmail2" class="form-control" />
+                            </div>
+                        </div>
+                        <div class="col-sm-22 col-md-2">
+                            <div class="form-group mb-2">
+                                <label class="form-label">2. Contact Numbers</label>
+                                <InputText @bind-Value="otherInfoObj.RefNo2" class="form-control" />
+                            </div>
+                        </div>
+                    </div>
+                    <hr style="height: 1px;border: 0;background-image: linear-gradient(to right, rgba(0, 0, 0, 0), rgba(0, 0, 0, 0.75), rgba(0, 0, 0, 0));" />
+                    <div class="row">
+                        <div class="col-sm-32 col-md-3">
+                            <div class="form-group mb-2">
+                                <label class="form-label">3. Name</label>
+                                <InputText @bind-Value="otherInfoObj.RefName3" class="form-control" />
+                            </div>
+                        </div>
+                        <div class="col-sm-32 col-md-3">
+                            <div class="form-group mb-2">
+                                <label class="form-label">3. Company</label>
+                                <InputText @bind-Value="otherInfoObj.RefCompany3" class="form-control" />
+                            </div>
+                        </div>
+                        <div class="col-sm-32 col-md-2">
+                            <div class="form-group mb-2">
+                                <label class="form-label">3. Position</label>
+                                <InputText @bind-Value="otherInfoObj.RefPosition3" class="form-control" />
+                            </div>
+                        </div>
+                        <div class="col-sm-32 col-md-2">
+                            <div class="form-group mb-2">
+                                <label class="form-label">3. Email</label>
+                                <InputText @bind-Value="otherInfoObj.RefEmail3" class="form-control" />
+                            </div>
+                        </div>
+                        <div class="col-sm-32 col-md-2">
+                            <div class="form-group mb-2">
+                                <label class="form-label">3. Contact Numbers</label>
+                                <InputText @bind-Value="otherInfoObj.RefNo3" class="form-control" />
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="jm-inputcontainer" style="margin-bottom: 24px;">
+                    <div class="d-flex align-items-center flex-wrap">
+                        <div class="span-title flex-grow-1">Upload Resume</div>
+                        <div class="d-flex gap-1" style="font-size: 12px;color: #b3b1b1;"><div>Fields obligatorty to fill</div> <div style="color:#df3545;font-size: 16px;">*</div></div>
+                    </div>
+                    <hr style="border-top: 2px solid;color: #c6c6c6;opacity: 0.2;margin: 12px 0;" />
+                    <FluentInputFile Id="my-file-uploader"
+                                     Mode="InputFileMode.Stream"
+                                     Multiple="false"
+                                     Accept=".pdf"
+                                     OnInputFileChange="@UploadPDF"
+                                     Style="height: 100px; border: 1px dashed #c3c2c1;padding: 8px;">
+                        <ChildContent>
+                            <label for="my-file-uploader">
+                                <FluentIcon Value="@(new @Icons.Regular.Size24.ArrowUpload())" />
+                            </label>
+
+                            <div>
+                                Drag file here you wish to upload,
+                                or <label for="my-file-uploader">browse</label><span style="color: red;">*</span>.
+                                <br />
+                                <em>Allowed file type: pdf</em>
+                            </div>
+                        </ChildContent>
+                    </FluentInputFile>
+                    <div style="margin: 4px 0px;">File uploaded:</div>
+                    @foreach (var item in DocumentList)
+                    {
+                        <div style="font-size: 14px;display: flex;align-items: center;gap: 13px;margin-left: 24px;margin-bottom: 4px;font-weight: 500;"><i class="bi bi-paperclip" style="font-size: 20px;"></i> @item.Img_Filename</div>
+                    }
+                </div>
+                <div class="jm-inputcontainer">
+                    <div style="text-align: justify;font-weight: 500;margin-bottom: 12px;">I hereby affirm that the information given in this record is true and correct to the best of my knowledge and that I have not withheld anything which would affect my employment with the company. Any willful misrepresentation or material omission by me in this application shall be valid ground for my dismissal for cause in case I am accepted for employment.</div>
+                    <div><FluentCheckbox Class="@isauthorizedclass" @bind-Value="@otherInfoObj.IsAuthorized" Label="I authorize the company to investigate the accuracy and completeness of the information contained herein." /></div>
+                    @if (isauthorizedclass == "my-authorize-cbox error")
+                    {
+                        <div style="margin-top:8px;"><FluentMessageBar AllowDismiss="false" Intent="MessageIntent.Error">You must authorize the company before submitting.</FluentMessageBar> </div>
+                    }
+
+                    @if (isSaving)
+                    {
+                        <div style="margin-top:16px;"><FluentMessageBar AllowDismiss="false" Intent="MessageIntent.Info">Please do not leave or refresh the page while saving. Thank you!</FluentMessageBar> </div>
+                    }
+                    <div class="d-flex justify-content-center gap-3" style="margin-top: 24px;">
+                        @if (!isSaving)
+                        {
+                            <button type="button" class="btn btn-next-step" @onclick="@SaveApplicant"><i class="bi bi-floppy2"></i>SUBMIT</button>
+                        }
+                        else
+                        {
+                            <button type="button" class="btn btn-next-step" disabled><FluentProgressRing Width="20px" Color="#fafaf9"></FluentProgressRing> Saving...</button>
+                        }
                     </div>
                 </div>
             </FluentWizardStep>
@@ -1064,9 +1477,107 @@
 </div>
 
 @code {
-
-    private void SubmitPersonalDetails()
+    private async void SaveApplicant()
     {
-        MyWizard.GoToStepAsync(WizardIndex + 1);
+        isSaving = true;
+        if (!otherInfoObj.IsAuthorized)
+        {
+            isSaving = false;
+            isauthorizedclass = "my-authorize-cbox error";
+            return;
+        }
+
+        isauthorizedclass = otherInfoObj.IsAuthorized ? "my-authorize-cbox" : "my-authorize-cbox error";
+
+        var verifyCode = DateTime.Now.ToString("yyyyMMddhhmmssfff");
+
+        ApplicantT finalApp = new()
+            {
+                Verify_Id = verifyCode,
+                PositionApplied1 = applicantObjDTO.PositionApplied1,
+                PositionApplied2 = applicantObjDTO.PositionApplied2,
+                PresentSalary = applicantObjDTO.PresentSalary,
+                ExpectedSalary = applicantObjDTO.ExpectedSalary,
+                SourceOfApplication = applicantObjDTO.SourceOfApplication,
+                FirstName = applicantObjDTO.FirstName,
+                MiddleName = applicantObjDTO.MiddleName,
+                Extension = applicantObjDTO.Extension,
+                MobileNumber = applicantObjDTO.MobileNumber,
+                Email = applicantObjDTO.Email,
+                Birthdate = (DateTime)applicantObjDTO.Birthdate!,
+                Age = applicantObjDTO.Age,
+                Height = applicantObjDTO.Height,
+                Weight = applicantObjDTO.Weight,
+                Nationality = applicantObjDTO.Nationality,
+                GenderId = applicantObjDTO.GenderId,
+                CivilStatusId = applicantObjDTO.CivilStatusId,
+                Religion = applicantObjDTO.Religion,
+                TIN = applicantObjDTO.TIN,
+                SSS = applicantObjDTO.SSS,
+                PagIbig = applicantObjDTO.PagIbig,
+                Philhealth = applicantObjDTO.Philhealth,
+                SpouseName = applicantObjDTO.SpouseName,
+                SpouseOccupation = applicantObjDTO.SpouseOccupation,
+                MotherName = applicantObjDTO.MotherName,
+                MotherOccupation = applicantObjDTO.MotherOccupation,
+                FatherName = applicantObjDTO.FatherName,
+                FatherOccupation = applicantObjDTO.FatherOccupation,
+                EmerName = applicantObjDTO.EmerName,
+                EmerRelationshipId = applicantObjDTO.EmerRelationshipId,
+                EmerAddress = applicantObjDTO.EmerAddress,
+                EmerMobNum = applicantObjDTO.EmerMobNum,
+            };
+
+        await ApplicantSvc.CreateObj(finalApp); //SAVING APPLICANT
+
+        App_AddressT finalAddress = new()
+            {
+                Verify_Id = finalApp.Verify_Id,
+                CurrentAdd = applicantObjDTO.CurrentAdd,
+                CurrentCity = applicantObjDTO.CurrentCity,
+                CurrentProvince = applicantObjDTO.CurrentProvince,
+                CurrentZipCode = applicantObjDTO.CurrentZipCode,
+                PermanentCountry = applicantObjDTO.PermanentCountry,
+                PermanentAdd = applicantObjDTO.PermanentAdd,
+                PermanentCity = applicantObjDTO.PermanentCity,
+                PermanentProvince = applicantObjDTO.PermanentProvince,
+                PermanentZipCode = applicantObjDTO.PermanentZipCode,
+                CurrentCountry = applicantObjDTO.CurrentCountry,
+            };
+
+        await ApplicantSvc.CreateAddress(finalAddress); //SAVING ADDRESS
+
+        await SaveNewFamily(1, finalApp.Verify_Id);  //SAVING FAMILIES
+        await SaveNewFamily(2, finalApp.Verify_Id);
+
+        await SaveEduc(1, finalApp.Verify_Id); //SAVING EDUCATIONS
+        await SaveEduc(2, finalApp.Verify_Id);
+        await SaveEduc(3, finalApp.Verify_Id);
+        await SaveEduc(4, finalApp.Verify_Id);
+        await SaveEduc(5, finalApp.Verify_Id);
+        await SaveEduc(6, finalApp.Verify_Id);
+        await SaveEduc(7, finalApp.Verify_Id);
+        await SaveEduc(8, finalApp.Verify_Id);
+        await SaveEduc(9, finalApp.Verify_Id);
+        await SaveEduc(10, finalApp.Verify_Id);
+        await SaveEduc(11, finalApp.Verify_Id);
+
+        foreach (var _item in DocumentList) //SAVING DOCUMENT
+        {
+            App_DocumentT _model = new()
+                {
+                    Img_Filename = _item.Img_Filename,
+                    Img_Contenttype = _item.Img_Contenttype,
+                    Img_URL = _item.Img_URL,
+                    LastName = finalApp.LastName,
+                    Img_Data = _item.Img_Data,
+                    Verify_Id = finalApp.Verify_Id,
+                };
+            await ApplicantSvc.CreateAppDocument(_model); 
+        }
+
+        await OpenSuccessDialog();
     }
+
+
 }

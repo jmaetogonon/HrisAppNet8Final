@@ -1,0 +1,62 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <UseWindowsForms>true</UseWindowsForms>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Update="dsAss_LicenseT.Designer.cs">
+      <DesignTime>True</DesignTime>
+      <AutoGen>True</AutoGen>
+      <DependentUpon>dsAss_LicenseT.xsd</DependentUpon>
+    </Compile>
+    <Compile Update="ds_AssetAccessory.Designer.cs">
+      <DesignTime>True</DesignTime>
+      <AutoGen>True</AutoGen>
+      <DependentUpon>ds_AssetAccessory.xsd</DependentUpon>
+    </Compile>
+    <Compile Update="ds_AssetLicense.Designer.cs">
+      <DesignTime>True</DesignTime>
+      <AutoGen>True</AutoGen>
+      <DependentUpon>ds_AssetLicense.xsd</DependentUpon>
+    </Compile>
+    <Compile Update="ds_AssetMaster.Designer.cs">
+      <DesignTime>True</DesignTime>
+      <AutoGen>True</AutoGen>
+      <DependentUpon>ds_AssetMaster.xsd</DependentUpon>
+    </Compile>
+    <Compile Update="ds_AssetTotals.Designer.cs">
+      <DesignTime>True</DesignTime>
+      <AutoGen>True</AutoGen>
+      <DependentUpon>ds_AssetTotals.xsd</DependentUpon>
+    </Compile>
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Update="dsAss_LicenseT.xsd">
+      <Generator>MSDataSetGenerator</Generator>
+      <LastGenOutput>dsAss_LicenseT.Designer.cs</LastGenOutput>
+    </None>
+    <None Update="ds_AssetAccessory.xsd">
+      <Generator>MSDataSetGenerator</Generator>
+      <LastGenOutput>ds_AssetAccessory.Designer.cs</LastGenOutput>
+    </None>
+    <None Update="ds_AssetLicense.xsd">
+      <Generator>MSDataSetGenerator</Generator>
+      <LastGenOutput>ds_AssetLicense.Designer.cs</LastGenOutput>
+    </None>
+    <None Update="ds_AssetMaster.xsd">
+      <Generator>MSDataSetGenerator</Generator>
+      <LastGenOutput>ds_AssetMaster.Designer.cs</LastGenOutput>
+    </None>
+    <None Update="ds_AssetTotals.xsd">
+      <Generator>MSDataSetGenerator</Generator>
+      <LastGenOutput>ds_AssetTotals.Designer.cs</LastGenOutput>
+    </None>
+  </ItemGroup>
+
+</Project>

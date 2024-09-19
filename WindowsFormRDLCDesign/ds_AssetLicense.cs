@@ -1,0 +1,7 @@
+﻿namespace WindowsFormRDLCDesign
+{
+}
+
+namespace WindowsFormRDLCDesign
+{
+}

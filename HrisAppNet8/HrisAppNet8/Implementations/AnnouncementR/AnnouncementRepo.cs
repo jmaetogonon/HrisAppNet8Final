@@ -1,6 +1,4 @@
-﻿using Microsoft.FluentUI.AspNetCore.Components.Extensions;
-
-namespace HrisAppNet8.Implementations.AnnouncementR
+﻿namespace HrisAppNet8.Implementations.AnnouncementR
 {
     public class AnnouncementRepo(DataContext context) : IAnnouncementM
     {

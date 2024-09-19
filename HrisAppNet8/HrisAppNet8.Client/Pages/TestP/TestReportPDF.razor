@@ -1,0 +1,28 @@
+﻿@page "/testpdf"
+
+
+<div style="height: 300px;">
+    <embed src="@pdfView" style="width:100%; height: 680px;border-radius: 12px;" />
+</div>
+
+
+@code {
+    private string pdfView = string.Empty;
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            var myByte = await MainAssetSvc.GenerateAssetReport(9156);
+            if (myByte != null)
+            {
+                var base642 = Convert.ToBase64String(myByte);
+                pdfView = string.Format("data:application/pdf;base64,{0}", base642);
+            }
+        }
+        catch (Exception)
+        {
+
+            throw;
+        }
+    }
+}

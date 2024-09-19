@@ -1,5 +1,4 @@
 ﻿using ShareLibrary.Interfaces.IAnnouncement;
-using ShareLibrary.Models.AnnouncementM;
 using System.Net.Http.Json;
 
 namespace HrisAppNet8.Client.Services.AnnouncementS

@@ -9,6 +9,8 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "HrisAppNet8.Client", "HrisA
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "ShareLibrary", "ShareLibrary\ShareLibrary.csproj", "{88BD17E8-46FC-4D6F-AFE3-91A2D3DA21FA}"
 EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "WindowsFormRDLCDesign", "WindowsFormRDLCDesign\WindowsFormRDLCDesign.csproj", "{C15BE724-FF59-4CEF-ADAC-8890C7E82CF7}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -27,6 +29,10 @@ Global
 		{88BD17E8-46FC-4D6F-AFE3-91A2D3DA21FA}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{88BD17E8-46FC-4D6F-AFE3-91A2D3DA21FA}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{88BD17E8-46FC-4D6F-AFE3-91A2D3DA21FA}.Release|Any CPU.Build.0 = Release|Any CPU
+		{C15BE724-FF59-4CEF-ADAC-8890C7E82CF7}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{C15BE724-FF59-4CEF-ADAC-8890C7E82CF7}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{C15BE724-FF59-4CEF-ADAC-8890C7E82CF7}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{C15BE724-FF59-4CEF-ADAC-8890C7E82CF7}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

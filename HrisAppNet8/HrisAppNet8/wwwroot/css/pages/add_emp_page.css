@@ -24,11 +24,11 @@
     }
 
     .add-employee-step.fluent-wizard > ol > li[status="previous"] svg {
-        fill: #13a10e !important;
+        fill: #32b97e !important;
     }
 
     .add-employee-step.fluent-wizard > ol > li[status='previous'] .fluent-wizard-title {
-        color: #13a10e;
+        color: #32b97e !important;
     }
 
     .add-employee-step.fluent-wizard[position="top"] .fluent-wizard-content {
@@ -36,7 +36,7 @@
     }
 
     .add-employee-step.fluent-wizard[position="top"] > ol > li[status="previous"]:not(:last-child):after {
-        background-color: #13a10e !important;
+        background-color: #32b97e !important;
     }
 
 .add-employee-step .form-control, .add-employee-step .form-select {

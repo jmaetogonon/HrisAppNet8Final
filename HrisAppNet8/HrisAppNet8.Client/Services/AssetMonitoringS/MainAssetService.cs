@@ -1,4 +1,5 @@
 ﻿using ShareLibrary.Interfaces.IAssetMonitoring;
+using ShareLibrary.Models.Dummy;
 using System.Net.Http.Json;
 
 namespace HrisAppNet8.Client.Services.AssetMonitoringS
@@ -72,6 +73,8 @@ namespace HrisAppNet8.Client.Services.AssetMonitoringS
 
         #endregion ACCESS
 
+        //===========================================================================================================================================================================
+
         #region REMARKS
 
         public async Task CreateRemark(MainRemarksT model)
@@ -108,6 +111,8 @@ namespace HrisAppNet8.Client.Services.AssetMonitoringS
         }
 
         #endregion REMARKS
+
+        //===========================================================================================================================================================================
 
         #region HISTORY
 
@@ -164,6 +169,8 @@ namespace HrisAppNet8.Client.Services.AssetMonitoringS
         }
 
         #endregion HISTORY
+
+        //===========================================================================================================================================================================
 
         #region IMAGE
 
@@ -232,6 +239,8 @@ namespace HrisAppNet8.Client.Services.AssetMonitoringS
 
         #endregion IMAGE
 
+        //===========================================================================================================================================================================
+
         #region IMAGE / LOGS
 
         public async Task<int> IsLogFileNameExist(string jmcode, string fileName, string remark)
@@ -264,6 +273,8 @@ namespace HrisAppNet8.Client.Services.AssetMonitoringS
 
         #endregion IMAGE / LOGS
 
+        //===========================================================================================================================================================================
+
         #region LAST CHECK
 
         public async Task CreateLastCheck(AssetLastCheckT model)
@@ -279,6 +290,8 @@ namespace HrisAppNet8.Client.Services.AssetMonitoringS
         }
 
         #endregion LAST CHECK
+
+        //===========================================================================================================================================================================
 
         #region MyACCESSORIES
 
@@ -301,6 +314,8 @@ namespace HrisAppNet8.Client.Services.AssetMonitoringS
 
         #endregion MyACCESSORIES
 
+        //===========================================================================================================================================================================
+
         #region MyLICENSES
 
         public async Task<List<MainAssetLicensesT>> GetAllMainLicenseById(int id)
@@ -322,13 +337,17 @@ namespace HrisAppNet8.Client.Services.AssetMonitoringS
 
         #endregion MyLICENSES
 
+        //===========================================================================================================================================================================
 
         #region REPORT
-        public async Task<string> GenerateReport(int id)
+
+        public async Task<byte[]> GenerateAssetReport(int id)
         {
-            await Task.Delay(1000);
-            return "";
+            var obj = await http.GetAsync($"api/MainAsset/GenerateAssetReport?id={id}");
+            var response = await obj.Content.ReadFromJsonAsync<byte[]>();
+            return response!;
         }
-        #endregion
+
+        #endregion REPORT
     }
 }

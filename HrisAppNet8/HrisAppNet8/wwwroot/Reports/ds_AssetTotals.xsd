@@ -1,0 +1,28 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<xs:schema id="ds_AssetTotals" targetNamespace="http://tempuri.org/ds_AssetTotals.xsd" xmlns:mstns="http://tempuri.org/ds_AssetTotals.xsd" xmlns="http://tempuri.org/ds_AssetTotals.xsd" xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata" xmlns:msprop="urn:schemas-microsoft-com:xml-msprop" attributeFormDefault="qualified" elementFormDefault="qualified">
+  <xs:annotation>
+    <xs:appinfo source="urn:schemas-microsoft-com:xml-msdatasource">
+      <DataSource DefaultConnectionIndex="0" FunctionsComponentName="QueriesTableAdapter" Modifier="AutoLayout, AnsiClass, Class, Public" SchemaSerializationMode="IncludeSchema" xmlns="urn:schemas-microsoft-com:xml-msdatasource">
+        <Connections />
+        <Tables />
+        <Sources />
+      </DataSource>
+    </xs:appinfo>
+  </xs:annotation>
+  <xs:element name="ds_AssetTotals" msdata:IsDataSet="true" msdata:UseCurrentLocale="true" msprop:EnableTableAdapterManager="true" msprop:Generator_UserDSName="ds_AssetTotals" msprop:Generator_DataSetName="ds_AssetTotals">
+    <xs:complexType>
+      <xs:choice minOccurs="0" maxOccurs="unbounded">
+        <xs:element name="ds_AssetTotals" msprop:Generator_RowEvHandlerName="ds_AssetTotalsRowChangeEventHandler" msprop:Generator_RowDeletedName="ds_AssetTotalsRowDeleted" msprop:Generator_RowDeletingName="ds_AssetTotalsRowDeleting" msprop:Generator_RowEvArgName="ds_AssetTotalsRowChangeEvent" msprop:Generator_TablePropName="_ds_AssetTotals" msprop:Generator_RowChangedName="ds_AssetTotalsRowChanged" msprop:Generator_RowChangingName="ds_AssetTotalsRowChanging" msprop:Generator_TableClassName="ds_AssetTotalsDataTable" msprop:Generator_RowClassName="ds_AssetTotalsRow" msprop:Generator_TableVarName="tableds_AssetTotals" msprop:Generator_UserTableName="ds_AssetTotals">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="DateNow" msprop:Generator_ColumnPropNameInRow="DateNow" msprop:Generator_ColumnPropNameInTable="DateNowColumn" msprop:Generator_ColumnVarNameInTable="columnDateNow" msprop:Generator_UserColumnName="DateNow" type="xs:string" minOccurs="0" />
+              <xs:element name="OverAllTotal" msprop:Generator_ColumnPropNameInRow="OverAllTotal" msprop:Generator_ColumnPropNameInTable="OverAllTotalColumn" msprop:Generator_ColumnVarNameInTable="columnOverAllTotal" msprop:Generator_UserColumnName="OverAllTotal" type="xs:string" minOccurs="0" />
+              <xs:element name="TotalAccess" msprop:Generator_ColumnPropNameInRow="TotalAccess" msprop:Generator_ColumnPropNameInTable="TotalAccessColumn" msprop:Generator_ColumnVarNameInTable="columnTotalAccess" msprop:Generator_UserColumnName="TotalAccess" type="xs:string" minOccurs="0" />
+              <xs:element name="TotalLicense" msprop:Generator_ColumnPropNameInRow="TotalLicense" msprop:Generator_ColumnPropNameInTable="TotalLicenseColumn" msprop:Generator_ColumnVarNameInTable="columnTotalLicense" msprop:Generator_UserColumnName="TotalLicense" type="xs:string" minOccurs="0" />
+            </xs:sequence>
+          </xs:complexType>
+        </xs:element>
+      </xs:choice>
+    </xs:complexType>
+  </xs:element>
+</xs:schema>

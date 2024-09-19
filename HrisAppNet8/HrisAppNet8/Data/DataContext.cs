@@ -141,5 +141,6 @@ namespace HrisAppNet8.Data
         public DbSet<App_TrainingT> App_TrainingT { get; set; }
         public DbSet<App_UndergraduateT> App_UndergraduateT { get; set; }
         public DbSet<App_OtherInfosT> App_OtherInfosT { get; set; }
+        public DbSet<App_DocumentT> App_DocumentT { get; set; }
     }
 }

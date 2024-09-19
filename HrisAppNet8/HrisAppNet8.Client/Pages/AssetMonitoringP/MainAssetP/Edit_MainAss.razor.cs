@@ -1,4 +1,5 @@
-﻿using HrisAppNet8.Client.Pages.AssetMonitoringP.AccessoryAss;
+﻿
+using HrisAppNet8.Client.Pages.AssetMonitoringP.AccessoryAss;
 using HrisAppNet8.Client.Pages.AssetMonitoringP.LicenseAss;
 using HrisAppNet8.Client.Pages.AssetMonitoringP.MainAssetP.Panels;
 using QRCoder;
@@ -79,6 +80,7 @@ namespace HrisAppNet8.Client.Pages.AssetMonitoringP.MainAssetP
         {
             return value.Length <= maxLength ? value : value[..maxLength] + "...";
         }
+
         private async Task NEXTOBJ()
         {
             try
@@ -116,13 +118,24 @@ namespace HrisAppNet8.Client.Pages.AssetMonitoringP.MainAssetP
                 StateHasChanged();
             }
         }
+
         #endregion FUNCTIONS
 
         #region PANELS
+
         private async Task GenerateReport()
         {
-            await Task.Delay(1000);
+            var myByte = await MainAssetSvc.GenerateAssetReport(Obj.Id);
+            await DialogSvc.ShowDialogAsync<ViewPDFJm_dialog>(myByte, new DialogParameters()
+            {
+                TrapFocus = true,
+                Modal = true,
+                Width = "70%",
+                Height = "auto",
+                PreventDismissOnOverlayClick = true
+            });
         }
+
         private async Task OpenDetailsPanel()
         {
             _dialog = await DialogSvc.ShowPanelAsync<Details_drawer>(Obj, new DialogParameters<AssetMasterT>()
@@ -374,7 +387,6 @@ namespace HrisAppNet8.Client.Pages.AssetMonitoringP.MainAssetP
                 AssetLicenses = await MainAssetSvc.GetAllMainLicenseById(Obj.Id);
             }
         }
-
 
         #endregion ASSETS TAB
 
@@ -741,6 +753,7 @@ namespace HrisAppNet8.Client.Pages.AssetMonitoringP.MainAssetP
                 PreventDismissOnOverlayClick = true,
             });
         }
+
         private async Task OpenLicenseDetailsDialog(AssetLicenseT obj)
         {
             TblCons.AccessoryRemarksParam.Clear();
@@ -812,6 +825,7 @@ namespace HrisAppNet8.Client.Pages.AssetMonitoringP.MainAssetP
                 return 0;
             }
         }
-        #endregion
+
+        #endregion REPORTS
     }
 }

@@ -1,4 +1,5 @@
 ﻿using ShareLibrary.Interfaces.IApplicantM;
+using ShareLibrary.Models.ApplicantM.AppFamily;
 using System.Net.Http.Json;
 
 namespace HrisAppNet8.Client.Services.ApplicantS
@@ -117,5 +118,89 @@ namespace HrisAppNet8.Client.Services.ApplicantS
         }
 
         #endregion IMAGE
+
+        //====================================================================================================================================================================
+
+        #region DOCUMENT
+
+        public async Task<string> CreateAppDocument(App_DocumentT model)
+        {
+            var obj = await http.PostAsJsonAsync("api/Applicant/CreateAppDocument", model);
+            var response = await obj.Content.ReadFromJsonAsync<string>();
+            return response!;
+        }
+
+        public async Task<List<App_DocumentT>> GetAllDocuments(string verifyid)
+        {
+            var obj = await http.GetAsync($"api/Applicant/GetAllDocuments?verifyid={verifyid}");
+            var response = await obj.Content.ReadFromJsonAsync<List<App_DocumentT>>();
+            return response!;
+        }
+
+        public async Task<byte[]> GetDocumentByte(string verCode, string filename)
+        {
+            var obj = await http.GetAsync($"api/Applicant/GetDocumentByte?verCode={verCode}&filename={filename}");
+            var response = await obj.Content.ReadFromJsonAsync<byte[]>();
+            return response!;
+        }
+
+        public async Task<int> IsDocuFileNameExist(string verCode, string fileName)
+        {
+            var obj = await http.GetAsync($"api/Applicant/IsDocuFileNameExist?verCode={verCode}&fileName={fileName}");
+            var response = await obj.Content.ReadFromJsonAsync<int>();
+            return response!;
+        }
+
+        #endregion DOCUMENT
+
+        //====================================================================================================================================================================
+
+        #region SIBLING
+
+        public async Task CreateSibling(App_SiblingT model)
+        {
+            await http.PostAsJsonAsync("api/Applicant/CreateSibling", model);
+        }
+
+        public async Task<App_SiblingT> DeleteSibling(int id)
+        {
+            var obj = await http.DeleteAsync($"api/Applicant/DeleteSibling?id={id}");
+            var response = await obj.Content.ReadFromJsonAsync<App_SiblingT>();
+            return response!;
+        }
+
+        public async Task<List<App_SiblingT>> GetSiblingByApp(string verid)
+        {
+            var obj = await http.GetAsync($"api/Applicant/GetSiblingByApp?verid={verid}");
+            var response = await obj.Content.ReadFromJsonAsync<List<App_SiblingT>>();
+            return response!;
+        }
+
+        #endregion SIBLING
+
+        //====================================================================================================================================================================
+
+        #region CHILDREN
+
+        public async Task CreateChildren(App_ChildrenT model)
+        {
+            await http.PostAsJsonAsync("api/Applicant/CreateChildren", model);
+        }
+
+        public async Task<App_ChildrenT> DeleteChildren(int id)
+        {
+            var obj = await http.DeleteAsync($"api/Applicant/DeleteChildren?id={id}");
+            var response = await obj.Content.ReadFromJsonAsync<App_ChildrenT>();
+            return response!;
+        }
+
+        public async Task<List<App_ChildrenT>> GetChildrenByApp(string verid)
+        {
+            var obj = await http.GetAsync($"api/Applicant/GetChildrenByApp?verid={verid}");
+            var response = await obj.Content.ReadFromJsonAsync<List<App_ChildrenT>>();
+            return response!;
+        }
+
+        #endregion CHILDREN
     }
 }

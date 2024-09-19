@@ -20,7 +20,7 @@ namespace ShareLibrary.Models.EmployeeM
         public DepartmentT? Department { get; set; }
         public int DepartmentId { get; set; }
         public byte[]? Img_Data { get; set; }
-        public DateTime Img_Date { get; set; }
+        public DateTime Img_Date { get; set; } = DateTime.Now;
         public string Verify_Id { get; set; } = string.Empty;
     }
 }

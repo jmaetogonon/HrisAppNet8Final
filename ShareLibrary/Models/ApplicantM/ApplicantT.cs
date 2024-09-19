@@ -34,7 +34,6 @@ namespace ShareLibrary.Models.ApplicantM
 
         [Required(ErrorMessage = "Please fill out this field.")]
         public string MobileNumber { get; set; } = string.Empty;
-        [Required(ErrorMessage = "Please fill out this field.")]
         public string Email { get; set; } = string.Empty;
         [Required(ErrorMessage = "Please fill out this field.")]
         public DateTime Birthdate { get; set; }
@@ -86,5 +85,9 @@ namespace ShareLibrary.Models.ApplicantM
         public string EmerMobNum { get; set; } = string.Empty;
 
         DateTime CreatedOn { get; set; } = DateTime.Now;
+
+        //Applicant , For Exam , For Interview ,
+        // Initial Interview (Failed / Passed / For schedule / Scheduled), 
+        // Applicant, Failed / Passed , If nag pass - For Interview
     }
 }

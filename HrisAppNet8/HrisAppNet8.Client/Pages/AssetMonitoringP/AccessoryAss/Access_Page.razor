@@ -156,6 +156,7 @@
             if (searchTerm.Length > 0)
             {
                 IQueryable<AssetAccessoryT> temp = TblCons.ACCESSORIES.Where(str =>
+                    str.AssetCode.ToLower().Contains(searchTerm) ||
                     str.Name.ToLower().Contains(searchTerm) ||
                     str.Model.ToLower().Contains(searchTerm)
                     ).AsQueryable();

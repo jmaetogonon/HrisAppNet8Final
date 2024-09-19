@@ -157,6 +157,7 @@
             if (searchTerm.Length > 0)
             {
                 IQueryable<AssetMasterT> temp = TblCons.MAINASSETS.Where(str =>
+                    str.AssetCode.ToLower().Contains(searchTerm) ||
                     str.Name.ToLower().Contains(searchTerm) ||
                     str.Model.ToLower().Contains(searchTerm)
                     ).AsQueryable();

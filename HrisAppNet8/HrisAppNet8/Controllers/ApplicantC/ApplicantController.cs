@@ -1,4 +1,5 @@
 ﻿using Microsoft.AspNetCore.Mvc;
+using ShareLibrary.Models.ApplicantM.AppFamily;
 
 namespace HrisAppNet8.Controllers.ApplicantC
 {
@@ -150,5 +151,111 @@ namespace HrisAppNet8.Controllers.ApplicantC
         }
 
         #endregion IMAGE
+
+        //====================================================================================================================================================================
+
+        #region DOCUMENTS
+
+        [HttpPost("CreateAppDocument")]
+        public async Task<ActionResult<string>> CreateAppDocument(App_DocumentT model)
+        {
+            var filePath = Path.Combine(_evs.ContentRootPath, "ApplicantDocuments", model.Verify_Id + "_" + model.LastName);
+            if (!Directory.Exists(filePath))
+                Directory.CreateDirectory(filePath);
+
+            using (var memoryStream = new MemoryStream())
+            {
+                System.IO.File.WriteAllBytes(Path.Combine(filePath, model.Img_Filename), model.Img_Data!);
+            }
+
+            App_DocumentT _Model = new()
+            {
+                Img_Filename = model.Img_Filename,
+                Img_Contenttype = model.Img_Contenttype,
+                Img_URL = filePath,
+                LastName = model.LastName,
+                Img_Data = null,
+                Img_Date = DateTime.Now.Date,
+                Verify_Id = model.Verify_Id,
+            };
+            var obj = await irepo.CreateAppDocument(_Model);
+            return Ok(obj);
+        }
+
+        [HttpGet("GetAllDocuments")]
+        public async Task<ActionResult<List<App_DocumentT>>> GetAllDocuments([FromQuery] string verifyid)
+        {
+            var obj = await irepo.GetAllDocuments(verifyid);
+            return Ok(obj);
+        }
+
+        [HttpGet("GetDocumentByte")]
+        public async Task<ActionResult<byte[]>> GetDocumentByte([FromQuery] string verCode, string filename)
+        {
+            var obj = await irepo.GetDocumentByte(verCode, filename);
+            return Ok(obj);
+        }
+
+        [HttpGet("IsDocuFileNameExist")]
+        public async Task<ActionResult<int>> IsDocuFileNameExist([FromQuery] string verCode, [FromQuery] string fileName)
+        {
+            return await irepo.IsDocuFileNameExist(verCode, fileName);
+        }
+
+        #endregion DOCUMENTS
+
+        //====================================================================================================================================================================
+
+        #region SIBLING
+
+        [HttpPost("CreateSibling")]
+        public async Task<ActionResult> CreateSibling(App_SiblingT model)
+        {
+            await irepo.CreateSibling(model);
+            return Ok();
+        }
+
+        [HttpDelete("DeleteSibling")]
+        public async Task<ActionResult<App_SiblingT>> DeleteSibling([FromQuery] int id)
+        {
+            var obj = await irepo.DeleteSibling(id);
+            return Ok(obj);
+        }
+
+        [HttpGet("GetSiblingByApp")]
+        public async Task<ActionResult<List<App_SiblingT>>> GetSiblingByApp([FromQuery] string verid)
+        {
+            var obj = await irepo.GetSiblingByApp(verid);
+            return Ok(obj);
+        }
+
+        #endregion SIBLING
+
+        //====================================================================================================================================================================
+
+        #region CHILDREN
+
+        [HttpPost("CreateChildren")]
+        public async Task<ActionResult> CreateChildren(App_ChildrenT model)
+        {
+            await irepo.CreateChildren(model);
+            return Ok();
+        }
+
+        [HttpDelete("DeleteChildren")]
+        public async Task<ActionResult<App_ChildrenT>> DeleteChildren([FromQuery] int id)
+        {
+            var obj = await irepo.DeleteChildren(id);
+            return Ok(obj);
+        }
+
+        [HttpGet("GetChildrenByApp")]
+        public async Task<ActionResult<List<App_ChildrenT>>> GetChildrenByApp([FromQuery] string verid)
+        {
+            var obj = await irepo.GetChildrenByApp(verid);
+            return Ok(obj);
+        }
+
+        #endregion CHILDREN
     }
 }

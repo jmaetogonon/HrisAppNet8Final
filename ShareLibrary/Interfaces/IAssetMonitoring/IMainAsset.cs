@@ -1,5 +1,6 @@
 ﻿using ShareLibrary.Models.AssetMonitoringM.Accessory;
 using ShareLibrary.Models.AssetMonitoringM.MainAss;
+using ShareLibrary.Models.Dummy;
 
 namespace ShareLibrary.Interfaces.IAssetMonitoring
 {
@@ -120,7 +121,7 @@ namespace ShareLibrary.Interfaces.IAssetMonitoring
         #endregion MyLICENSES
 
         #region REPORT
-        Task<string> GenerateReport(int id);
+        Task<byte[]> GenerateAssetReport(int id);
 
         #endregion
     }

@@ -7,14 +7,60 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <Content Remove="wwwroot\Reports\ds_AssetAccessory.Designer.cs" />
+    <Content Remove="wwwroot\Reports\ds_AssetAccessory.xsc" />
+    <Content Remove="wwwroot\Reports\ds_AssetAccessory.xsd" />
+    <Content Remove="wwwroot\Reports\ds_AssetAccessory.xss" />
+    <Content Remove="wwwroot\Reports\ds_AssetLicense.cs" />
+    <Content Remove="wwwroot\Reports\ds_AssetLicense.Designer.cs" />
+    <Content Remove="wwwroot\Reports\ds_AssetLicense.xsc" />
+    <Content Remove="wwwroot\Reports\ds_AssetLicense.xsd" />
+    <Content Remove="wwwroot\Reports\ds_AssetLicense.xss" />
+    <Content Remove="wwwroot\Reports\ds_AssetMaster.Designer.cs" />
+    <Content Remove="wwwroot\Reports\ds_AssetMaster.xsc" />
+    <Content Remove="wwwroot\Reports\ds_AssetMaster.xsd" />
+    <Content Remove="wwwroot\Reports\ds_AssetMaster.xss" />
+    <Content Remove="wwwroot\Reports\ds_AssetTotals.cs" />
+    <Content Remove="wwwroot\Reports\ds_AssetTotals.Designer.cs" />
+    <Content Remove="wwwroot\Reports\ds_AssetTotals.xsc" />
+    <Content Remove="wwwroot\Reports\ds_AssetTotals.xsd" />
+    <Content Remove="wwwroot\Reports\ds_AssetTotals.xss" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Include="wwwroot\Reports\ds_AssetAccessory.Designer.cs">
+      <DependentUpon>ds_AssetAccessory.xsd</DependentUpon>
+      <DesignTime>True</DesignTime>
+      <AutoGen>True</AutoGen>
+    </Compile>
+    <Compile Include="wwwroot\Reports\ds_AssetLicense.cs" />
+    <Compile Include="wwwroot\Reports\ds_AssetLicense.Designer.cs">
+      <DependentUpon>ds_AssetLicense.xsd</DependentUpon>
+      <DesignTime>True</DesignTime>
+      <AutoGen>True</AutoGen>
+    </Compile>
+    <Compile Include="wwwroot\Reports\ds_AssetMaster.Designer.cs">
+      <DependentUpon>ds_AssetMaster.xsd</DependentUpon>
+      <DesignTime>True</DesignTime>
+      <AutoGen>True</AutoGen>
+    </Compile>
+    <Compile Include="wwwroot\Reports\ds_AssetTotals.cs" />
+    <Compile Include="wwwroot\Reports\ds_AssetTotals.Designer.cs">
+      <DependentUpon>ds_AssetTotals.xsd</DependentUpon>
+      <DesignTime>True</DesignTime>
+      <AutoGen>True</AutoGen>
+    </Compile>
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\..\ShareLibrary\ShareLibrary.csproj" />
     <ProjectReference Include="..\HrisAppNet8.Client\HrisAppNet8.Client.csproj" />
     <PackageReference Include="AspNetCore.Reporting" Version="2.1.0" />
-    <PackageReference Include="Microsoft.AspNetCore.Authentication.OpenIdConnect" Version="8.0.7" />
-    <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly.Server" Version="8.0.7" />
-    <PackageReference Include="Microsoft.EntityFrameworkCore" Version="8.0.7" />
-    <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="8.0.7" />
-    <PackageReference Include="Microsoft.EntityFrameworkCore.Tools" Version="8.0.7">
+    <PackageReference Include="Microsoft.AspNetCore.Authentication.OpenIdConnect" Version="8.0.8" />
+    <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly.Server" Version="8.0.8" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore" Version="8.0.8" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="8.0.8" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Tools" Version="8.0.8">
       <PrivateAssets>all</PrivateAssets>
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
     </PackageReference>
@@ -22,5 +68,42 @@
   <ItemGroup>
 	  <PackageReference Include="Microsoft.FluentUI.AspNetCore.Components" Version="4.*-* " />
     <PackageReference Include="Microsoft.FluentUI.AspNetCore.Components.Icons" Version="4.*-* " />
+    <PackageReference Include="System.Drawing.Common" Version="8.0.8" />
+    <PackageReference Include="System.Security.Permissions" Version="8.0.0" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="wwwroot\Reports\ds_AssetAccessory.xsc" />
+    <None Include="wwwroot\Reports\ds_AssetAccessory.xsd">
+      <SubType>Designer</SubType>
+      <LastGenOutput>ds_AssetAccessory.Designer.cs</LastGenOutput>
+      <Generator>MSDataSetGenerator</Generator>
+    </None>
+    <None Include="wwwroot\Reports\ds_AssetAccessory.xss" />
+    <None Include="wwwroot\Reports\ds_AssetLicense.xsc" />
+    <None Include="wwwroot\Reports\ds_AssetLicense.xsd">
+      <SubType>Designer</SubType>
+      <LastGenOutput>ds_AssetLicense.Designer.cs</LastGenOutput>
+      <Generator>MSDataSetGenerator</Generator>
+    </None>
+    <None Include="wwwroot\Reports\ds_AssetLicense.xss" />
+    <None Include="wwwroot\Reports\ds_AssetMaster.xsc" />
+    <None Include="wwwroot\Reports\ds_AssetMaster.xsd">
+      <SubType>Designer</SubType>
+      <LastGenOutput>ds_AssetMaster.Designer.cs</LastGenOutput>
+      <Generator>MSDataSetGenerator</Generator>
+    </None>
+    <None Include="wwwroot\Reports\ds_AssetMaster.xss" />
+    <None Include="wwwroot\Reports\ds_AssetTotals.xsc" />
+    <None Include="wwwroot\Reports\ds_AssetTotals.xsd">
+      <SubType>Designer</SubType>
+      <LastGenOutput>ds_AssetTotals.Designer.cs</LastGenOutput>
+      <Generator>MSDataSetGenerator</Generator>
+    </None>
+    <None Include="wwwroot\Reports\ds_AssetTotals.xss" />
+  </ItemGroup>
+  <ItemGroup>
+    <Content Update="wwwroot\Reports\AssetFinalReport.rdlc">
+      <CopyToOutputDirectory>Never</CopyToOutputDirectory>
+    </Content>
   </ItemGroup>
 </Project>

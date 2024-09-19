@@ -1,12 +1,15 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using AspNetCore.Reporting;
+using Microsoft.AspNetCore.Mvc;
 using ShareLibrary.Models.AssetMonitoringM.MainAss;
+using System.Data;
 
 namespace HrisAppNet8.Controllers.AssetMonitoringC
 {
     [Route("api/[controller]")]
     [ApiController]
-    public class MainAssetController(IMainAsset irepo, IWebHostEnvironment evs) : ControllerBase
+    public class MainAssetController(IMainAsset irepo, IWebHostEnvironment evs, DataContext context) : ControllerBase
     {
+        private readonly DataContext context = context;
         private readonly IWebHostEnvironment _evs = evs ?? throw new ArgumentNullException(nameof(evs));
         private readonly IMainAsset irepo = irepo;
 
@@ -41,7 +44,7 @@ namespace HrisAppNet8.Controllers.AssetMonitoringC
         }
 
         [HttpGet("GetAssetsByEmployee")]
-        public async Task<ActionResult<List<AssetMasterT>>> GetAssetsByEmployee([FromQuery]int empid)
+        public async Task<ActionResult<List<AssetMasterT>>> GetAssetsByEmployee([FromQuery] int empid)
         {
             var obj = await irepo.GetAssetsByEmployee(empid);
             return Ok(obj);
@@ -76,6 +79,8 @@ namespace HrisAppNet8.Controllers.AssetMonitoringC
         }
 
         #endregion ACCESS
+
+        //===========================================================================================================================================================================
 
         #region REMARKS
 
@@ -115,6 +120,8 @@ namespace HrisAppNet8.Controllers.AssetMonitoringC
         }
 
         #endregion REMARKS
+
+        //===========================================================================================================================================================================
 
         #region HISTORY
 
@@ -168,6 +175,8 @@ namespace HrisAppNet8.Controllers.AssetMonitoringC
         }
 
         #endregion HISTORY
+
+        //===========================================================================================================================================================================
 
         #region IMAGES
 
@@ -267,6 +276,8 @@ namespace HrisAppNet8.Controllers.AssetMonitoringC
 
         #endregion IMAGES
 
+        //===========================================================================================================================================================================
+
         #region IMAGES / LOGS
 
         [HttpGet("IsLogFileNameExist")]
@@ -323,6 +334,8 @@ namespace HrisAppNet8.Controllers.AssetMonitoringC
 
         #endregion IMAGES / LOGS
 
+        //===========================================================================================================================================================================
+
         #region LAST CHECK
 
         [HttpPost("CreateLastCheck")]
@@ -340,6 +353,8 @@ namespace HrisAppNet8.Controllers.AssetMonitoringC
         }
 
         #endregion LAST CHECK
+
+        //===========================================================================================================================================================================
 
         #region MyACCESSORIES
 
@@ -366,6 +381,8 @@ namespace HrisAppNet8.Controllers.AssetMonitoringC
 
         #endregion MyACCESSORIES
 
+        //===========================================================================================================================================================================
+
         #region MyLICENSES
 
         [HttpGet("GetAllMainLicenseById")]
@@ -391,12 +408,17 @@ namespace HrisAppNet8.Controllers.AssetMonitoringC
 
         #endregion MyLICENSES
 
+        //===========================================================================================================================================================================
+
         #region REPORT
-        public async Task<string> GenerateReport(int id)
+
+        [HttpGet("GenerateAssetReport")]
+        public async Task<ActionResult<byte[]>> GenerateAssetReport([FromQuery] int id)
         {
-            await Task.Delay(1000);
-            return "";
+            var obj = await irepo.GenerateAssetReport(id);
+            return obj;
         }
-        #endregion
+
+        #endregion REPORT
     }
 }

@@ -20,7 +20,7 @@
     <FluentDialogBody>
         <div style="font-weight: 600;margin-bottom: 16px;">PLEASE READ BEFORE PROCEEDING</div>
 
-        <div @ref="waiverContentRef" @onscroll="CheckScroll" class="containersawaiver">
+        <div @ref="waiverContentRef" class="containersawaiver" style="height: 300px; overflow-y: scroll;" @onscroll="CheckScroll">
             <div style="font-weight: 600;">I confirm that:</div>
             <div class="d-flex flex-column gap-1" style="margin-left: 16px;text-align: justify;">
                 <div class="d-flex align-items-start gap-3">
@@ -121,7 +121,6 @@
                 The foregoing constitutes my express consent under the applicable confidentiality and data privacy laws of the Philippines and other Jurisdiction and agree to hold the Company and the Relevant Parties, free and harmless from any and all liabilities, claims, damages and suits of whatever kind and nature, that may arise in connection with the implementation and compliance with the authorization conferred
                 by me hereunder.
             </div>
-
         </div>
     </FluentDialogBody>
 
@@ -133,6 +132,7 @@
         </button>
     </FluentDialogFooter>
 </FluentDialog>
+
 <script>
     window.getScrollHeight = (element) => {
         return element.scrollHeight;
@@ -146,6 +146,7 @@
         return element.clientHeight;
     };
 </script>
+
 @code {
     [CascadingParameter] public FluentDialog Dialog { get; set; } = default!;
 
@@ -158,19 +159,18 @@
         await Dialog.CloseAsync("Accepted");
     }
 
-    private void CheckScroll()
+    private async void CheckScroll()
     {
-        _ = InvokeAsync(async () =>
-        {
-            var scrollHeight = await jsRuntime.InvokeAsync<double>("getScrollHeight", waiverContentRef);
-            var scrollTop = await jsRuntime.InvokeAsync<double>("getScrollTop", waiverContentRef);
-            var clientHeight = await jsRuntime.InvokeAsync<double>("getClientHeight", waiverContentRef);
+        var scrollHeight = await jsRuntime.InvokeAsync<double>("getScrollHeight", waiverContentRef);
+        var scrollTop = await jsRuntime.InvokeAsync<double>("getScrollTop", waiverContentRef);
+        var clientHeight = await jsRuntime.InvokeAsync<double>("getClientHeight", waiverContentRef);
 
-            if (scrollTop + clientHeight >= scrollHeight)
-            {
-                canProceed = true;
-                StateHasChanged(); // Trigger UI update
-            }
-        });
+        if (scrollTop + clientHeight >= scrollHeight)
+        {
+            canProceed = true;
+            StateHasChanged(); // Trigger UI update
+        }
     }
 }
+
+

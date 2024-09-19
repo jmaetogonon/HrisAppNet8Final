@@ -1,0 +1,48 @@
+﻿@implements IDialogContentComponent
+
+<style>
+    .btn-ok-app {
+        background-color: #32b97e;
+        color: #fafaf9;
+        border-radius: 20px;
+        padding: 6px 35px;
+        font-size: 12px;transition: all .5s ease;
+     }
+    .btn-ok-app:hover {
+            background-color: #06a16d;
+        color: #fafaf9;
+        border-radius: 20px;
+        padding: 6px 35px;
+        font-size: 12px;
+transform: scale(1.1);
+     }
+</style>
+
+<!-- Header -->
+<FluentDialogHeader ShowDismiss="false" Visible="false">
+</FluentDialogHeader>
+
+<!-- Body -->
+<FluentDialogBody Style="padding: 16px 0px;">
+    <div class="d-flex flex-column justify-content-center align-items-center gap-1" style="margin-bottom: 2rem;">
+        <FluentIcon Value="@(new Icons.Regular.Size20.CheckmarkCircle())" Style="width: 85px;fill: #0a9f6b;" />
+        <div style="color: #0a9f6b;font-size: 20px;">Success!</div>
+    </div>
+    <div class="d-flex flex-column justify-content-center align-items-center" style="color: #424242;font-weight: 400;font-size: 14px;margin-bottom: 1rem;">
+        <div>Thanks for filling out our form!</div>
+        <div>We’ll get back to you very soon.</div>
+    </div>
+
+    <div class="d-flex flex-column justify-content-center align-items-center">
+        <button class="btn btn-ok-app">OKAY</button>
+    </div>
+</FluentDialogBody>
+
+
+<!-- Footer -->
+<FluentDialogFooter Visible="false">
+</FluentDialogFooter>
+
+@code {
+
+}

@@ -142,6 +142,7 @@
             if (searchTerm.Length > 0)
             {
                 IQueryable<AssetLicenseT> temp = TblCons.LICENSES.Where(str =>
+                    str.AssetCode.ToLower().Contains(searchTerm) ||
                     str.Name.ToLower().Contains(searchTerm) ||
                     str.Model.ToLower().Contains(searchTerm)
                     ).AsQueryable();

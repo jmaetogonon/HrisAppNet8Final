@@ -1,14 +1,22 @@
-﻿using AspNetCore.Reporting.ReportExecutionService;
-using AspNetCore.Reporting;
-using ShareLibrary.Models.AssetMonitoringM.MainAss;
+﻿using AspNetCore.Reporting;
 using System.Data;
+using System.Text;
 
 namespace HrisAppNet8.Implementations.AssetMonitoringR
 {
-    public class MainAssetRepo(DataContext context, IWebHostEnvironment evs) : IMainAsset
+    public class MainAssetRepo : IMainAsset
     {
-        private readonly DataContext context = context;
-        private readonly IWebHostEnvironment _evs = evs ?? throw new ArgumentNullException(nameof(evs));
+        private readonly DataContext context;
+        private readonly IWebHostEnvironment _evs;
+        private readonly HttpClient _httpClient;
+
+        public MainAssetRepo(IWebHostEnvironment evs, DataContext context, HttpClient _httpClient)
+        {
+            this._evs = evs;
+            this.context = context;
+            this._httpClient = _httpClient;
+            Encoding.RegisterProvider(CodePagesEncodingProvider.Instance);
+        }
 
         #region MAIN ASSET
 
@@ -53,7 +61,7 @@ namespace HrisAppNet8.Implementations.AssetMonitoringR
                 .Include(e => e.Employee!.Department)
                 .Include(e => e.Area)
                 .Include(e => e.CreatedBy)
-                .Where(e=> e.EmployeeId == empid)
+                .Where(e => e.EmployeeId == empid)
                 .OrderByDescending(x => x.DateCreated)
                 .ToListAsync();
 
@@ -168,6 +176,8 @@ namespace HrisAppNet8.Implementations.AssetMonitoringR
 
         #endregion MAIN ASSET
 
+        //===========================================================================================================================================================================
+
         #region REMARKS
 
         public async Task CreateRemark(MainRemarksT model)
@@ -209,6 +219,8 @@ namespace HrisAppNet8.Implementations.AssetMonitoringR
         }
 
         #endregion REMARKS
+
+        //===========================================================================================================================================================================
 
         #region HISTORY
 
@@ -275,6 +287,8 @@ namespace HrisAppNet8.Implementations.AssetMonitoringR
         }
 
         #endregion HISTORY
+
+        //===========================================================================================================================================================================
 
         #region IMAGES
 
@@ -471,6 +485,8 @@ namespace HrisAppNet8.Implementations.AssetMonitoringR
 
         #endregion IMAGES
 
+        //===========================================================================================================================================================================
+
         #region ASSET IMAGES / LOGS
 
         public async Task<int> IsLogFileNameExist(string jmcode, string fileName, string remark)
@@ -549,6 +565,8 @@ namespace HrisAppNet8.Implementations.AssetMonitoringR
 
         #endregion ASSET IMAGES / LOGS
 
+        //===========================================================================================================================================================================
+
         #region LAST CHECK
 
         public async Task CreateLastCheck(AssetLastCheckT model)
@@ -559,11 +577,13 @@ namespace HrisAppNet8.Implementations.AssetMonitoringR
 
         public async Task<List<AssetLastCheckT>> GetAllLastCheckByMainId(int id) => await context.AssetLastCheckT
                 .Include(e => e.MainAsset)
-                .Where(e=> e.MainAssetId == id)
+                .Where(e => e.MainAssetId == id)
                 .OrderByDescending(x => x.LastCheckDate)
                 .ToListAsync();
 
         #endregion LAST CHECK
+
+        //===========================================================================================================================================================================
 
         #region MyACCESSORIES
 
@@ -588,6 +608,8 @@ namespace HrisAppNet8.Implementations.AssetMonitoringR
 
         #endregion MyACCESSORIES
 
+        //===========================================================================================================================================================================
+
         #region MyLICENSES
 
         public async Task<List<MainAssetLicensesT>> GetAllMainLicenseById(int id) => await context.MainAssetLicensesT
@@ -611,66 +633,66 @@ namespace HrisAppNet8.Implementations.AssetMonitoringR
 
         #endregion MyLICENSES
 
+        //===========================================================================================================================================================================
+
         #region REPORT
-        public async Task<string> GenerateReport(int id)
+
+        public async Task<byte[]> GenerateAssetReport(int id)
         {
-            await Task.Delay(1000);
-            // var assetmaster = await context.AssetMasterT
-            //    .Include(e => e.AssetStatus)
-            //    .Include(e => e.Category)
-            //    .Include(e => e.SubCategory)
-            //    .Include(e => e.Type)
-            //    .Include(e => e.Employee)
-            //    .Include(e => e.Employee!.Division)
-            //    .Include(e => e.Employee!.Department)
-            //    .Include(e => e.Area)
-            //    .Include(e => e.CreatedBy)
-            //    .FirstOrDefaultAsync(e => e.Id == id);
+            string dateimtnow = DateTime.Now.ToString("dddd, MMM dd, yyyy");
+            var assetmaster = await context.AssetMasterT
+                  .Include(e => e.AssetStatus)
+                  .Include(e => e.Category)
+                  .Include(e => e.SubCategory)
+                  .Include(e => e.Type)
+                  .Include(e => e.Employee)
+                  .Include(e => e.Employee!.Division)
+                  .Include(e => e.Employee!.Department)
+                  .Include(e => e.Area)
+                  .Include(e => e.CreatedBy)
+                  .FirstOrDefaultAsync(e => e.Id == id);
 
-            // var accessories = await context.MainAssetAccessoriesT.Where(e => e.AssetMasterId == id)
-            //     .Include(e => e.AssetAccessory)
-            //     .ToListAsync();
-            // var licenses = await context.MainAssetLicensesT.Where(e => e.AssetMasterId == id)
-            //     .Include(e => e.AssetLicense)
-            //     .ToListAsync();
+            var accessories = await context.MainAssetAccessoriesT.Where(e => e.AssetMasterId == id)
+               .Include(e => e.AssetAccessory)
+               .ToListAsync();
 
-            // DataTable dt = CreateDataTableMainAss(assetmaster!);
-            // DataTable dtaccessories = CreateDataTableAccess(accessories);
-            // DataTable dtLicenses = CreateDataTableLicense(licenses);
-            // int extension = (int)(DateTime.Now.Ticks >> 10);
-            // var path = $"{this._evs.WebRootPath}\\AssetMaster\\MainAssetReport.rdlc";
+            var licenses = await context.MainAssetLicensesT.Where(e => e.AssetMasterId == id)
+                .Include(e => e.AssetLicense)
+                .ToListAsync();
 
-            // LocalReport localReport = new()
-            // {
-            //     ReportPath = path
-            // };
-            // localReport.DataSources.Add(new ReportDataSource("dsAss_AssetMasterT", dt));
-            // localReport.DataSources.Add(new ReportDataSource("dsAss_AccessoryT", dtaccessories));
-            // localReport.DataSources.Add(new ReportDataSource("dsAss_LicenseT", dtLicenses));
+            string _mineType = "";
+            int _extension = 1;
+            var _path = $"{this._evs.WebRootPath}\\Reports\\AssetFinalReport.rdlc";
+            Dictionary<string, string> _parameters = new Dictionary<string, string>();
+            //_parameters.Add("paramDatenow", dateimtnow);
+            //_parameters.Add("parTest", "dateimtnow");
 
-            // double TOTALLICENSESAMOUNT = 0;
-            // double TOTALACCESSAMOUNT = 0;
-            // double TOTALAMOUNT = 0;
+            double TOTALLICENSESAMOUNT = 0;
+            double TOTALACCESSAMOUNT = 0;
+            double TOTALAMOUNT = 0;
 
-            // TOTALLICENSESAMOUNT = licenses
-            //         .Select(x => ConvertToDouble(x.AssetLicense!.PurchaseAmount))
-            //         .Sum();
-            // TOTALACCESSAMOUNT = accessories
-            //        .Select(x => ConvertToDouble(x.AssetAccessory!.PurchaseAmount))
-            //        .Sum();
-            // TOTALAMOUNT = TOTALACCESSAMOUNT + TOTALLICENSESAMOUNT + ConvertToDouble(assetmaster.PurchaseAmount);
+            TOTALLICENSESAMOUNT = licenses
+                    .Select(x => ConvertToDouble(x.AssetLicense!.PurchaseAmount))
+                    .Sum();
+            TOTALACCESSAMOUNT = accessories
+                   .Select(x => ConvertToDouble(x.AssetAccessory!.PurchaseAmount))
+                   .Sum();
+            TOTALAMOUNT = TOTALACCESSAMOUNT + TOTALLICENSESAMOUNT + ConvertToDouble(assetmaster!.PurchaseAmount);
 
-            // localReport.SetParameters(new[]
-            //{
-            //     new ReportParameter("paramDatenow", DateTime.Now.ToString("dddd, MMM dd, yyyy")),
-            //     new ReportParameter("paramTotalAmount", TOTALAMOUNT.ToString("N2")),
-            //     new ReportParameter("paramTotalAccessA", TOTALACCESSAMOUNT.ToString("N2")),
-            //     new ReportParameter("paramTotalLicenA", TOTALLICENSESAMOUNT.ToString("N2")),
-            // });
+            //_parameters.Add("paramTotalAmount", "TESt");
+            //_parameters.Add("paramTotalAmount", TOTALAMOUNT.ToString("N2"));
+            //_parameters.Add("paramTotalAccessA", TOTALACCESSAMOUNT.ToString("N2"));
+            //_parameters.Add("paramTotalLicenA", TOTALLICENSESAMOUNT.ToString("N2"));
 
-            // byte[] pdf = localReport.Render("PDF");
-            // return File(pdf, "application/pdf");
-            return "";
+            LocalReport _localReport = new(_path);
+            _localReport.AddDataSource("ds_AssetMaster", CreateDataTableMainAss(assetmaster!));
+            _localReport.AddDataSource("ds_AssetAccessory", CreateDataTableAccess(accessories));
+            _localReport.AddDataSource("ds_AssetLicense", CreateDataTableLicense(licenses!));
+            _localReport.AddDataSource("ds_AssetTotals", CreateDataTableTotals(TOTALAMOUNT.ToString("N2"), TOTALACCESSAMOUNT.ToString("N2"), TOTALLICENSESAMOUNT.ToString("N2")));
+
+
+            var _result = _localReport.Execute(RenderType.Pdf, _extension, _parameters, _mineType);
+            return _result.MainStream;
         }
 
         public DataTable CreateDataTableMainAss(AssetMasterT mainAsset)
@@ -787,6 +809,26 @@ namespace HrisAppNet8.Implementations.AssetMonitoringR
             return dt;
         }
 
+        public DataTable CreateDataTableTotals(string total, string access, string license)
+        {
+            DataTable dt = new();
+            DataRow myDataRow;
+
+            dt.Columns.Add("DateNow");
+            dt.Columns.Add("OverAllTotal");
+            dt.Columns.Add("TotalAccess");
+            dt.Columns.Add("TotalLicense");
+
+            myDataRow = dt.NewRow();
+            myDataRow["DateNow"] = DateTime.Now.ToString("dddd, MMM dd, yyyy");
+            myDataRow["OverAllTotal"] = total;
+            myDataRow["TotalAccess"] = access;
+            myDataRow["TotalLicense"] = license;
+
+            dt.Rows.Add(myDataRow);
+            return dt;
+        }
+
         // Helper method to convert varchar purchase amount to double
         private double ConvertToDouble(string purchaseAmount)
         {
@@ -806,6 +848,7 @@ namespace HrisAppNet8.Implementations.AssetMonitoringR
                 return 0;
             }
         }
-        #endregion
+
+        #endregion REPORT
     }
 }

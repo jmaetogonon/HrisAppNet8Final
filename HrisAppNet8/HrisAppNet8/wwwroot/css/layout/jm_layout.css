@@ -162,6 +162,24 @@ fluent-tabs.PosHisTab::part(activeIndicator) {
 }
 /*#endregion */
 
+/*#region MESSAGE BAR */
+.fluent-messagebar.intent-info {
+    border: 1px solid #9fd0e8 !important;
+    background-color: #cde8f5 !important;
+}
+    .fluent-messagebar.intent-info .fluent-messagebar-icon svg {
+        fill: #22679c !important;
+    }
+    .fluent-messagebar.intent-info .fluent-messagebar-message {
+        color: #22679c !important;
+    }
+/*#endregion */
+
+/*#region UPLOAD CONTENT */
+.fluent-inputfile-container .inputfile-content {
+    z-index: 1 !important;
+}
+/*#endregion */
 .fluent-toast-provider {
     z-index: 9999999999 !important;
 }

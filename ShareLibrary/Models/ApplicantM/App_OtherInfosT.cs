@@ -24,8 +24,8 @@ namespace ShareLibrary.Models.ApplicantM
 
         public string Skills1 { get; set; } = string.Empty;
         public string Skills2 { get; set; } = string.Empty;
-        public string Lanugage1 { get; set; } = string.Empty;
-        public string Lanugage2 { get; set; } = string.Empty;
+        public string Language1 { get; set; } = string.Empty;
+        public string Language2 { get; set; } = string.Empty;
         public string Sports1 { get; set; } = string.Empty;
         public string Sports2 { get; set; } = string.Empty;
         public string Hobbies1 { get; set; } = string.Empty;
@@ -37,33 +37,39 @@ namespace ShareLibrary.Models.ApplicantM
         public string RelativesName2 { get; set; } = string.Empty;
 
         public string RefName1 { get; set; } = string.Empty;   
-        public string RefRelation1 { get; set; } = string.Empty;
-        public string RefAddress1 { get; set; } = string.Empty;
+        public string RefCompany1 { get; set; } = string.Empty;
+        public string RefPosition1 { get; set; } = string.Empty;
+        public string RefEmail1 { get; set; } = string.Empty;
         public string RefNo1 { get; set; } = string.Empty;
         public string RefName2 { get; set; } = string.Empty;
-        public string RefRelation2 { get; set; } = string.Empty;
-        public string RefAddress2 { get; set; } = string.Empty;
+        public string RefCompany2 { get; set; } = string.Empty;
+        public string RefPosition2 { get; set; } = string.Empty;
+        public string RefEmail2 { get; set; } = string.Empty;
         public string RefNo2 { get; set; } = string.Empty;
         public string RefName3 { get; set; } = string.Empty;
-        public string RefRelation3 { get; set; } = string.Empty;
-        public string RefAddress3 { get; set; } = string.Empty;
+        public string RefCompany3 { get; set; } = string.Empty;
+        public string RefPosition3 { get; set; } = string.Empty;
+        public string RefEmail3 { get; set; } = string.Empty;
         public string RefNo3 { get; set; } = string.Empty; 
 
         public bool SD1 { get; set; } = false;
-        public bool SDDetail1 { get; set; } = false;
+        public string SDDetail1 { get; set; } = string.Empty;
         public bool SD2 { get; set; } = false;
-        public bool SDDetail2 { get; set; } = false;
+        public string SDDetail2 { get; set; } = string.Empty;
         public bool SD3 { get; set; } = false;
-        public bool SDDetail3 { get; set; } = false;
+        public string SDDetail3 { get; set; } = string.Empty;
         public bool SD4 { get; set; } = false;
-        public bool SDDetail4 { get; set; } = false;
+        public string SDDetail4 { get; set; } = string.Empty;
         public bool SD5 { get; set; } = false;
-        public bool SDDetail5 { get; set; } = false;
+        public string SDDetail5 { get; set; } = string.Empty;
         public bool SD6 { get; set; } = false;
-        public bool SDDetail6 { get; set; } = false;
+        public string SDDetail6 { get; set; } = string.Empty;
         public bool SD7 { get; set; } = false;
-        public bool SDDetail7 { get; set; } = false;
+        public string SDDetail7 { get; set; } = string.Empty;
         public bool SD8 { get; set; } = false;
-        public bool SDDetail8 { get; set; } = false;
+        public string SDDetail8 { get; set; } = string.Empty;
+
+
+        public bool IsAuthorized { get; set; } = false;
     }
 }
