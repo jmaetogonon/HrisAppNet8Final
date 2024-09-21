@@ -1,0 +1,133 @@
+﻿@using System.Globalization
+@using ChartJs.Blazor
+@using ChartJs.Blazor.Common
+@using ChartJs.Blazor.Common.Axes
+@using ChartJs.Blazor.Common.Axes.Ticks
+@using ChartJs.Blazor.Common.Enums
+@using ChartJs.Blazor.Common.Handlers
+@using ChartJs.Blazor.Common.Time
+@using ChartJs.Blazor.PieChart
+@using ChartJs.Blazor.Util
+@using ChartJs.Blazor.Interop
+
+<style>
+    .divbarchart {
+        height: 19rem;
+    }
+
+    .chart-panel {
+        border-radius: 20px;
+        box-shadow: -5px -5px 10px #fff,5px 5px 10px #cacdcf;
+        height: 24rem;
+        padding: 28px;
+    }
+</style>
+
+<div class="chart-panel">
+    <div style="font-size: 16px;font-weight: 600;">Employee Count by Age Range</div>
+
+    <div class="divbarchart" style="margin-top: 10px">
+        <Chart Config="_configPieAge"></Chart>
+    </div>
+</div>
+
+@code {
+
+    #region PIE CHART FOR AGE
+    private int[] EmployeeCountPerAgeRange = [];
+
+    protected override void OnParametersSet()
+    {
+        FilterPieEmployeeByAge();
+        ConfigurePieConfigAge();
+    }
+
+    public PieConfig _configPieAge = new()
+        {
+            Options = new PieOptions
+            {
+                Responsive = true,
+                Title = new OptionsTitle
+                {
+                    Display = false,
+                    Text = "Employee Count by Age Range",
+                },
+                Legend = new Legend
+                {
+                    Display = true,
+                    Position = ChartJs.Blazor.Common.Enums.Position.Right
+                },
+                MaintainAspectRatio = false,
+            }
+        };
+
+    private void ConfigurePieConfigAge()
+    {
+        // Define the age ranges
+        string[] ageRanges = { "10-20", "21-30", "31-40", "41-50", "51-60", "61+" };
+
+        foreach (string range in ageRanges)
+        {
+            _configPieAge.Data.Labels.Add(range);
+        }
+
+        // Set up dataset with color and employee counts
+        PieDataset<int> dataset = new(EmployeeCountPerAgeRange)
+            {
+                BackgroundColor = new[]
+            {
+                ColorUtil.ColorHexString(66, 125, 157),
+                ColorUtil.ColorHexString(255, 152, 0),
+                ColorUtil.ColorHexString(154, 152, 227),
+                ColorUtil.ColorHexString(233, 119, 119),
+                ColorUtil.ColorHexString(209, 128, 196),
+                ColorUtil.ColorHexString(128, 128, 128),
+    },
+            };
+
+        _configPieAge.Data.Datasets.Add(dataset);
+    }
+
+    private void FilterPieEmployeeByAge()
+    {
+        List<int> empCountPerAgeRange = new();
+
+        // Define age ranges
+        var ageRanges = new List<(int MinAge, int MaxAge)>
+    {
+        (10, 20),
+        (21, 30),
+        (31, 40),
+        (41, 50),
+        (51, 60),
+        (61, int.MaxValue) // For 61+
+    };
+
+        // Filter employees into the defined age ranges using Birthdate
+        foreach (var range in ageRanges)
+        {
+            var count = TblCons.EMPLOYEES
+                .Where(e => CalculateAge(e.Birthdate) >= range.MinAge && CalculateAge(e.Birthdate) <= range.MaxAge && e.StatusId == 1)
+                .Count();
+            empCountPerAgeRange.Add(count);
+        }
+
+        EmployeeCountPerAgeRange = empCountPerAgeRange.ToArray();
+    }
+
+    // Helper method to calculate age from birthdate
+    private int CalculateAge(DateTime birthdate)
+    {
+        var today = DateTime.Today;
+        var age = today.Year - birthdate.Year;
+
+        // If the employee's birthday hasn't occurred yet this year, subtract 1 from age
+        if (birthdate.Date > today.AddYears(-age)) age--;
+
+        return age;
+    }
+
+
+    #endregion PIE CHART FOR AGE
+
+}

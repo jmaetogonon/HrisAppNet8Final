@@ -39,3 +39,10 @@
     background-color: #6b6c6d;
 }
 /*#endregion */
+
+
+@media only screen and (max-width: 600px) {
+    .top-card {
+        margin-bottom: 12px !important;
+    }
+}

@@ -24,9 +24,15 @@
                 <!-- Indicators -->
                 <div class="carousel-indicators">
                     <button type="button" data-bs-target="#bdayAnnounceCarousel" data-bs-slide-to="0" class="active" aria-current="true" aria-label="Slide 1"></button>
+                    <button type="button" data-bs-target="#bdayAnnounceCarousel" data-bs-slide-to="1" aria-label="Slide 2"></button>
                 </div>
                 <div class="carousel-inner">
                     <div class="carousel-item active">
+                        <div class="d-block h-100 w-100">
+                            <UserBday_panel />
+                        </div>
+                    </div>
+                    <div class="carousel-item">
                         <div class="d-block h-100 w-100">
                             <UserAnnouncement_panel />
                         </div>
@@ -51,6 +57,7 @@
     protected override async Task OnInitializedAsync()
     {
 
+        TblCons.EMPLOYEES = await EmpSvc.GetAllObj();
         TblCons.ANNOUNCEMENTS = await AnnounceSvc.GetAllObj();
 
 

@@ -1,0 +1,173 @@
+﻿@using System.Globalization
+@using ChartJs.Blazor;
+@using ChartJs.Blazor.Common
+@using ChartJs.Blazor.Common.Axes
+@using ChartJs.Blazor.Common.Axes.Ticks
+@using ChartJs.Blazor.Common.Enums
+@using ChartJs.Blazor.Common.Handlers
+@using ChartJs.Blazor.Common.Time
+@using ChartJs.Blazor.BarChart
+@using ChartJs.Blazor.Util
+@using ChartJs.Blazor.Interop
+
+<style>
+    .divbarchart {
+        height: 19rem;
+    }
+
+    .chart-panel {
+        border-radius: 20px;
+        box-shadow: -5px -5px 10px #fff,5px 5px 10px #cacdcf;
+        height: 24rem;
+        padding: 28px;
+    }
+</style>
+
+<div class="chart-panel">
+    <div style="font-size: 16px;font-weight: 600;">Employee Count by Tenure</div>
+
+    <div class="divbarchart" style="margin-top: 10px">
+        <Chart Config="_configBar"></Chart>
+    </div>
+</div>
+
+@code {
+    #region BAR CHART
+    private int[] EmployeeCountPerTenure = new int[0];
+
+    protected override void OnParametersSet()
+    {
+        FilterBarEmployeeByTenure();
+        ConfigureBarConfig();
+    }
+
+    public BarConfig _configBar = new()
+        {
+            Options = new BarOptions
+            {
+                Responsive = true,
+                Title = new OptionsTitle
+                {
+                    Display = false,
+                    Text = "Employee Count by Tenure",
+                },
+                Legend = new Legend
+                {
+                    Display = false
+                },
+                MaintainAspectRatio = false
+            }
+        };
+
+    private void ConfigureBarConfig()
+    {
+        // Clear any previous data
+        _configBar.Data.Labels.Clear();
+        _configBar.Data.Datasets.Clear();
+
+        // Dictionary to store employee count by tenure in years
+        Dictionary<int, int> tenureCounts = new();
+
+        // Current date
+        var currentDate = DateTime.Now;
+
+        // Calculate tenure and group employees by years of tenure
+        foreach (var employee in TblCons.EMPLOYEES)
+        {
+            var tenureInYears = (int)((currentDate - employee.DateHired).TotalDays / 365);
+
+            if (tenureCounts.ContainsKey(tenureInYears))
+            {
+                tenureCounts[tenureInYears]++;
+            }
+            else
+            {
+                tenureCounts[tenureInYears] = 1;
+            }
+        }
+
+        // Sort tenureCounts by tenure in years (ascending)
+        var sortedTenureCounts = tenureCounts.OrderBy(t => t.Key).ToList();
+
+        // Set tenure years as labels for the chart
+        foreach (var entry in sortedTenureCounts)
+        {
+            _configBar.Data.Labels.Add($"{entry.Key} year(s)");
+        }
+
+        // Prepare dataset using the sorted values
+        EmployeeCountPerTenure = sortedTenureCounts.Select(t => t.Value).ToArray();
+
+        BarDataset<int> dataset = new(EmployeeCountPerTenure)
+            {
+                Label = "Employee Count",
+                BackgroundColor = new[]
+            {
+                ColorUtil.ColorHexString(66, 125, 157),
+                ColorUtil.ColorHexString(255, 152, 0),
+                ColorUtil.ColorHexString(154, 152, 227),
+                ColorUtil.ColorHexString(233, 119, 119),
+                ColorUtil.ColorHexString(209, 128, 196),
+                ColorUtil.RandomColorString(),
+                ColorUtil.RandomColorString(),
+                ColorUtil.RandomColorString(),
+                ColorUtil.RandomColorString(),
+                ColorUtil.RandomColorString(),
+                ColorUtil.RandomColorString(),
+                ColorUtil.RandomColorString(),
+                ColorUtil.RandomColorString(),
+                ColorUtil.RandomColorString(),
+                ColorUtil.RandomColorString(),
+                ColorUtil.RandomColorString(),
+                ColorUtil.RandomColorString(),
+                ColorUtil.RandomColorString(),
+                ColorUtil.RandomColorString(),
+                ColorUtil.RandomColorString(),
+                ColorUtil.RandomColorString(),
+                ColorUtil.RandomColorString(),
+                ColorUtil.RandomColorString(),
+                ColorUtil.RandomColorString(),
+        },
+                BorderColor = new[]
+            {
+                ColorUtil.ColorHexString(66, 125, 157),
+                ColorUtil.ColorHexString(255, 152, 0),
+                ColorUtil.ColorHexString(154, 152, 227),
+                ColorUtil.ColorHexString(233, 119, 119),
+                ColorUtil.ColorHexString(209, 128, 196),
+        },
+                BorderWidth = 1
+            };
+
+        // Add dataset to the bar chart
+        _configBar.Data.Datasets.Add(dataset);
+    }
+
+    private void FilterBarEmployeeByTenure()
+    {
+        // Dictionary to store employee count by tenure in years
+        Dictionary<int, int> tenureCounts = new();
+
+        // Current date
+        var currentDate = DateTime.Now;
+
+        // Calculate tenure and group employees by years of tenure
+        foreach (var employee in TblCons.EMPLOYEES)
+        {
+            var tenureInYears = (int)((currentDate - employee.DateHired).TotalDays / 365);
+
+            if (tenureCounts.ContainsKey(tenureInYears))
+            {
+                tenureCounts[tenureInYears]++;
+            }
+            else
+            {
+                tenureCounts[tenureInYears] = 1;
+            }
+        }
+
+        // Convert the dictionary values into the EmployeeCountPerTenure array
+        EmployeeCountPerTenure = tenureCounts.Values.ToArray();
+    }
+    #endregion BAR CHART
+}

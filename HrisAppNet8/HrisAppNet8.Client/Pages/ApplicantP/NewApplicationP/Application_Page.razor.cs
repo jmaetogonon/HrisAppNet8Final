@@ -1,9 +1,9 @@
-﻿using HrisAppNet8.Client.Pages.ApplicantP.ApplicantsP.Dialogs;
+﻿using HrisAppNet8.Client.Pages.ApplicantP.NewApplicationP.Dialogs;
 using ShareLibrary.Models.ApplicantM.AppEduc;
 using ShareLibrary.Models.ApplicantM.AppFamily;
 using ShareLibrary.Models.ApplicantM.DTOs;
 
-namespace HrisAppNet8.Client.Pages.ApplicantP.ApplicantsP
+namespace HrisAppNet8.Client.Pages.ApplicantP.NewApplicationP
 {
     public partial class Application_Page : ComponentBase
     {
@@ -55,7 +55,6 @@ namespace HrisAppNet8.Client.Pages.ApplicantP.ApplicantsP
             TblCons.SUBPOSITIONS = await PositionSvc.GetAllSubPos();
             TblCons.RATETYPES = await StaticDataSvc.GetAllRateTypes();
             TblCons.CASHBONDS = await StaticDataSvc.GetAllCashbond();
-
             #region TEST DATA
 
             applicantObjDTO.PositionApplied1 = "a";

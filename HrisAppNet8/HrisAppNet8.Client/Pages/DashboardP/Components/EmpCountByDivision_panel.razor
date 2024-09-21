@@ -33,8 +33,6 @@
 @code {
 
     #region PIE CHART
-
-
     private int[] EmployeeCountPerDivision = [];
 
     protected override void OnParametersSet()
@@ -101,7 +99,7 @@
 
         foreach (var item in TblCons.DIVISIONS)
         {
-            var countEmployee = TblCons.EMPLOYEES.Where(s => s.DivisionId == item.Id).Count();
+            var countEmployee = TblCons.EMPLOYEES.Where(s => s.DivisionId == item.Id && s.StatusId == 1).Count();
             empCountperDiv.Add(countEmployee);
         }
 
