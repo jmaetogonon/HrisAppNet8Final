@@ -32,7 +32,7 @@
             <div style="width: 100%;border-radius: 12px;">
                 <FluentDataGrid Items="@FilteredList" Pagination="@pagination" ShowHover="true" GenerateHeader="GenerateHeaderOption.Sticky">
                     <ChildContent>
-                        <PropertyColumn Property="@(p => TblCons.AREAS.FirstOrDefault(e=>e.Id == p.AreaId)!.Name)" Sortable="true" />
+                        <PropertyColumn Property="@(p => TblCons.AREAS.FirstOrDefault(e => e.Id == p.AreaId)!.Name ?? "-")" Title="Location" Sortable="true" />
                         <PropertyColumn Property="@(p => p.IP_Address)" Title="IP Address" Sortable="true" />
                         <PropertyColumn Property="@(p => p.Port)" Title="Port" Sortable="true" />
                         <PropertyColumn Property="@(p => p.Device_Info)" Title="Device Info" Sortable="true" />
@@ -62,8 +62,8 @@
     string? searchValue = string.Empty;
     protected override async Task OnInitializedAsync()
     {
-        TblCons.BIOMETRICDEVICES = await AttendanceSettingSvc.GetAllObj();
         TblCons.AREAS = await AreaSvc.GetAllObj();
+        TblCons.BIOMETRICDEVICES = await AttendanceSettingSvc.GetAllObj();
         FilteredList = TblCons.BIOMETRICDEVICES.AsQueryable();
     }
 

@@ -57,35 +57,35 @@ namespace HrisAppNet8.Client.Pages.ApplicantP.NewApplicationP
             TblCons.CASHBONDS = await StaticDataSvc.GetAllCashbond();
             #region TEST DATA
 
-            applicantObjDTO.PositionApplied1 = "a";
-            applicantObjDTO.SourceOfApplication = "a";
-            applicantObjDTO.FirstName = "a";
-            applicantObjDTO.LastName = "a";
-            applicantObjDTO.Nationality = "a";
-            applicantObjDTO.MobileNumber = "1";
-            applicantObjDTO.Email = "1";
-            applicantObjDTO.Birthdate = new DateTime(1997, 01, 16);
-            CalculateAge();
-            applicantObjDTO.GenderId = 1;
-            applicantObjDTO.CivilStatusId = 1;
-            applicantObjDTO.PermanentAdd = "a";
-            applicantObjDTO.PermanentCity = "a";
-            applicantObjDTO.PermanentZipCode = "a";
-            applicantObjDTO.PermanentCountry = "a";
-            applicantObjDTO.PermanentProvince = "a";
-            applicantObjDTO.CurrentAdd = "a";
-            applicantObjDTO.CurrentCity = "a";
-            applicantObjDTO.CurrentZipCode = "a";
-            applicantObjDTO.CurrentCountry = "a";
-            applicantObjDTO.CurrentProvince = "a";
-            applicantObjDTO.EmerName = "a";
-            applicantObjDTO.EmerRelationshipId = 1;
-            applicantObjDTO.EmerAddress = "a";
-            applicantObjDTO.EmerMobNum = "1";
-            applicantObjDTO.MotherName = "1";
-            applicantObjDTO.MotherOccupation = "1";
-            applicantObjDTO.FatherOccupation = "1";
-            applicantObjDTO.FatherName = "1";
+            //applicantObjDTO.PositionApplied1 = "a";
+            //applicantObjDTO.SourceOfApplication = "a";
+            //applicantObjDTO.FirstName = "a";
+            //applicantObjDTO.LastName = "a";
+            //applicantObjDTO.Nationality = "a";
+            //applicantObjDTO.MobileNumber = "1";
+            //applicantObjDTO.Email = "1";
+            //applicantObjDTO.Birthdate = new DateTime(1997, 01, 16);
+            //CalculateAge();
+            //applicantObjDTO.GenderId = 1;
+            //applicantObjDTO.CivilStatusId = 1;
+            //applicantObjDTO.PermanentAdd = "a";
+            //applicantObjDTO.PermanentCity = "a";
+            //applicantObjDTO.PermanentZipCode = "a";
+            //applicantObjDTO.PermanentCountry = "a";
+            //applicantObjDTO.PermanentProvince = "a";
+            //applicantObjDTO.CurrentAdd = "a";
+            //applicantObjDTO.CurrentCity = "a";
+            //applicantObjDTO.CurrentZipCode = "a";
+            //applicantObjDTO.CurrentCountry = "a";
+            //applicantObjDTO.CurrentProvince = "a";
+            //applicantObjDTO.EmerName = "a";
+            //applicantObjDTO.EmerRelationshipId = 1;
+            //applicantObjDTO.EmerAddress = "a";
+            //applicantObjDTO.EmerMobNum = "1";
+            //applicantObjDTO.MotherName = "1";
+            //applicantObjDTO.MotherOccupation = "1";
+            //applicantObjDTO.FatherOccupation = "1";
+            //applicantObjDTO.FatherName = "1";
 
             #endregion TEST DATA
 

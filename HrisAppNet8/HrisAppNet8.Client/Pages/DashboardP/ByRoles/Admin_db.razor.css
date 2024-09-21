@@ -7,6 +7,10 @@
     box-shadow: none;
 }
 
+/*.my-db-container {
+    height: 90vh;
+}*/
+
 /*#region BDAY ANNOUNCEMENT PANEL */
 .bday-ann-panel {
     border: none;

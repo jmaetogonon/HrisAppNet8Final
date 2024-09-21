@@ -26,6 +26,10 @@ body {
     background: var(--neutral-fill-layer-rest);
 }
 
+.body-content {
+    height: 93vh !important;
+}
+
 .fluent-typography {
     font-family: 'Poppins', sans-serif !important;
 }
