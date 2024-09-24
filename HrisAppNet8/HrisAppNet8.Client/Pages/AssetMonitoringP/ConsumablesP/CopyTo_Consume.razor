@@ -269,7 +269,7 @@
         var catcode = TblCons.ASSCATEGORIES.Where(e => e.Id == NewObj.CategoryId).FirstOrDefault()!.ACat_Code;
         var subcode = TblCons.ASSSUBCATEGORIES.Where(e => e.Id == NewObj.SubCategoryId).FirstOrDefault()!.ASubCat_Code;
         string rolesCode = lastCount.ToString().PadLeft(4, '0');
-        newcode = $"{catcode}-{subcode}-{rolesCode}";
+        newcode = $"CSM-{catcode}-{subcode}-{rolesCode}";
     }
     private void OnChangeCat()
     {
