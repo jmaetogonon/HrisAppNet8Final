@@ -50,8 +50,9 @@
                         <TemplateColumn Title="Code" Width="1.1fr">
                             <AssetSquareImage assetcode="@context.AssetCode" assettype="consumable" /> <span style="font-weight:600;margin-left: 6px;">@context.AssetCode</span>
                         </TemplateColumn>                        
-                        <PropertyColumn Property="@(p => p.Category!.ACat_Name)" Title="Category" Sortable="true" Width="1.2fr" />
-                        <PropertyColumn Property="@(p => string.IsNullOrEmpty(p.Cons_Name) ? "-" : p.Cons_Name)" Title="Name" Sortable="true" Width=".8fr" />                       
+                        <PropertyColumn Property="@(p => p.Category!.ACat_Name)" Title="Category" Sortable="true" />
+                        <PropertyColumn Property="@(p => string.IsNullOrEmpty(p.Cons_Name) ? "-" : p.Cons_Name)" Title="Name" Sortable="true"/>                       
+                        <PropertyColumn Property="@(p => p.ProductID)" Title="Product ID" Sortable="true"/>
                         <TemplateColumn Width=".4fr" Title="Action" Align="@Align.Center">
                             <FluentStack>
                                 <button type="button" id="@($"ttviewdetails{context.Id}")" class="btn btn-grid-update" @onclick="@(() => OpenEditDialog(context))"><div style="color: #faf9f9;font-size: 12px;font-family: 'Sugoe';">i</div></button>
