@@ -271,7 +271,7 @@ namespace HrisAppNet8.Client.Services.EmployeeS
 
         public async Task<Emp_PosHistoryT> UpdatePosHistory(Emp_PosHistoryT model)
         {
-            var obj = await http.PutAsJsonAsync($"api/Employee/UpdatePosHistory", model);
+            var obj = await http.PutAsJsonAsync($"api/Employee/OpenUpdatePosHistoryPanel", model);
             var response = await obj.Content.ReadFromJsonAsync<Emp_PosHistoryT>();
             return response!;
         }

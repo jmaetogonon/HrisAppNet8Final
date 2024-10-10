@@ -1,5 +1,4 @@
 ﻿using ShareLibrary.Interfaces.IMasterData;
-using ShareLibrary.Models.MasterDataM;
 using System.Net.Http.Json;
 
 namespace HrisAppNet8.Client.Services.MasterDataS
@@ -26,7 +25,7 @@ namespace HrisAppNet8.Client.Services.MasterDataS
             var response = await obj.Content.ReadFromJsonAsync<List<DivisionT>>();
             return response!;
         }
-        
+
         public async Task<List<string>> GetAllDivisionName()
         {
             var obj = await http.GetAsync("api/Division/GetAllDivisionName");

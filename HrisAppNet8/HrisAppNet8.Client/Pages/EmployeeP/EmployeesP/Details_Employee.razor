@@ -1,4 +1,5 @@
 ﻿@page "/employee/details/{id:int}"
+@attribute [Authorize(Roles = "CadAdmin, SysAdmin")]
 @using HrisAppNet8.Client.Pages.EmployeeP.EmployeesP.Components
 
 @rendermode InteractiveAuto
@@ -564,6 +565,7 @@
                                             <th scope="col" style="background: #e9ecef !important;color: #757A90;font-weight: 600;">Ended</th>
                                             <th scope="col" style="background: #e9ecef !important;color: #757A90;font-weight: 600;">Area</th>
                                             <th scope="col" style="background: #e9ecef !important;color: #757A90;font-weight: 600;">Department</th>
+                                            <th scope="col" style="background: #e9ecef !important;color: #757A90;font-weight: 600;text-align:center;">Actions</th>
                                         </tr>
                                     </thead>
                                     <tbody>
@@ -576,6 +578,14 @@
                                                 <td style="background: #e9ecef !important;color: #6A707D;align-content: center;">@(item.DateEnded?.ToString("MM/dd/yyyy"))</td>
                                                 <td style="background: #e9ecef !important;color: #6A707D;align-content: center;">@(item.NewArea?.Name)</td>
                                                 <td style="background: #e9ecef !important;color: #6A707D;align-content: center;">@(item.NewDepartment?.Name)</td>
+                                                <td style="background: #e9ecef !important;color: #6A707D;align-content: center;">
+                                                    <FluentStack HorizontalAlignment="HorizontalAlignment.Center">
+                                                        <button type="button" class="btn edit-educ" id="@($"editposhis{item.Id}")" @onclick="@(() => OpenUpdatePosHistoryPanel(item))"><FluentIcon Value="@(new Icons.Filled.Size20.Edit())" /></button>
+                                                        <FluentTooltip Anchor="@($"editposhis{item.Id}")" Delay="0" Position="TooltipPosition.Bottom">Update</FluentTooltip>
+                                                        <button type="button" class="btn delete-educ" id="@($"deleteposhis{item.Id}")" @onclick="@(() => DeletePosHistory(item))"><FluentIcon Value="@(new Icons.Filled.Size20.Delete())" /></button>
+                                                        <FluentTooltip Anchor="@($"deleteposhis{item.Id}")" Delay="0" Position="TooltipPosition.Bottom">Remove</FluentTooltip>
+                                                    </FluentStack>
+                                                </td>
                                             </tr>
                                         }
                                     </tbody>

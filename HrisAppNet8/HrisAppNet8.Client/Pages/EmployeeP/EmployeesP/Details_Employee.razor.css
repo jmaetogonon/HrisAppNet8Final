@@ -293,6 +293,20 @@
     fill: #e65b65 !important;
 }
 
+.edit-educ {
+    transition: all .5s ease;
+    padding: 0px ;
+}
+    .edit-educ:hover {
+        transform: scale(1.1);
+    }
+::deep .edit-educ:hover svg {
+    fill: #164569 !important;
+}
+::deep .edit-educ svg {
+    fill: #22679c !important;
+}
+
 
 /*#endregion */
 

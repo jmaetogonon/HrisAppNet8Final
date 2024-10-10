@@ -95,7 +95,7 @@
         NewObj.NoOfDays = nodays.ToString();
         await EmpSvc.CreateLeaveHistory(NewObj);
 
-        await UserSvc.CreateAuditlog(ClaimCons.Emp_Id, TokenC.UPDATE_AUDIT, TokenC.CONTENTTYPE_AUDIT, "Employee");
+        await UserSvc.CreateAuditlog(ClaimCons.Emp_Id, TokenC.UPDATE_AUDIT, TokenC.CONTENTTYPE_AUDIT, "Employee/Leave");
         await Dialog.CloseAsync(Content);
         isSaving = false;
     }

@@ -717,6 +717,47 @@ namespace HrisAppNet8.Client.Pages.EmployeeP.EmployeesP
             }
         }
 
+        private async Task OpenUpdatePosHistoryPanel(Emp_PosHistoryT obj)
+        {
+            _dialog = await DialogSvc.ShowPanelAsync<UpdatePosHistory_drawer>(obj, new DialogParameters<Emp_PosHistoryT>()
+            {
+                Content = obj,
+                Alignment = HorizontalAlignment.Right,
+                Title = "Update",
+                PrimaryAction = "Yes",
+                SecondaryAction = "No",
+                Width = "500px",
+            });
+
+            DialogResult result = await _dialog.Result;
+
+            if (result.Cancelled)
+            {
+                StateHasChanged();
+                return;
+            }
+
+            if (result.Data is not null)
+            {
+                MyPosHistories = await EmpSvc.GetAllPosHistoryByEmp(Obj.Verify_Id);
+                ToastSvc.ShowSuccess("Updated Successfully");
+            }
+        }
+
+        private async Task DeletePosHistory(Emp_PosHistoryT obj)
+        {
+            await ShowRemoveConfirmationBox();
+            if (canceled == false)
+            {
+                await EmpSvc.DeletePosHistory(obj.Id);
+
+                await UserSvc.CreateAuditlog(ClaimCons.Emp_Id, TokenC.DELETE_AUDIT, TokenC.MODELTYPE_AUDIT, "Employee/Position");
+
+                MyPosHistories = await EmpSvc.GetAllPosHistoryByEmp(Obj.Verify_Id);
+                ToastSvc.ShowSuccess("Removed Successfully");
+            }
+        }
+
         private async Task OpenAddRateHistoryPanel()
         {
             TblCons.EmployeeRateHistory.Clear();
@@ -793,7 +834,10 @@ namespace HrisAppNet8.Client.Pages.EmployeeP.EmployeesP
             await ShowRemoveConfirmationBox();
             if (canceled == false)
             {
-                await EmpSvc.DeleteRateHistory(obj.Id);
+                await EmpSvc.DeleteRateHistory(obj.Id); 
+                
+                await UserSvc.CreateAuditlog(ClaimCons.Emp_Id, TokenC.DELETE_AUDIT, TokenC.MODELTYPE_AUDIT, "Employee/Rate");
+
                 MyRateHistories = await EmpSvc.GetAllRateHistoryByEmp(Obj.Id);
                 ToastSvc.ShowSuccess("Removed Successfully");
             }

@@ -595,7 +595,7 @@ namespace HrisAppNet8.Implementations.EmployeeR
             var obj = await context.Emp_PosHistoryT.FirstOrDefaultAsync(x => x.Id == model.Id);
             if (obj is null) return null!;
 
-            obj.DateModified = model.DateModified;
+            obj.DateModified = model.DateEnded;
             obj.DateEnded = model.DateEnded;
 
             await context.SaveChangesAsync();

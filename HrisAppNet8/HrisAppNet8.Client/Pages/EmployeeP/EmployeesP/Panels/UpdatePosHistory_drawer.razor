@@ -1,0 +1,51 @@
+﻿@implements IDialogContentComponent<Emp_PosHistoryT>
+<EditForm Model="@Content" FormName="update_form" OnValidSubmit="SaveButton">
+    <DataAnnotationsValidator />
+    <FluentDialogBody Style="overflow-x: hidden;padding: 0px 4px;">
+        <div class="span-title" style="color: #0d47a1;font-weight: 600;font-size: 15px;margin-bottom: 4px;">Update Position History</div>
+
+        <div class="form-group mb-2">
+            <label class="form-label">Date Started</label>
+            <InputDate @bind-Value="Content.DateStarted" class="form-control" />
+            <ValidationMessage For="()=>Content.DateStarted" />
+        </div>
+        <div class="form-group mb-2">
+            <label class="form-label">Date Ended</label>
+            <InputDate @bind-Value="Content.DateEnded" class="form-control" />
+            <ValidationMessage For="()=>Content.DateEnded" />
+        </div>
+    </FluentDialogBody>
+
+    <FluentDialogFooter>
+        <div class="d-flex justify-content-center flex-grow-1">
+            @if (isSaving)
+            {
+                <button type="button" disabled class="btn btn-panel-save" style="display: flex;align-items: center;justify-content: center;gap: 6px;">
+                    <FluentProgressRing Width="16px"></FluentProgressRing> Saving
+                </button>
+            }
+            else
+            {
+                <button type="submit" class="btn btn-panel-save">Save</button>
+            }
+        </div>
+    </FluentDialogFooter>
+</EditForm>
+@code {
+
+    [Parameter] public Emp_PosHistoryT Content { get; set; } = default!;
+    [CascadingParameter] public FluentDialog Dialog { get; set; } = default!;
+
+
+    private bool isSaving;
+    private async Task SaveButton()
+    {
+        isSaving = true;
+       
+        await EmpSvc.UpdatePosHistory(Content);
+
+        await UserSvc.CreateAuditlog(ClaimCons.Emp_Id, TokenC.UPDATE_AUDIT, TokenC.CONTENTTYPE_AUDIT, "Employee/Position");
+        await Dialog.CloseAsync(Content);
+        isSaving = false;
+    }
+}

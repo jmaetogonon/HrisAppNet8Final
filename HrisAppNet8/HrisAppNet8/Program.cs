@@ -29,8 +29,6 @@ global using ShareLibrary.Models.UserM.AuditLogM;
 using HrisAppNet8.Client.GlobalService;
 using HrisAppNet8.Client.Services.ExportExcelS;
 using HrisAppNet8.Components;
-using HrisAppNet8.Controllers.AssetMonitoringC;
-using HrisAppNet8.Controllers.EmployeeC;
 using HrisAppNet8.Implementations.AnnouncementR;
 using HrisAppNet8.Implementations.ApplicantR;
 using HrisAppNet8.Implementations.AssetMasterDataR;
@@ -42,7 +40,6 @@ using HrisAppNet8.Implementations.SettingsR.AttendanceSettingsRepo;
 using HrisAppNet8.Implementations.StaticDataR;
 using HrisAppNet8.Implementations.UserR;
 using Microsoft.AspNetCore.Authentication.Cookies;
-using Microsoft.AspNetCore.Mvc.ApplicationParts;
 using Microsoft.FluentUI.AspNetCore.Components;
 using Microsoft.FluentUI.AspNetCore.Components.Components.Tooltip;
 
