@@ -131,8 +131,26 @@ namespace HrisAppNet8.Implementations.UserR
         public async Task<List<AuditlogsT>> GetAllAuditlog() => await context.AuditlogsT.Include(e => e.EmployeeUSer).OrderByDescending(e => e.Date).ToListAsync();
 
         //public async Task<List<AuditlogsT>> GetAllAuditlog() => await context.AuditlogsT.Where(e => e.Date >= DateTime.Now.AddDays(-5).Date && e.Date <= DateTime.Now.Date).Include(e=>e.EmployeeUSer).OrderByDescending(e=>e.Date).ToListAsync();
-        public async Task<List<AuditlogsT>> GetAllAuditlogDateRange(DateTime? start, DateTime? end) => await context.AuditlogsT.Where(e => e.Date >= start!.Value.Date && e.Date <= end!.Value.Date).Include(e => e.EmployeeUSer).OrderByDescending(e => e.Date).ToListAsync();
-        public async Task<List<AuditlogsT>> GetAllAuditlogDateRangeByUser(DateTime? start, DateTime? end, int empid) => await context.AuditlogsT.Where(e => e.Date >= start!.Value.Date && e.Date <= end!.Value.Date && e.EmployeeUserId == empid).Include(e => e.EmployeeUSer).OrderByDescending(e => e.Date).ToListAsync();
+        public async Task<List<AuditlogsT>> GetAllAuditlogDateRange(DateTime? start, DateTime? end)
+        {
+            if (end.HasValue)
+            {
+                end = end.Value.Date.AddDays(1).AddTicks(-1); // Set to the last moment of the end day
+            }
+            return await context.AuditlogsT
+                .Where(e => e.Date >= start!.Value.Date && e.Date <= end)
+                .Include(e => e.EmployeeUSer)
+                .OrderByDescending(e => e.Date)
+                .ToListAsync();
+        }
+        public async Task<List<AuditlogsT>> GetAllAuditlogDateRangeByUser(DateTime? start, DateTime? end, int empid)
+        {
+            if (end.HasValue)
+            {
+                end = end.Value.Date.AddDays(1).AddTicks(-1); // Set to the last moment of the end day
+            }
+           return await context.AuditlogsT.Where(e => e.Date >= start!.Value.Date && e.Date <= end!.Value.Date && e.EmployeeUserId == empid).Include(e => e.EmployeeUSer).OrderByDescending(e => e.Date).ToListAsync();
+        }
 
         public async Task<List<AuditlogsT>> GetAllAuditlogByEmp(int id) => await context.AuditlogsT.Where(e => e.EmployeeUserId == id).Include(e => e.EmployeeUSer).OrderByDescending(e => e.Date).ToListAsync();
 
