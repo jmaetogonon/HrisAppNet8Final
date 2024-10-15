@@ -55,7 +55,6 @@ builder.Services.AddScoped(http => new HttpClient
     BaseAddress = new Uri(builder.Configuration.GetSection("BaseAddress").Value!)
 });
 
-
 builder.Services.AddDbContext<DataContext>(options =>
 {
     options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection"));
@@ -72,9 +71,6 @@ builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationSc
         //option.Cookie.MaxAge = TimeSpan.FromMinutes(10);
         option.AccessDeniedPath = "/access-error";
     });
-
-
-
 
 builder.Services.AddFluentUIComponents();
 builder.Services.AddDataGridEntityFrameworkAdapter();
@@ -150,7 +146,6 @@ else
 app.MapControllers();
 //app.MapBlazorHub();
 app.UseHttpsRedirection();
-
 
 app.UseStaticFiles();
 app.UseAntiforgery();
