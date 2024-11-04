@@ -9,6 +9,7 @@ namespace ShareLibrary.Interfaces.IMasterData
         Task<PositionT> DeleteObj(int id);
         Task<List<PositionT>> GetAllObj();
         Task<PositionT> GetSingleObj(int id);
+        Task<PositionT> GetSingleObjByEmpId(int id);
 
         Task CreateMPExternal(PosMPExternalT model);
         Task<PosMPExternalT> UpdateMPExternal(PosMPExternalT model);

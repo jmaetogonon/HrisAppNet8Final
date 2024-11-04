@@ -1,5 +1,4 @@
 ﻿using Microsoft.AspNetCore.Mvc;
-using System.Reflection.Emit;
 
 namespace HrisAppNet8.Controllers.MasterDataC
 {
@@ -46,7 +45,16 @@ namespace HrisAppNet8.Controllers.MasterDataC
             return Ok(obj);
         }
 
+        [HttpGet("GetSingleObjByEmpId")]
+        public async Task<ActionResult<PositionT>> GetSingleObjByEmpId([FromQuery] int id)
+        {
+            var obj = await irepo.GetSingleObjByEmpId(id);
+            return Ok(obj);
+        }
+
         #endregion POSITION
+
+        //===========================================================================================================================================================================
 
         #region MP EXTERNAL
 
@@ -87,6 +95,8 @@ namespace HrisAppNet8.Controllers.MasterDataC
 
         #endregion MP EXTERNAL
 
+        //===========================================================================================================================================================================
+
         #region EDUC
 
         [HttpPost("Create-Educ")]
@@ -118,13 +128,15 @@ namespace HrisAppNet8.Controllers.MasterDataC
         }
 
         [HttpGet("Exist-Educ")]
-        public async Task<ActionResult<int>> GetExistEduc([FromQuery]string vercode)
+        public async Task<ActionResult<int>> GetExistEduc([FromQuery] string vercode)
         {
             var obj = await irepo.GetExistEduc(vercode);
             return Ok(obj);
         }
 
-        #endregion POSITION
+        #endregion EDUC
+
+        //===========================================================================================================================================================================
 
         #region WORK EXP
 
@@ -157,14 +169,15 @@ namespace HrisAppNet8.Controllers.MasterDataC
         }
 
         [HttpGet("Exist-WorkExp")]
-        public async Task<ActionResult<int>> GetExistWorkExp([FromQuery]string vercode)
+        public async Task<ActionResult<int>> GetExistWorkExp([FromQuery] string vercode)
         {
             var obj = await irepo.GetExistWorkExp(vercode);
             return Ok(obj);
         }
 
-        #endregion POSITION
+        #endregion WORK EXP
 
+        //===========================================================================================================================================================================
 
         #region TECH
 
@@ -203,9 +216,9 @@ namespace HrisAppNet8.Controllers.MasterDataC
             return Ok(obj);
         }
 
-        #endregion POSITION
+        #endregion TECH
 
-
+        //===========================================================================================================================================================================
 
         #region KNOW
 
@@ -244,8 +257,9 @@ namespace HrisAppNet8.Controllers.MasterDataC
             return Ok(obj);
         }
 
-        #endregion POSITION
+        #endregion KNOW
 
+        //===========================================================================================================================================================================
 
         #region APP
 
@@ -284,10 +298,9 @@ namespace HrisAppNet8.Controllers.MasterDataC
             return Ok(obj);
         }
 
-        #endregion POSITION
+        #endregion APP
 
-
-
+        //===========================================================================================================================================================================
 
         #region SUBPOSITION
 
@@ -320,12 +333,12 @@ namespace HrisAppNet8.Controllers.MasterDataC
         }
 
         [HttpGet("All-SubPos-ByPos")]
-        public async Task<ActionResult<List<SubPositionT>>> GetAllSubPosByPos([FromQuery]string code)
+        public async Task<ActionResult<List<SubPositionT>>> GetAllSubPosByPos([FromQuery] string code)
         {
             var obj = await irepo.GetAllSubPosByPos(code);
             return Ok(obj);
         }
-        
+
         [HttpGet("GetExistingSubPosCount")]
         public async Task<ActionResult<int>> GetExistingSubPosCount([FromQuery] int posid)
         {
@@ -340,6 +353,6 @@ namespace HrisAppNet8.Controllers.MasterDataC
             return Ok(obj);
         }
 
-        #endregion POSITION
+        #endregion SUBPOSITION
     }
 }

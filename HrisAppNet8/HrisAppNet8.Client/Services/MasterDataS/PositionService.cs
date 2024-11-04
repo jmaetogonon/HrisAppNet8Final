@@ -34,6 +34,12 @@ namespace HrisAppNet8.Client.Services.MasterDataS
             var response = await obj.Content.ReadFromJsonAsync<PositionT>();
             return response!;
         }
+        public async Task<PositionT> GetSingleObjByEmpId(int id)
+        {
+            var obj = await http.GetAsync($"api/Position/GetSingleObjByEmpId?id={id}");
+            var response = await obj.Content.ReadFromJsonAsync<PositionT>();
+            return response!;
+        }
 
         public async Task<PositionT> UpdateObj(PositionT model)
         {

@@ -41,6 +41,17 @@
 
             return obj;
         }
+        
+        public async Task<PositionT> GetSingleObjByEmpId(int id)
+        {
+            var emp = await context.EmployeeT.FindAsync(id);
+            var subpos = await context.SubPositionT.FindAsync(emp!.SubPositionId);
+            var obj = await context.PositionT.FirstOrDefaultAsync(e=>e.Id == subpos!.PositionId);
+
+            if (obj is null) return null!;
+
+            return obj;
+        }
 
         public async Task<PositionT> UpdateObj(PositionT model)
         {
