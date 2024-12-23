@@ -834,8 +834,8 @@ namespace HrisAppNet8.Client.Pages.EmployeeP.EmployeesP
             await ShowRemoveConfirmationBox();
             if (canceled == false)
             {
-                await EmpSvc.DeleteRateHistory(obj.Id); 
-                
+                await EmpSvc.DeleteRateHistory(obj.Id);
+
                 await UserSvc.CreateAuditlog(ClaimCons.Emp_Id, TokenC.DELETE_AUDIT, TokenC.MODELTYPE_AUDIT, "Employee/Rate");
 
                 MyRateHistories = await EmpSvc.GetAllRateHistoryByEmp(Obj.Id);

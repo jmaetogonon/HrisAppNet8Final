@@ -294,8 +294,6 @@ namespace HrisAppNet8.Client.Pages.EmployeeP.EmployeesP
             };
             await EmpSvc.CreateLeaveCredit(_finalLeaveCreds); //SAVE LEAVE CREDIT
 
-
-
             //AUTOMATIC CREATE ACOCUNT
             var username = !string.IsNullOrEmpty(ADDEDEMPLOYEE.FirstName) && !string.IsNullOrEmpty(ADDEDEMPLOYEE.LastName)
                                         ? $"{ADDEDEMPLOYEE.FirstName[0].ToString().ToLower()}.{ADDEDEMPLOYEE.LastName.ToLower()}"
@@ -354,9 +352,10 @@ namespace HrisAppNet8.Client.Pages.EmployeeP.EmployeesP
             int randomNumber = rnd.Next(10000, 99999);
 
             // Concatenate random number to username
-            var finalusername = username+= randomNumber.ToString();
+            var finalusername = username += randomNumber.ToString();
             return finalusername;
         }
+
         private void DepatmentSelectChanged()
         {
             _workInfoDTO.SectionId = 0;

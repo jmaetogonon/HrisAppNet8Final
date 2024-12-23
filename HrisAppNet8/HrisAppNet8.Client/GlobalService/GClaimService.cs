@@ -136,6 +136,5 @@ namespace HrisAppNet8.Client.GlobalService
                 Dept_Id = deptid != null ? Convert.ToInt32(deptid) : 0;
             }
         }
-
     }
 }
