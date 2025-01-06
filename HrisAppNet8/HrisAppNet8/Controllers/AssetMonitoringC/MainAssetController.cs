@@ -111,6 +111,12 @@ namespace HrisAppNet8.Controllers.AssetMonitoringC
             var obj = await irepo.GetAllRemark(code);
             return Ok(obj);
         }
+        [HttpGet("GetAllRemarkNoFilter")]
+        public async Task<ActionResult<List<MainRemarksT>>> GetAllRemarkNoFilter()
+        {
+            var obj = await irepo.GetAllRemarkNoFilter();
+            return Ok(obj);
+        }
 
         [HttpGet("Exist-Remark")]
         public async Task<ActionResult<int>> GetExistRemark([FromQuery] string vercode)

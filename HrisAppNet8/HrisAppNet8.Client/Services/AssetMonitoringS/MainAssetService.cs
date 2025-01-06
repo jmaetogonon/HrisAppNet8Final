@@ -95,6 +95,13 @@ namespace HrisAppNet8.Client.Services.AssetMonitoringS
             var response = await obj.Content.ReadFromJsonAsync<List<MainRemarksT>>();
             return response!;
         }
+        
+        public async Task<List<MainRemarksT>> GetAllRemarkNoFilter()
+        {
+            var obj = await http.GetAsync($"api/MainAsset/GetAllRemarkNoFilter");
+            var response = await obj.Content.ReadFromJsonAsync<List<MainRemarksT>>();
+            return response!;
+        }
 
         public async Task<int> GetExistRemark(string vercode)
         {

@@ -198,6 +198,8 @@ namespace HrisAppNet8.Implementations.AssetMonitoringR
 
         public async Task<List<MainRemarksT>> GetAllRemark(string code) => await context.MainRemarksT.Where(x => x.MainAssetCode.Equals(code))
             .ToListAsync();
+        public async Task<List<MainRemarksT>> GetAllRemarkNoFilter() => await context.MainRemarksT
+            .ToListAsync();
 
         public async Task<MainRemarksT> UpdateRemark(MainRemarksT model)
         {

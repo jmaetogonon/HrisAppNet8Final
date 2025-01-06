@@ -6,9 +6,9 @@ using System.Runtime.ConstrainedExecution;
 
 namespace HrisAppNet8.Client.Services.ExportExcelS
 {
-    public class ExportExcelPackage(HttpClient _httpClient, IEmployeeM EmpSvc)
+    public class ExportExcelPackage(GClaimService claimCons, IEmployeeM EmpSvc)
     {
-        private readonly HttpClient httpClient = _httpClient;
+        private readonly GClaimService claimCons = claimCons;
         private readonly IEmployeeM EmpSvc = EmpSvc;
 
         public async Task<byte[]> ExportEmployeeList(List<EmployeeT> employees, string cmbStatus, string cmbRangeDate, List<SubPositionT> subpos)
@@ -244,7 +244,9 @@ namespace HrisAppNet8.Client.Services.ExportExcelS
             var worksheet = package.Workbook.Worksheets.Add("WORK_INFORMATION");
 
             //add Value
+
             #region ADDING DATA
+
             var numberFomat = "#,##0.00";
             var dataCellStyleName = "TableNumber";
             var numStyle = package.Workbook.Styles.CreateNamedStyle(dataCellStyleName);
@@ -268,9 +270,6 @@ namespace HrisAppNet8.Client.Services.ExportExcelS
                 worksheet.Cells[c, 13].Value = rateValue;
                 worksheet.Cells[c, 13].Style.Numberformat.Format = "#,##0.0000"; // Format with commas
 
-
-
-
                 worksheet.Cells[c, 14].Value = payroll?.Where(d => d.Verify_Id == r.Verify_Id).FirstOrDefault()?.RateType?.Name;
 
                 worksheet.Cells[c, 19].Value = r.DateHired.ToString("MM/dd/yyyy");
@@ -285,12 +284,17 @@ namespace HrisAppNet8.Client.Services.ExportExcelS
                 i++;
                 c++;
             }
-            #endregion
+
+            #endregion ADDING DATA
 
             worksheet.View.FreezePanes(2, 6); // freeze row 1 and columns A to E
+
             #region EXCEL DESIGN
+
             //Merge
+
             #region MERGE CELLS
+
             worksheet.Cells["A1:AR1"].Merge = true;
             worksheet.Cells["A2:AR2"].Merge = true;
             worksheet.Cells["A3:AR3"].Merge = true;
@@ -336,9 +340,11 @@ namespace HrisAppNet8.Client.Services.ExportExcelS
             worksheet.Cells["AP5:AP6"].Merge = true;
             worksheet.Cells["AQ4:AQ6"].Merge = true;
             worksheet.Cells["AR4:AR6"].Merge = true;
-            #endregion
+
+            #endregion MERGE CELLS
 
             #region TEXT VALUES - TITLE
+
             worksheet.Cells[1, 1].Value = "EMPLOYEE MASTERFILE (Work Information) UPLOADING FACILITY";
             worksheet.Cells[3, 1].Value = "NOTE: Required fields are marked as red.";
             worksheet.Cells[4, 1].Value = "Company Code";
@@ -463,7 +469,7 @@ namespace HrisAppNet8.Client.Services.ExportExcelS
             c21.Bold = true;
             c21.Color = System.Drawing.Color.FromArgb(0, 176, 240);
 
-            var maxCharc21 = richTextC21.Add("\n(Applicable for inactive employees) \n(MM/DD/YYYY)");
+            var maxCharc21 = richTextC21.Add("\n(Applicable for inactive assets) \n(MM/DD/YYYY)");
             maxCharc21.Size = 8;
             maxCharc21.Color = System.Drawing.Color.Black;
 
@@ -618,10 +624,13 @@ namespace HrisAppNet8.Client.Services.ExportExcelS
             worksheet.Row(4).Style.WrapText = true;
             worksheet.Row(5).Style.WrapText = true;
             worksheet.Row(6).Style.WrapText = true;
-            #endregion
+
+            #endregion TEXT VALUES - TITLE
 
             //Font
+
             #region FONTS AND COLORS
+
             worksheet.Row(1).Style.Font.Size = 16;
             worksheet.Row(1).Style.Font.Bold = true;
 
@@ -706,10 +715,13 @@ namespace HrisAppNet8.Client.Services.ExportExcelS
             worksheet.Cells[5, 17].Style.Fill.BackgroundColor.SetColor(System.Drawing.Color.FromArgb(196, 215, 155));
             worksheet.Cells["A7:AR7"].Style.Fill.PatternType = OfficeOpenXml.Style.ExcelFillStyle.Solid;
             worksheet.Cells["A7:AR7"].Style.Fill.BackgroundColor.SetColor(System.Drawing.Color.FromArgb(218, 238, 243));
-            #endregion
+
+            #endregion FONTS AND COLORS
 
             //width
+
             #region WIDTH AUTO FIT
+
             worksheet.Column(3).Width = 24;
             worksheet.Column(4).Width = 24;
             worksheet.Column(5).Width = 24;
@@ -765,9 +777,11 @@ namespace HrisAppNet8.Client.Services.ExportExcelS
             worksheet.Column(43).Width = 16;
             worksheet.Column(44).Width = 16;
             worksheet.Column(45).Width = 16;
-            #endregion
+
+            #endregion WIDTH AUTO FIT
 
             #region ALIGNMENTS
+
             //Alignments
             worksheet.Column(6).Style.HorizontalAlignment = OfficeOpenXml.Style.ExcelHorizontalAlignment.Center;
             worksheet.Column(7).Style.HorizontalAlignment = OfficeOpenXml.Style.ExcelHorizontalAlignment.Center;
@@ -796,10 +810,13 @@ namespace HrisAppNet8.Client.Services.ExportExcelS
             worksheet.Row(4).Style.VerticalAlignment = OfficeOpenXml.Style.ExcelVerticalAlignment.Center;
             worksheet.Row(5).Style.VerticalAlignment = OfficeOpenXml.Style.ExcelVerticalAlignment.Center;
             worksheet.Row(6).Style.VerticalAlignment = OfficeOpenXml.Style.ExcelVerticalAlignment.Center;
-            #endregion
+
+            #endregion ALIGNMENTS
 
             //borders
+
             #region BORDERS
+
             worksheet.Cells["A4:AR4"].Style.Border.Top.Style = OfficeOpenXml.Style.ExcelBorderStyle.Thin;
             worksheet.Cells["A6:AR6"].Style.Border.Bottom.Style = OfficeOpenXml.Style.ExcelBorderStyle.Thin;
             worksheet.Cells["A4:A7"].Style.Border.Right.Style = OfficeOpenXml.Style.ExcelBorderStyle.Thin;
@@ -849,11 +866,95 @@ namespace HrisAppNet8.Client.Services.ExportExcelS
             worksheet.Cells["AO5:AO7"].Style.Border.Right.Style = OfficeOpenXml.Style.ExcelBorderStyle.Thin;
             worksheet.Cells["AP4:AP7"].Style.Border.Right.Style = OfficeOpenXml.Style.ExcelBorderStyle.Thin;
             worksheet.Cells["AQ4:AQ7"].Style.Border.Right.Style = OfficeOpenXml.Style.ExcelBorderStyle.Thin;
-            #endregion
-            #endregion
+
+            #endregion BORDERS
+
+            #endregion EXCEL DESIGN
+
             return package.GetAsByteArray();
         }
-        #endregion
 
+        #endregion PAYROLL ASSIST
+
+        #region ASSET REPORTS
+
+        public async Task<byte[]> ExportAssetReport(List<AssetMasterT> assets, List<MainRemarksT> remarks)
+        {
+            await Task.Delay(1);
+            var package = new ExcelPackage();
+            package.Workbook.Properties.Title = "ASSETS";
+            package.Workbook.Properties.Author = "SSDI";
+            package.Workbook.Properties.Subject = "ASSETS";
+            package.Workbook.Properties.Keywords = "ASSETS";
+
+            var worksheet = package.Workbook.Worksheets.Add("Sheet_1");
+
+            //First add the headers
+            worksheet.Cells[1, 1].Value = "Asset Code";
+            worksheet.Cells[1, 2].Value = "Name";
+            worksheet.Cells[1, 3].Value = "Serial";
+            worksheet.Cells[1, 4].Value = "Location";
+            worksheet.Cells[1, 5].Value = "Status";
+            worksheet.Cells[1, 6].Value = "Remarks";
+            worksheet.Cells[1, 7].Value = "Notes";
+
+            //add Value
+            int c = 2;
+
+            foreach (var r in assets)
+            {
+                var assRemarks = remarks.Where(rm => rm.MainAssetCode == r.AssetCode).ToList();
+                worksheet.Cells[c, 1].Value = r.AssetCode;
+                worksheet.Cells[c, 2].Value = r.Name;
+                worksheet.Cells[c, 3].Value = r.Serial;
+                worksheet.Cells[c, 4].Value = r.Area?.Name;
+                worksheet.Cells[c, 5].Value = r.AssetStatus?.Name;
+                worksheet.Cells[c, 6].Value = assRemarks.Count == 0 ? "-" : string.Join(", ", assRemarks.Select(e => e.Remark));
+                worksheet.Cells[c, 7].Value = "";
+
+                // Apply borders to the current row after assigning the values
+                for (int i = 1; i <= 7; i++)
+                {
+                    worksheet.Cells[c, i].Style.Border.BorderAround(OfficeOpenXml.Style.ExcelBorderStyle.Thin);
+                }
+
+                c++;
+            }
+
+            var prep = c + 2;
+            var det = c + 3;
+            worksheet.Cells[prep, 4].Value = "Prepared by:";
+            worksheet.Cells[prep, 6].Value = "Received by:";
+            worksheet.Cells[det, 4].Value = claimCons.EmployeeName;
+            worksheet.Cells[det, 6].Value = "";
+            worksheet.Cells[prep, 4].Style.Font.Bold = true;
+            worksheet.Cells[prep, 6].Style.Font.Bold = true;
+            worksheet.Cells[det, 4].Style.Font.Bold = true;
+            worksheet.Cells[det, 6].Style.Font.Bold = true;
+
+
+            //Alignment
+            worksheet.Row(1).Style.HorizontalAlignment = OfficeOpenXml.Style.ExcelHorizontalAlignment.Center;
+
+            //SETTING BACKGROUND COLOR
+            worksheet.Cells[1, 1, 1, 7].Style.Fill.PatternType = OfficeOpenXml.Style.ExcelFillStyle.Solid;
+            worksheet.Cells[1, 1, 1, 7].Style.Fill.BackgroundColor.SetColor(System.Drawing.Color.FromArgb(192, 192, 192));
+
+            //SETTING BORDRRS
+            worksheet.Cells["A1:G1"].Style.Border.Right.Style = OfficeOpenXml.Style.ExcelBorderStyle.Thin;
+            worksheet.Cells["A1:G1"].Style.Border.Top.Style = OfficeOpenXml.Style.ExcelBorderStyle.Thin;
+
+            //Font
+            worksheet.Cells.Style.Font.Name = "Arial";  // Set the font to Arial for all cells
+            worksheet.Cells.Style.Font.Size = 8; // Set font size for all cells to 8
+            worksheet.Rows.Height = 16;
+            worksheet.Cells[1, 1, 1, 7].Style.Font.Bold = true;
+
+            worksheet.Cells[worksheet.Dimension.Address].AutoFitColumns();
+
+            return package.GetAsByteArray();
+        }
+
+        #endregion ASSET REPORTS
     }
 }

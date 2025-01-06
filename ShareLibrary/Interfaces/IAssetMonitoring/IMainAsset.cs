@@ -36,6 +36,7 @@ namespace ShareLibrary.Interfaces.IAssetMonitoring
         Task<MainRemarksT> DeleteRemark(int id);
 
         Task<List<MainRemarksT>> GetAllRemark(string code);
+        Task<List<MainRemarksT>> GetAllRemarkNoFilter();
 
         Task<int> GetExistRemark(string vercode);
 
