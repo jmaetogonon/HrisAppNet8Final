@@ -129,6 +129,7 @@ namespace HrisAppNet8.Client.Pages.ApplicantP.NewApplicationP
                 PreventDismissOnOverlayClick = true,
             });
         }
+
         private async Task OpenSuccessDialog()
         {
             var dialog = await DialogSvc.ShowDialogAsync<SuccessReg_dialog>(null!, new DialogParameters()
@@ -141,6 +142,7 @@ namespace HrisAppNet8.Client.Pages.ApplicantP.NewApplicationP
             DialogResult? result = await dialog.Result;
             if (result.Data is not null)
             {
+                NavManager.Refresh(true);
             }
         }
 
@@ -546,57 +548,57 @@ namespace HrisAppNet8.Client.Pages.ApplicantP.NewApplicationP
         #endregion
 
         #region PDF
-        private List<App_DocumentT> DocumentList { get; set; } = new();
-        private async Task UploadPDF(InputFileChangeEventArgs e)
-        {
-            if (DocumentList.Count != 0)
-            {
-                DocumentList.Clear();
-            }
-            MultipartFormDataContent PDfFormDataContent = [];
-            foreach (var pdfbrwModel in e.GetMultipleFiles())
-            {
-                long pdfSize = long.MaxValue;
-                var pdfFilename = pdfbrwModel.Name;
-                var pdfContent = pdfbrwModel.ContentType;
-                var pdfBuffer = new byte[pdfbrwModel.Size];
+        //private List<App_DocumentT> DocumentList { get; set; } = new();
+        //private async Task UploadPDF(InputFileChangeEventArgs e)
+        //{
+        //    if (DocumentList.Count != 0)
+        //    {
+        //        DocumentList.Clear();
+        //    }
+        //    MultipartFormDataContent PDfFormDataContent = [];
+        //    foreach (var pdfbrwModel in e.GetMultipleFiles())
+        //    {
+        //        long pdfSize = long.MaxValue;
+        //        var pdfFilename = pdfbrwModel.Name;
+        //        var pdfContent = pdfbrwModel.ContentType;
+        //        var pdfBuffer = new byte[pdfbrwModel.Size];
 
-                using (var stream = pdfbrwModel.OpenReadStream(pdfSize))
-                using (var memoryStream = new MemoryStream())
-                {
-                    await stream.CopyToAsync(memoryStream);
-                    pdfBuffer = memoryStream.ToArray();
-                }
+        //        using (var stream = pdfbrwModel.OpenReadStream(pdfSize))
+        //        using (var memoryStream = new MemoryStream())
+        //        {
+        //            await stream.CopyToAsync(memoryStream);
+        //            pdfBuffer = memoryStream.ToArray();
+        //        }
 
-                var pdfURL = $"data:{pdfContent};base64,{Convert.ToBase64String(pdfBuffer)}";
+        //        var pdfURL = $"data:{pdfContent};base64,{Convert.ToBase64String(pdfBuffer)}";
 
-                if (pdfbrwModel.Name is null)
-                {
-                    return;
-                }
-                else
-                {
-                    var fileContent = new ByteArrayContent(pdfBuffer);
-                    fileContent.Headers.ContentType = new System.Net.Http.Headers.MediaTypeHeaderValue(pdfContent);
+        //        if (pdfbrwModel.Name is null)
+        //        {
+        //            return;
+        //        }
+        //        else
+        //        {
+        //            var fileContent = new ByteArrayContent(pdfBuffer);
+        //            fileContent.Headers.ContentType = new System.Net.Http.Headers.MediaTypeHeaderValue(pdfContent);
 
-                    PDfFormDataContent.Add(content: fileContent, name: "\"files\"", fileName: pdfFilename);
+        //            PDfFormDataContent.Add(content: fileContent, name: "\"files\"", fileName: pdfFilename);
 
-                    App_DocumentT _model = new()
-                    {
-                        Img_Filename = pdfFilename,
-                        Img_URL = pdfURL,
-                        Img_Contenttype = pdfContent,
-                        Img_Data = pdfBuffer,
-                        Verify_Id = string.Empty,
-                        LastName = string.Empty,
-                    };
-                    DocumentList.Add(_model);
+        //            App_DocumentT _model = new()
+        //            {
+        //                Img_Filename = pdfFilename,
+        //                Img_URL = pdfURL,
+        //                Img_Contenttype = pdfContent,
+        //                Img_Data = pdfBuffer,
+        //                Verify_Id = string.Empty,
+        //                LastName = string.Empty,
+        //            };
+        //            DocumentList.Add(_model);
 
-                    fileContent.Dispose();
-                }
-            }
+        //            fileContent.Dispose();
+        //        }
+        //    }
 
-        }
+        //}
         #endregion
     }
 }

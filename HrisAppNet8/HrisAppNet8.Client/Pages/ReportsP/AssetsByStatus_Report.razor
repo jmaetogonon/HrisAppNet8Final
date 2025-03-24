@@ -71,6 +71,9 @@
             <div style="width: 100%;border-radius: 12px;">
                 <FluentDataGrid Items="@FilteredList" Pagination="@pagination" ShowHover="true" GenerateHeader="GenerateHeaderOption.Sticky">
                     <ChildContent>
+                        <SelectColumn TGridItem="AssetMasterT"
+                                      SelectMode="DataGridSelectMode.Multiple"
+                                      @bind-SelectedItems="@SelectedItems" />
                         <TemplateColumn Title="Code" Width="1.1fr">
                             <AssetSquareImage assetcode="@context.AssetCode" assettype="main" /> <span style="font-weight:600;margin-left: 6px;">@context.AssetCode</span>
                         </TemplateColumn>
@@ -120,6 +123,8 @@
 
     string? searchValue = string.Empty;
     private bool _processing = false;
+
+    IEnumerable<AssetMasterT> SelectedItems = new List<AssetMasterT>();
 
     protected override async Task OnInitializedAsync()
     {
@@ -211,12 +216,20 @@
             _processing = true;
             ToastSvc.ShowInfo("Please wait...");
             await Task.Delay(2000);
+
+            if (SelectedItems == null || !SelectedItems.Any())
+            {
+                ToastSvc.ShowWarning("No items selected for export.");
+                _processing = false;
+                return;
+            }
+
             var remarks = await MainAssetSvc.GetAllRemarkNoFilter();
-            var fileBytes = await ExportExSvc.ExportAssetReport(FilteredList!.ToList(), remarks);
+            var fileBytes = await ExportExSvc.ExportAssetReport(SelectedItems.ToList(), remarks);
             var fileName = $"{cmbStatusText}__ASSET REPORT__{DateTime.Now.ToString("yyyy-MM-dd")}.xlsx";
             await jsRuntime.InvokeAsync<object>("saveAsFile", fileName, Convert.ToBase64String(fileBytes));
             _processing = false;
-            // await UserSvc.CreateAuditlog(ClaimCons.Emp_Id, TokenC.EXPORT_AUDIT, TokenC.MODELTYPE_AUDIT, "Asset Report");
+            await UserSvc.CreateAuditlog(ClaimCons.Emp_Id, TokenC.EXPORT_AUDIT, TokenC.MODELTYPE_AUDIT, "Asset Report");
 
         }
         catch (Exception ex)

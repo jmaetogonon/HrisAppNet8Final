@@ -1416,7 +1416,7 @@
                         </div>
                     </div>
                 </div>
-                <div class="jm-inputcontainer" style="margin-bottom: 24px;">
+                @* <div class="jm-inputcontainer" style="margin-bottom: 24px;">
                     <div class="d-flex align-items-center flex-wrap">
                         <div class="span-title flex-grow-1">Upload Resume</div>
                         <div class="d-flex gap-1" style="font-size: 12px;color: #b3b1b1;"><div>Fields obligatorty to fill</div> <div style="color:#df3545;font-size: 16px;">*</div></div>
@@ -1446,7 +1446,7 @@
                     {
                         <div style="font-size: 14px;display: flex;align-items: center;gap: 13px;margin-left: 24px;margin-bottom: 4px;font-weight: 500;"><i class="bi bi-paperclip" style="font-size: 20px;"></i> @item.Img_Filename</div>
                     }
-                </div>
+                </div> *@
                 <div class="jm-inputcontainer">
                     <div style="text-align: justify;font-weight: 500;margin-bottom: 12px;">I hereby affirm that the information given in this record is true and correct to the best of my knowledge and that I have not withheld anything which would affect my employment with the company. Any willful misrepresentation or material omission by me in this application shall be valid ground for my dismissal for cause in case I am accepted for employment.</div>
                     <div><FluentCheckbox Class="@isauthorizedclass" @bind-Value="@otherInfoObj.IsAuthorized" Label="I authorize the company to investigate the accuracy and completeness of the information contained herein." /></div>
@@ -1562,20 +1562,21 @@
         await SaveEduc(10, finalApp.Verify_Id);
         await SaveEduc(11, finalApp.Verify_Id);
 
-        foreach (var _item in DocumentList) //SAVING DOCUMENT
-        {
-            App_DocumentT _model = new()
-                {
-                    Img_Filename = _item.Img_Filename,
-                    Img_Contenttype = _item.Img_Contenttype,
-                    Img_URL = _item.Img_URL,
-                    LastName = finalApp.LastName,
-                    Img_Data = _item.Img_Data,
-                    Verify_Id = finalApp.Verify_Id,
-                };
-            await ApplicantSvc.CreateAppDocument(_model); 
-        }
+        // foreach (var _item in DocumentList) //SAVING DOCUMENT
+        // {
+        //     App_DocumentT _model = new()
+        //         {
+        //             Img_Filename = _item.Img_Filename,
+        //             Img_Contenttype = _item.Img_Contenttype,
+        //             Img_URL = _item.Img_URL,
+        //             LastName = finalApp.LastName,
+        //             Img_Data = _item.Img_Data,
+        //             Verify_Id = finalApp.Verify_Id,
+        //         };
+        //     await ApplicantSvc.CreateAppDocument(_model); 
+        // }
 
+        isSaving = false;
         await OpenSuccessDialog();
     }
 
