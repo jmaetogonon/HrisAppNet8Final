@@ -45,6 +45,18 @@
                                 }
                             </ul>
                         </div>
+                        <div class="dropdown table-filters">
+                            <button class="btn dropdown-toggle cmbFilters" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                @cmbSubCatText
+                            </button>
+                            <ul class="dropdown-menu" style="max-height: 300px; overflow:auto;">
+                                <li><button class="dropdown-item" type="button" @onclick="@(() => SearchSubCategory(0))">All Sub Category</button></li>
+                                @foreach (var item in TblCons.ASSSUBCATEGORIES)
+                                {
+                                    <li><button class="dropdown-item" type="button" @onclick="@(() => SearchSubCategory(item.Id))">@item.ASubCat_Name</button></li>
+                                }
+                            </ul>
+                        </div>
                     </div>
                 </div>
                 <div class="col-sm-12 col-md-3">
@@ -59,24 +71,25 @@
             <div style="width: 100%;border-radius: 12px;">
                 <FluentDataGrid Items="@FilteredList" Pagination="@pagination" ShowHover="true" GenerateHeader="GenerateHeaderOption.Sticky">
                     <ChildContent>
-                        <TemplateColumn Title="Code" Width="1.1fr">
+                        <TemplateColumn Title="Code" Width="1fr">
                             <AssetSquareImage assetcode="@context.AssetCode" assettype="main" /> <span style="font-weight:600;margin-left: 6px;">@context.AssetCode</span>
                         </TemplateColumn>
-                        <PropertyColumn Property="@(p => string.IsNullOrEmpty(p.Name) ? "-" : p.Name)" Title="Name" Sortable="true" Width=".8fr" />
-                        <PropertyColumn Property="@(p => string.IsNullOrEmpty(p.Model) ? "-" : p.Model)" Title="Model" Sortable="true" Width=".8fr" />
-                        <PropertyColumn Property="@(p => p.Category!.ACat_Name)" Title="Category" Sortable="true" Width="1.2fr" />
-                        <PropertyColumn Property="@(p => string.IsNullOrEmpty(p.Serial) ? "-" : p.Serial)" Title="Serial" Sortable="true" Width=".6fr" />
-                        <TemplateColumn Title="Status" Align="Align.Center">
+                        <PropertyColumn Property="@(p => string.IsNullOrEmpty(p.Name) ? "-" : p.Name)" Title="Name" Sortable="true" />
+                        <PropertyColumn Property="@(p => string.IsNullOrEmpty(p.Model) ? "-" : p.Model)" Title="Model" Sortable="true" Width=".5fr" />
+                        <PropertyColumn Property="@(p => p.Category!.ACat_Name)" Title="Category" Sortable="true" Width=".8fr" />
+                        <PropertyColumn Property="@(p => p.SubCategory!.ASubCat_Name)" Title="Sub Category" Sortable="true" Width=".8fr" />
+                        <PropertyColumn Property="@(p => string.IsNullOrEmpty(p.Serial) ? "-" : p.Serial)" Title="Serial" Sortable="true" Width=".5fr" />
+                        <TemplateColumn Title="Status" Align="Align.Center" Width=".5fr">
                             @{
                                 var statusStyles = new Dictionary<int, string>
-                            {
-                            { 2, "color: gray; font-weight: 500;background: #dadae8;width: fit-content;border-radius: 20px;padding: 2px 8px;font-size: 12px;" },
-                            { 3, "color: #7567b8; font-weight: 500;background: #c0bad6;width: fit-content;border-radius: 20px;padding: 2px 8px;font-size: 12px;" },
-                            { 4, "color: #9caac1; font-weight: 500;background: #ccd4e0;width: fit-content;border-radius: 20px;padding: 2px 8px;font-size: 12px;" },
-                            { 5, "color: #e38d0f; font-weight: 500;background: #e0d2bf;width: fit-content;border-radius: 20px;padding: 2px 8px;font-size: 12px;" },
-                            { 6, "color: #be1313; font-weight: 500;background: #cfaeae;width: fit-content;border-radius: 20px;padding: 2px 8px;font-size: 12px;" },
-                            { 7, "color: #515268; font-weight: 500;background: #d0d0d6;width: fit-content;border-radius: 20px;padding: 2px 8px;font-size: 12px;" },
-                            };
+                                                        {
+                                                        { 2, "color: gray; font-weight: 500;background: #dadae8;width: fit-content;border-radius: 20px;padding: 2px 8px;font-size: 12px;" },
+                                                        { 3, "color: #7567b8; font-weight: 500;background: #c0bad6;width: fit-content;border-radius: 20px;padding: 2px 8px;font-size: 12px;" },
+                                                        { 4, "color: #9caac1; font-weight: 500;background: #ccd4e0;width: fit-content;border-radius: 20px;padding: 2px 8px;font-size: 12px;" },
+                                                        { 5, "color: #e38d0f; font-weight: 500;background: #e0d2bf;width: fit-content;border-radius: 20px;padding: 2px 8px;font-size: 12px;" },
+                                                        { 6, "color: #be1313; font-weight: 500;background: #cfaeae;width: fit-content;border-radius: 20px;padding: 2px 8px;font-size: 12px;" },
+                                                        { 7, "color: #515268; font-weight: 500;background: #d0d0d6;width: fit-content;border-radius: 20px;padding: 2px 8px;font-size: 12px;" },
+                                                        };
 
                                 var defaultStyle = "color: #397763; background: #b5c7c1;font-weight: 500;width: fit-content;border-radius: 20px;padding: 2px 8px;font-size: 12px;";
                                 var statusId = context.AssetStatusId;
@@ -84,7 +97,7 @@
                             }
                             <div style="@style">@context.AssetStatus?.Name</div>
                         </TemplateColumn>
-                        <TemplateColumn Width=".4fr" Title="Action" Align="@Align.Center">
+                        <TemplateColumn Title="Action" Align="@Align.Center" Width=".5fr">
                             <FluentStack>
                                 <button type="button" id="@($"ttviewdetails{context.Id}")" class="btn btn-grid-update" @onclick="@(() => OpenEditDialog(context))"><div style="color: #faf9f9;font-size: 12px;font-family: 'Sugoe';">i</div></button>
                                 <FluentTooltip Anchor="@($"ttviewdetails{context.Id}")" Delay="0" Position="TooltipPosition.Bottom">View Details</FluentTooltip>
@@ -173,7 +186,8 @@
     #region FILTERS / CMB
     private string cmbStatusText { get; set; } = "All Status";
     private string cmbCatText { get; set; } = "All Category";
-    private int selectedcmbIdCat = 0, selectedcmbIdStatus = 0;
+    private string cmbSubCatText { get; set; } = "All Sub Category";
+    private int selectedcmbIdCat = 0, selectedcmbIdSubCat = 0, selectedcmbIdStatus = 0;
 
     private void SearchStatus(int id)
     {
@@ -195,25 +209,55 @@
         cmbCatText = id == 0 ? "All Category" : TblCons.ASSCATEGORIES.Where(_ => _.Id == id).FirstOrDefault()!.ACat_Name;
         FilterCmbs();
     }
+    private void SearchSubCategory(int id)
+    {
+        selectedcmbIdSubCat = id;
+        if (id == 0)
+        {
+            selectedcmbIdSubCat = 0; cmbSubCatText = "All Sub Category";
+        }
+        cmbSubCatText = id == 0 ? "All Sub Category" : TblCons.ASSSUBCATEGORIES.Where(_ => _.Id == id).FirstOrDefault()!.ASubCat_Name;
+        FilterCmbs();
+    }
 
     private void FilterCmbs()
     {
-        if (cmbCatText == "All Category" && cmbStatusText == "All Status")
+        // if (cmbCatText == "All Category" && cmbStatusText == "All Status")
+        // {
+        //     FilteredList = TblCons.MAINASSETS.AsQueryable();
+        // }
+        // if (cmbCatText == "All Category" && cmbStatusText != "All Status")
+        // {
+        //     FilteredList = TblCons.MAINASSETS.Where(e => e.AssetStatusId == selectedcmbIdStatus).AsQueryable();
+        // }
+        // if (cmbCatText != "All Category" && cmbStatusText == "All Status")
+        // {
+        //     FilteredList = TblCons.MAINASSETS.Where(e => e.CategoryId == selectedcmbIdCat).AsQueryable();
+        // }
+        // if (cmbCatText != "All Category" && cmbStatusText != "All Status")
+        // {
+        //     FilteredList = TblCons.MAINASSETS.Where(e => e.CategoryId == selectedcmbIdCat && e.AssetStatusId == selectedcmbIdStatus).AsQueryable();
+        // }
+
+
+        var query = TblCons.MAINASSETS.AsQueryable();
+
+        if (cmbCatText != "All Category")
         {
-            FilteredList = TblCons.MAINASSETS.AsQueryable();
+            query = query.Where(e => e.CategoryId == selectedcmbIdCat);
         }
-        if (cmbCatText == "All Category" && cmbStatusText != "All Status")
+
+        if (cmbStatusText != "All Status")
         {
-            FilteredList = TblCons.MAINASSETS.Where(e => e.AssetStatusId == selectedcmbIdStatus).AsQueryable();
+            query = query.Where(e => e.AssetStatusId == selectedcmbIdStatus);
         }
-        if (cmbCatText != "All Category" && cmbStatusText == "All Status")
+
+        if (cmbSubCatText != "All Sub Category")
         {
-            FilteredList = TblCons.MAINASSETS.Where(e => e.CategoryId == selectedcmbIdCat).AsQueryable();
+            query = query.Where(e => e.SubCategoryId == selectedcmbIdSubCat);
         }
-        if (cmbCatText != "All Category" && cmbStatusText != "All Status")
-        {
-            FilteredList = TblCons.MAINASSETS.Where(e => e.CategoryId == selectedcmbIdCat && e.AssetStatusId == selectedcmbIdStatus).AsQueryable();
-        }
+
+        FilteredList = query;
     }
     #endregion
 
@@ -221,13 +265,13 @@
     private async Task OpenAddDialog()
     {
         var dialog = await DialogSvc.ShowDialogAsync<Add_MainAss>(null!, new DialogParameters()
-            {
-                Modal = true,
-                Width = "750px",
-                Height = "auto",
-                PreventDismissOnOverlayClick = true,
-                TrapFocus = false,
-            });
+        {
+            Modal = true,
+            Width = "750px",
+            Height = "auto",
+            PreventDismissOnOverlayClick = true,
+            TrapFocus = false,
+        });
 
         DialogResult? result = await dialog.Result;
         if (result.Data is not null)
@@ -244,13 +288,13 @@
     {
 
         var dialog = await DialogSvc.ShowDialogAsync<CopyTo_MainAss>(obj, new DialogParameters()
-            {
-                TrapFocus = true,
-                Modal = true,
-                Width = "750px",
-                Height = "auto",
-                PreventDismissOnOverlayClick = true
-            });
+        {
+            TrapFocus = true,
+            Modal = true,
+            Width = "750px",
+            Height = "auto",
+            PreventDismissOnOverlayClick = true
+        });
 
         DialogResult? result = await dialog.Result;
         if (result.Cancelled)
